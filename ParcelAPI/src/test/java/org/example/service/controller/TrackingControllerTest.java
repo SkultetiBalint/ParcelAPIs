@@ -4,15 +4,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.controller.TrackingController;
 import org.example.models.dto.TrackingDTOs.TrackingCreateDTO;
 import org.example.models.dto.TrackingDTOs.TrackingResponseDTO;
+import org.example.models.enums.TrackingEventTypeEnum;
+import org.example.security.JwtAuthenticationEntryPoint;
+import org.example.security.JwtFilter;
 import org.example.service.TrackingService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -24,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @WebMvcTest(TrackingController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class TrackingControllerTest {
 
     @Autowired
@@ -31,6 +35,12 @@ class TrackingControllerTest {
 
     @MockBean
     private TrackingService trackingService;
+
+    @MockBean
+    private JwtFilter jwtFilter;
+
+    @MockBean
+    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -59,7 +69,9 @@ class TrackingControllerTest {
 
         TrackingCreateDTO dto = new TrackingCreateDTO();
         dto.setParcelId(1L);
-        dto.setEventId(1L);
+        dto.setEventType(TrackingEventTypeEnum.STATUS_CHANGED);
+        dto.setEventDescription("Parcel moved");
+        dto.setCreatedBy("operator@test");
 
         when(trackingService.createTracking(any()))
                 .thenReturn(TrackingResponseDTO.builder().id(1L).build());

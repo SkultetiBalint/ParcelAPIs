@@ -36,7 +36,7 @@ public class EventController {
     @PutMapping("/{id}")
     public EventResponseDTO updateEvent(
             @PathVariable @NotNull Long id,
-            @RequestBody EventUpdateDTO dto
+            @Valid @RequestBody EventUpdateDTO dto
     ) {
         return eventService.updateEvent(id, dto);
     }

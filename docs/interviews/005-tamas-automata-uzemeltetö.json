@@ -1,0 +1,76 @@
+{
+  "interview_id": "INT-005",
+  "date": "2026-04-23",
+  "duration_minutes": 41,
+  "language": "hu",
+  "consent": {
+    "given": true,
+    "method": "személyes találkozó, hangrögzítés engedéllyel",
+    "anonymized": true,
+    "pii_removed": true
+  },
+  "interviewer": "Skulteti Bálint",
+  "participant": {
+    "pseudonym": "Tamás",
+    "segment": "Csomagautomata-üzemeltető — egyetemi kampusz logisztikai pontja",
+    "tenure_years": 3,
+    "managed_apms": 4,
+    "weekly_volume": "300-700 csomag"
+  },
+  "topics": [
+    "automaták karbantartása",
+    "kapacitás-tervezés",
+    "incidens-kezelés",
+    "telepítés / aktiválás"
+  ],
+  "current_solutions": [
+    {
+      "tool": "Foxpost partner panel",
+      "usage": "Saját üzemeltetésű automaták állapotának monitorozása",
+      "pain": "Csak az ÖSSZESÍTETT képet látom, nem időszak szerinti bontást"
+    },
+    {
+      "tool": "Telefonos riasztás",
+      "usage": "Ha telik az automata, hív a rendszer egy számra",
+      "pain": "Csak akkor riaszt, amikor már 100% — nincs előre figyelmeztetés"
+    }
+  ],
+  "problems": [
+    "Az automata csak akkor jelez ha tele van — addigra már a futárt visszaforgattuk",
+    "Új automata felvétele a rendszerbe 2-3 napos manuális folyamat",
+    "Nincs egyértelmű audit arról, hogy mikor és ki módosított beállítást egy automatán",
+    "A téli időszakban az aktív/inaktív státuszt manuálisan kell állítani — ha elfelejtem, csomag jön"
+  ],
+  "motivations": [
+    "A futárok ne forduljanak vissza üres kézzel",
+    "Az új automaták felvétele 5 percen belül történjen",
+    "A kampuszvezetésnek tudni mutatni heti statisztikát"
+  ],
+  "frustrations": [
+    "A SaaS partner panelben nincs olyan funkció hogy egy automatát ideiglenesen leállítsak (pl. karbantartás miatt)",
+    "Az audit napló GDPR-szempontból nincs jól dokumentálva"
+  ],
+  "feature_wishes": [
+    "Aktív/inaktív váltás egy gombnyomással",
+    "80% kihasználtság előrejelzéssel jelezni",
+    "Audit napló minden műveletre (ki, mikor, mit)",
+    "Bulk műveletek (több automatát egyszerre inaktívra állítani)",
+    "API hívás Postmanből vagy curl-ből (technikai felhasználóknak)"
+  ],
+  "quotes": [
+    "Egy kampusz nem fejlettebb az automatákban mint az infrastruktúra — egyszerű, tiszta felület kell.",
+    "Az aktív/inaktív gomb hiánya az egyik legidegesítőbb dolog — egy karbantartáskor 30 percig csomagok érkeznek.",
+    "Audit nélkül nem hagyom jóvá hogy más is hozzáférjen a rendszerhez."
+  ],
+  "willingness_to_pay": {
+    "individual_license": "n/a",
+    "company_license": "100 000 - 300 000 Ft / év, max 10 automata",
+    "alternative": "Open source és önálló telepítés"
+  },
+  "key_takeaways": [
+    "Aktív/inaktív váltás kritikus üzemeltetési művelet",
+    "Az új APM gyors felvétele a frontendből kulcs",
+    "Korábbi figyelmeztetés (80%) nagyobb értéket képvisel mint 100%-os riasztás",
+    "A kapacitás-vizualizáció szín szerint (zöld/sárga/piros) segít a gyors döntésben"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "interview_id": "INT-004",
+  "date": "2026-04-19",
+  "duration_minutes": 30,
+  "language": "hu",
+  "consent": {
+    "given": true,
+    "method": "telefonos interjú, írásbeli megerősítés",
+    "anonymized": true,
+    "pii_removed": true
+  },
+  "interviewer": "Skulteti Bálint",
+  "participant": {
+    "pseudonym": "Zsófia",
+    "segment": "Kis e-kereskedő (egyszemélyes vállalkozás, kézműves termékek)",
+    "tenure_years": 4,
+    "monthly_orders": "60-120",
+    "tech_savvy": "kezdő/közepes"
+  },
+  "topics": [
+    "csomag feladás",
+    "ügyfél kommunikáció",
+    "vissza-szállítás",
+    "költségek"
+  ],
+  "current_solutions": [
+    {
+      "tool": "Foxpost feladóapp",
+      "usage": "Csomag rögzítés, automatába leadás",
+      "pain": "A statisztikákhoz fizetős csomag kell"
+    },
+    {
+      "tool": "Saját Excel + Outlook",
+      "usage": "Ügyfél-csomag párosítás",
+      "pain": "Nincs idő külön rendszerre, a Foxpost statisztikái nem elég részletesek"
+    }
+  ],
+  "problems": [
+    "Nem látom egy helyen, hogy melyik csomag hol tart",
+    "Az ügyfelek e-mailben kérdezgetnek, hogy hol a csomag — ezt a futár tudná, de én nem",
+    "Vissza-küldött csomagokhoz külön folyamat kell, ami most ad-hoc",
+    "A pickup kód lejárata után az ügyfelek hozzám fordulnak — én nem tudok új kódot generálni"
+  ],
+  "motivations": [
+    "Több időt fordítani a termékre, kevesebbet az adminisztrációra",
+    "Profibb ügyfélélmény (egységes csomagstátusz)",
+    "Költségek átláthatósága"
+  ],
+  "frustrations": [
+    "A különböző szolgáltatók különböző felülete — minden napszakban máshol nézegetem a csomagjaimat",
+    "A Foxpost dashboard csak a saját automatákra látszik, GLS-re külön kell"
+  ],
+  "feature_wishes": [
+    "Egyszerű, ingyenes alapfunkciók",
+    "Automatikus ügyfélértesítés (e-mail / push) hogy ne nekem kelljen üzenetet küldeni",
+    "Egyetlen dashboard ami mutatja a státuszokat",
+    "API integráció a webshop motorommal (WooCommerce)"
+  ],
+  "quotes": [
+    "Nekem a havi 60 csomagra nem fér bele 30 ezer forint, akkor inkább marad az Excel.",
+    "A nagy szolgáltatók nem kicsiknek terveztek — nekem egy egyszerű felület kell, nem egy ERP.",
+    "Ha az ügyfél átveszi automatikusan szól nekem, akkor megnyugszom és nem kell nézegetnem."
+  ],
+  "willingness_to_pay": {
+    "individual_license": "0 - 3 000 Ft / hó alapcsomag",
+    "company_license": "n/a — egyszemélyes vállalkozás",
+    "alternative": "Free tier elég lenne, prémium funkciókért fizetek"
+  },
+  "key_takeaways": [
+    "Free tier vagy önállóan telepíthető verzió a kis vállalkozóknak fontos",
+    "Az automatikus ügyfél-értesítés nagy értéket képvisel",
+    "Webshop integráció (WooCommerce, Shopify) nice-to-have"
+  ]
+}

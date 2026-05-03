@@ -1,89 +1,53 @@
-# Parcel Handler – Gateway Service
+# Parcel Handler - Gateway Service
 
-Ez az alkalmazás egy **gateway / proxy réteg**, amely a Data Service
-végpontjait teszi elérhetővé egy külön porton.
+Ez az alkalmazas egy gateway/proxy reteg, amely a backend vegpontjait
+teszi elerhetove kulon porton.
 
-Az alkalmazás:
-- nem tartalmaz adatbázist
-- nem tartalmaz üzleti logikát
-- továbbítja a kéréseket az 1. alkalmazás felé
-- továbbadja az Authorization headert (JWT)
+Az alkalmazas:
+- nem tartalmaz adatbazist
+- nem tartalmaz uzleti logikat
+- tovabbitja a kereseket a ParcelAPI fele
+- tovabbadja az auth kerest a backendnek
 
----
-
-## Funkcionalitás
-
-- Ügyfelek lekérdezése
-- Csomagok lekérdezése
-- Csomagok feladó szerint
-- Csomagok címzett szerint
-- Csomag eseménytörténet lekérdezése
-- Token továbbítása a backend felé
-
----
-
-## Használt technológiák
+## Hasznalt technologiak
 
 - Java 17
 - Spring Boot 3.0.5
 - Spring Web
-- RestTemplate
+- Spring Security
+- OpenFeign
 - Maven
 - Docker
 
----
+## Beallitasok
 
-## Projekt beállítások
+- port: `8082`
+- backend base URL: `http://localhost:8081`
 
-### Port: 8082
-
-
-### Backend URL
-```properties
-data.service.base-url=http://localhost:8081
-```
-
-## Alkalmazás buildelése
-
-```bash
-mvn clean package
-```
----
-
-## Alkalmazás futtatása
-
-### Maven
+## Futtatas
 
 ```bash
 mvn spring-boot:run
 ```
 
-### JAR file
+vagy
 
 ```bash
 java -jar target/*.jar
 ```
 
-### Docker
+## Docker
 
 ```bash
 docker build -t parcel-gateway-service .
-docker run -p 8081:8081 parcel-gateway-service
+docker run -p 8082:8082 parcel-gateway-service
 ```
----
 
-## REST végpontok
+## REST vegpontok
 
-### Clients
-- GET /service-api/clients
-
-### Parcels
-- GET /service-api/parcels
-
-
-### Clientekhez tartozó csomagok
-- GET /service-api/clients/{email}/sent-parcels
-- GET /service-api/clients/{email}/received-parcels
-
-### Csomag eseménytörténet
-- GET /service-api/parcels/{parcelId}}/trackings
+- `GET /gateway-api/clients`
+- `GET /gateway-api/parcels`
+- `GET /gateway-api/clients/{email}/sent-parcels`
+- `GET /gateway-api/clients/{email}/received-parcels`
+- `GET /gateway-api/parcels/{parcelId}/trackings`
+- `POST /gateway-api/auth/login`

@@ -3,6 +3,7 @@ package org.example.controller;
 import lombok.RequiredArgsConstructor;
 import org.example.client.AuthClient;
 import org.example.dto.LoginDTO;
+import org.example.dto.LoginResponseDTO;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,7 +14,7 @@ public class GatewayAuthController {
     private final AuthClient authClient;
 
     @PostMapping("/login")
-    public String login(@RequestBody LoginDTO dto) {
+    public LoginResponseDTO login(@RequestBody LoginDTO dto) {
         return authClient.login(dto);
     }
 }

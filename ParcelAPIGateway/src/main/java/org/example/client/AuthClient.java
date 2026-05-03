@@ -1,6 +1,7 @@
 package org.example.client;
 
 import org.example.dto.LoginDTO;
+import org.example.dto.LoginResponseDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,5 +13,5 @@ import org.springframework.web.bind.annotation.RequestBody;
 public interface AuthClient {
 
     @PostMapping("/auth/login")
-    String login(@RequestBody LoginDTO dto);
+    LoginResponseDTO login(@RequestBody LoginDTO dto);
 }

@@ -1,0 +1,74 @@
+{
+  "interview_id": "INT-001",
+  "date": "2026-04-12",
+  "duration_minutes": 38,
+  "language": "hu",
+  "consent": {
+    "given": true,
+    "method": "verbális, hangrögzítés ELŐTT",
+    "anonymized": true,
+    "pii_removed": true
+  },
+  "interviewer": "Skulteti Bálint",
+  "participant": {
+    "pseudonym": "Bence",
+    "segment": "Logisztikai operátor egy közepes futárszolgálatnál",
+    "tenure_years": 6,
+    "team_size": "4 fős műszak",
+    "daily_volume": "200-400 csomag / műszak"
+  },
+  "topics": [
+    "csomag-állapot követés",
+    "automaták kihasználtsága",
+    "pickup kód kezelés",
+    "diszpécser munkaeszközök"
+  ],
+  "current_solutions": [
+    {
+      "tool": "Excel táblázat",
+      "usage": "Csomagszámok, állapotok, automaták összerendelése",
+      "pain": "Több kolléga szerkeszti egyszerre, gyakori ütközés"
+    },
+    {
+      "tool": "Belső WhatsApp csoport",
+      "usage": "Kommunikáció a futárokkal",
+      "pain": "Nem auditálható, dolgok elvesznek a beszélgetésben"
+    }
+  ],
+  "problems": [
+    "Egy átlagos csomag 5-6 állapotváltást él meg, és ezt mind manuálisan kell vezetni",
+    "Ha egy automata megtelik, csak akkor derül ki, amikor a futár hiába próbál belerakni egy csomagot",
+    "Az átvételi kódok generálása ad-hoc, e-mail kliensben kézzel írják",
+    "Nincs központi audit napló — ha hibás kézbesítés történik, nehéz rekonstruálni mi volt"
+  ],
+  "motivations": [
+    "Csökkenteni a futárok visszafordulási idejét",
+    "Kevesebb panaszos hívást fogadni az ügyfelektől",
+    "A főnök előtt jól mutatni a havi statisztikákat"
+  ],
+  "frustrations": [
+    "A meglévő rendszer-jelentések 1-2 napos késéssel érkeznek",
+    "Nincs mobil-barát felület — műszak közben telefonról szeretné nézni"
+  ],
+  "feature_wishes": [
+    "Élő dashboard a hálózat állapotáról",
+    "Kapacitás-riasztás amikor egy automata 80% felett van",
+    "Automatikus átvételi kód generálás és e-mail/SMS kiküldés",
+    "Bulk műveletek (pl. egyszerre 30 csomagot DELIVERED_TO_APM-re állítani)"
+  ],
+  "quotes": [
+    "A fél napom Excelben megy el, nem a logisztikán dolgozok, hanem táblázatkezelek.",
+    "Ha látnám élőben hogy mely automaták vannak közel a teljéhez, sok hiábavaló utat megspórolnánk a futároknak.",
+    "Az audit log az egyik dolog ami elviszi a vizsgát egy auditon — most nincs."
+  ],
+  "willingness_to_pay": {
+    "individual_license": "5 000 - 10 000 Ft / hó / felhasználó",
+    "company_license": "200 000 - 500 000 Ft / év fix",
+    "alternative": "Saját üzemeltetésű, nyílt forráskódú megoldásra van keret"
+  },
+  "key_takeaways": [
+    "Az audit log nem opcionális, hanem üzleti compliance követelmény",
+    "A kapacitás-riasztás nagyon felértékeli a terméket",
+    "A pickup kód generálás automatizálása kulcsfontosságú"
+  ]
+}

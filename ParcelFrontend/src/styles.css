@@ -1,0 +1,164 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    @apply h-full;
+  }
+  body {
+    @apply font-sans text-ink-900 antialiased bg-ink-50;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(146, 206, 255, 0.18) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(253, 186, 116, 0.16) 0px, transparent 50%),
+      radial-gradient(at 50% 100%, rgba(99, 113, 139, 0.08) 0px, transparent 60%);
+    background-attachment: fixed;
+  }
+  * {
+    box-sizing: border-box;
+  }
+
+  /* finomabb scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(101, 113, 139, 0.25);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(101, 113, 139, 0.45);
+  }
+
+  /* fókusz indikátor */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 149, 243, 0.35);
+    border-radius: 0.5rem;
+  }
+}
+
+@layer components {
+  /* Card */
+  .card {
+    @apply bg-white rounded-2xl border border-ink-100 shadow-soft;
+  }
+  .card-padded {
+    @apply card p-6;
+  }
+  .card-header {
+    @apply px-6 py-4 border-b border-ink-100 flex items-center justify-between;
+  }
+  .card-body {
+    @apply p-6;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
+           transition-all duration-150 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed
+           whitespace-nowrap;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 text-white shadow-soft hover:bg-brand-700 active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply btn bg-white text-ink-700 border border-ink-200 hover:bg-ink-50 hover:border-ink-300 active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply btn text-ink-600 hover:bg-ink-100 hover:text-ink-900;
+  }
+  .btn-danger {
+    @apply btn bg-danger-600 text-white hover:bg-danger-700 active:scale-[0.98];
+  }
+  .btn-accent {
+    @apply btn bg-accent-500 text-white hover:bg-accent-600 active:scale-[0.98];
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+  .btn-lg {
+    @apply px-5 py-3 text-base;
+  }
+
+  /* Form */
+  .form-label {
+    @apply text-sm font-medium text-ink-700 mb-1.5 block;
+  }
+  .form-input,
+  .form-select,
+  .form-textarea {
+    @apply w-full px-3.5 py-2.5 rounded-xl border border-ink-200 bg-white
+           text-sm text-ink-900 placeholder-ink-400
+           shadow-sm transition-all duration-150
+           focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none
+           disabled:bg-ink-50 disabled:text-ink-400;
+  }
+  .form-input.error,
+  .form-select.error,
+  .form-textarea.error {
+    @apply border-danger-500 focus:ring-danger-200 focus:border-danger-500;
+  }
+  .form-error {
+    @apply text-xs text-danger-600 mt-1.5 flex items-center gap-1;
+  }
+  .form-hint {
+    @apply text-xs text-ink-500 mt-1.5;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  .badge-neutral { @apply badge bg-ink-100 text-ink-700; }
+  .badge-info    { @apply badge bg-brand-50 text-brand-700; }
+  .badge-success { @apply badge bg-success-50 text-success-700; }
+  .badge-warning { @apply badge bg-warning-50 text-warning-700; }
+  .badge-danger  { @apply badge bg-danger-50 text-danger-700; }
+  .badge-accent  { @apply badge bg-accent-50 text-accent-700; }
+
+  /* Dot státusz */
+  .dot {
+    @apply w-2 h-2 rounded-full inline-block;
+  }
+
+  /* Sidebar nav item */
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
+           text-ink-600 hover:bg-ink-100 hover:text-ink-900 transition-colors;
+  }
+  .nav-item.active {
+    @apply bg-brand-50 text-brand-700 hover:bg-brand-100 hover:text-brand-700;
+  }
+  .nav-item.active svg {
+    @apply text-brand-600;
+  }
+
+  /* Stat kártya */
+  .stat-card {
+    @apply card p-5 flex flex-col gap-3;
+  }
+  .stat-card-icon {
+    @apply w-10 h-10 rounded-xl flex items-center justify-center;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    @apply absolute z-50 px-2 py-1 rounded-md bg-ink-900 text-white text-xs whitespace-nowrap
+           pointer-events-none opacity-0 transition-opacity duration-150;
+  }
+
+  /* Skeleton */
+  .skeleton {
+    @apply bg-ink-100 rounded animate-pulse;
+  }
+
+  /* Linkek */
+  .link {
+    @apply text-brand-600 hover:text-brand-700 hover:underline transition-colors;
+  }
+}

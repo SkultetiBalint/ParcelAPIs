@@ -1,0 +1,78 @@
+package org.example.service;
+
+import lombok.RequiredArgsConstructor;
+import org.example.exception.NotFoundException;
+import org.example.models.dto.NotificationDTOs.NotificationResponseDTO;
+import org.example.models.entity.Client;
+import org.example.models.entity.Notification;
+import org.example.models.entity.Parcel;
+import org.example.models.enums.NotificationChannelEnum;
+import org.example.models.enums.NotificationTypeEnum;
+import org.example.models.enums.OwnStatusCodeEnum;
+import org.example.models.repository.NotificationRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class NotificationService {
+
+    private final NotificationRepository notificationRepository;
+
+    @Transactional
+    public Notification createNotification(
+            Client client,
+            Parcel parcel,
+            NotificationTypeEnum type,
+            String title,
+            String message
+    ) {
+        Notification notification = new Notification();
+        notification.setClient(client);
+        notification.setParcel(parcel);
+        notification.setChannel(NotificationChannelEnum.IN_APP);
+        notification.setType(type);
+        notification.setTitle(title);
+        notification.setMessage(message);
+        notification.setRead(false);
+        notification.setSentAt(LocalDateTime.now());
+        return notificationRepository.save(notification);
+    }
+
+    public List<NotificationResponseDTO> getNotificationsForClient(Long clientId) {
+        return notificationRepository.findAllByClientIdOrderByCreatedAtDesc(clientId)
+                .stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @Transactional
+    public NotificationResponseDTO markAsRead(Long id) {
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException(
+                        OwnStatusCodeEnum.NOTIFICATION_NOT_FOUND,
+                        "Notification not found: " + id
+                ));
+
+        notification.setRead(true);
+        return toDto(notificationRepository.save(notification));
+    }
+
+    private NotificationResponseDTO toDto(Notification notification) {
+        return NotificationResponseDTO.builder()
+                .id(notification.getId())
+                .clientId(notification.getClient().getId())
+                .parcelId(notification.getParcel() != null ? notification.getParcel().getId() : null)
+                .channel(notification.getChannel())
+                .type(notification.getType())
+                .title(notification.getTitle())
+                .message(notification.getMessage())
+                .read(notification.isRead())
+                .sentAt(notification.getSentAt())
+                .createdAt(notification.getCreatedAt())
+                .build();
+    }
+}

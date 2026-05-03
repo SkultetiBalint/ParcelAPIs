@@ -1,0 +1,76 @@
+{
+  "interview_id": "INT-003",
+  "date": "2026-04-16",
+  "duration_minutes": 45,
+  "language": "hu",
+  "consent": {
+    "given": true,
+    "method": "Teams meetingen kép- és hangrögzítés engedéllyel",
+    "anonymized": true,
+    "pii_removed": true
+  },
+  "interviewer": "Skulteti Bálint",
+  "participant": {
+    "pseudonym": "Gábor",
+    "segment": "IT vezető egy regionális futárszolgálatnál",
+    "tenure_years": 12,
+    "team_size": "8 fős fejlesztő csapat",
+    "tech_savvy": "magas"
+  },
+  "topics": [
+    "rendszerintegráció",
+    "biztonság",
+    "skálázhatóság",
+    "vendor lock-in"
+  ],
+  "current_solutions": [
+    {
+      "tool": "Belső fejlesztésű csomagkezelő (Java EE alapú)",
+      "usage": "10+ éves rendszer, foltozva",
+      "pain": "Karbantarthatatlan, új fejlesztő nem érti, ha kifut a vasáll"
+    },
+    {
+      "tool": "Foxpost / Packeta API",
+      "usage": "Külső automaták felé kommunikáció",
+      "pain": "Mindegyik más, nincs egységes szabvány"
+    }
+  ],
+  "problems": [
+    "Nincs egységes API, ami a saját és külső automatákat kezelhetné",
+    "A jelenlegi rendszer monolitikus, deploy-onként le kell állítani",
+    "Az audit log csak a változtatásokat menti, nem a nézegetéseket — GDPR auditon ez nem elég",
+    "Hibakezelés inkonzisztens — fejlesztőnként más-más exception-mintázat"
+  ],
+  "motivations": [
+    "Modernebb stack-re átállni anélkül hogy mindent egyszerre kelljen kicserélni",
+    "Microservice architektúra hosszú távon",
+    "OpenAPI dokumentáció hogy az új csapattagok 1 nap alatt produktívak legyenek"
+  ],
+  "frustrations": [
+    "A vendor SaaS-ok lock-inje miatt nem tudunk migrálni",
+    "A management nehezen érti meg miért kell idő a rewrite-ra"
+  ],
+  "feature_wishes": [
+    "REST API JWT-vel, OpenAPI dokumentációval",
+    "Egységes hibaformátum (RFC 7807 vagy hasonló)",
+    "Audit napló nem csak write, hanem read műveletekhez is opcionálisan",
+    "Microservice-szerű felépítés, ahol a gateway-t cserélhetjük",
+    "Saját infrastruktúrán futtatható — nem felhő-only"
+  ],
+  "quotes": [
+    "A nyílt forráskódú megoldás nálunk versenyelőny, mert a SaaS pénztárcánk nincs.",
+    "Egy gateway + egy API + egy DB elég ahhoz hogy ne kelljen monolittal birkóznunk.",
+    "Az auditnál nem az számít hogy mit írtunk meg, hanem hogy mit tudunk vissza-tüntetni — a log az kulcs."
+  ],
+  "willingness_to_pay": {
+    "individual_license": "n/a",
+    "company_license": "1-3 millió Ft konzultáció / év, ha helyben üzemel",
+    "alternative": "Open-source mellett vállalati support"
+  },
+  "key_takeaways": [
+    "Önállóan telepíthető, on-prem deployment kritikus",
+    "Microservice gateway pattern komoly értéket képvisel",
+    "OpenAPI dokumentáció a developer onboarding kulcsa",
+    "Egységes hibaformátum a fejlesztői élmény szempontjából elengedhetetlen"
+  ]
+}

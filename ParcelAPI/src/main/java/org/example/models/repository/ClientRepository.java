@@ -25,6 +25,8 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
 
     Page<Client> findAllByStatus(ClientStatusEnum status, Pageable pageable);
 
+    long countByStatus(ClientStatusEnum status);
+
     @Query("""
         SELECT c.email
         FROM Client c
@@ -52,7 +54,7 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     GROUP BY c.id, c.clientName
     ORDER BY COUNT(p) DESC
 """)
-    List<TopSenderDTO> findTopSenders();
+    List<TopSenderDTO> findTopSenders(Pageable pageable);
 
 }
 

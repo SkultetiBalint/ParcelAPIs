@@ -1,12 +1,19 @@
 package org.example.models.dto.ParcelDTOs;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import jakarta.validation.constraints.NotBlank;
+import org.example.models.enums.ParcelSizeCategoryEnum;
 
+import java.math.BigDecimal;
 
 @Data
 @Builder
@@ -14,13 +21,27 @@ import jakarta.validation.constraints.NotBlank;
 @AllArgsConstructor
 public class ParcelCreateDTO {
 
-    @NotBlank
+    @NotBlank(message = "A csomagszám kötelező")
+    @Pattern(regexp = "^PCL-[A-Z0-9-]{3,30}$", message = "A csomagszám formátuma érvénytelen (pl. PCL-ABC123)")
     private String parcelNumber;
-    @NotBlank
-    @Email
+
+    @NotBlank(message = "A feladó e-mail címe kötelező")
+    @Email(message = "Érvénytelen feladó e-mail cím")
     private String senderEmail;
-    @NotBlank
-    @Email
+
+    @NotBlank(message = "A címzett e-mail címe kötelező")
+    @Email(message = "Érvénytelen címzett e-mail cím")
     private String receiverEmail;
 
+    @NotNull(message = "A cél automata megadása kötelező")
+    @Positive(message = "Érvénytelen automata azonosító")
+    private Long targetApmId;
+
+    @NotNull(message = "A súly megadása kötelező")
+    @DecimalMin(value = "0.01", message = "A súly nagyobb kell legyen, mint 0")
+    @DecimalMax(value = "50.00", message = "A súly nem haladhatja meg az 50 kg-ot")
+    private BigDecimal weight;
+
+    @NotNull(message = "A méret kategória kötelező")
+    private ParcelSizeCategoryEnum sizeCategory;
 }

@@ -1,0 +1,123 @@
+# =====================================================================
+#  AI használati terv — ParcelAPI szakdolgozati projekt
+#  Az MI-t (Anthropic Claude) szakmai eszközként, copilotként használom.
+#  Ez a dokumentum rögzíti a stratégiát, a határokat, az etikai szabályokat
+#  és a kockázatkezelést.
+# =====================================================================
+
+meta:
+  version: "1.0"
+  last_updated: "2026-05-03"
+  author: "Skulteti Bálint"
+  ai_tool_primary: "Anthropic Claude (Sonnet)"
+  ai_tool_secondary: "GitHub Copilot (kódkiegészítés IDE-ben)"
+
+principles:
+  - id: "P1"
+    text: >
+      Nem illesztek be személyazonosításra alkalmas adatot (PII —
+      Personally Identifiable Information) külső MI-eszközökbe. A demo
+      adatok (Nagy Anna, Kovács Béla, stb.) szintetikusak, fiktív személyekhez
+      kötöttek.
+  - id: "P2"
+    text: >
+      Minden MI-kimenetet kritikusan felülvizsgálok, és a végső döntés az
+      enyém. Semmilyen kódrészletet nem helyezek be felülvizsgálat nélkül,
+      és minden architektúra-szintű javaslatot ADR-ben dokumentálok.
+  - id: "P3"
+    text: >
+      Az interjúk anonimizáltak — a dokumentumokban csak álnevek (Bence,
+      Anna, Gábor, Zsófia, Tamás) szerepelnek, nem valódi nevek vagy
+      cégadatok.
+  - id: "P4"
+    text: >
+      Titkokat, jelszavakat, JWT secret-et NEM küldöm el az MI-nek. A
+      példák placeholder értékeket használnak (`parcel-api-super-secret-...`).
+  - id: "P5"
+    text: >
+      A licenc-szempontból kritikus kódot (pl. egyedi algoritmus, kompetenciát
+      bizonyító rész) magam írom; az MI-vel csak boilerplate / refaktor /
+      vizuális UI segédfeladatokat végeztetek.
+
+use_cases:
+  - id: "UC1"
+    title: "Boilerplate kód generálás"
+    examples:
+      - "Spring Boot DTO-k mezőinek ki/lefedése"
+      - "MapStruct mapperek alapváz"
+      - "Lucide ikon importok"
+    risk: "alacsony"
+    review_required: "Igen, minden generált fájlt manuálisan átolvasok."
+  - id: "UC2"
+    title: "UI komponens design (Tailwind)"
+    examples:
+      - "Stat card komponens layout-ja"
+      - "Toast notification animáció"
+      - "Login oldal split layout"
+    risk: "alacsony"
+    review_required: "Igen, böngészőben is ellenőrzöm."
+  - id: "UC3"
+    title: "Hibakeresés és diagnosztika"
+    examples:
+      - "Stack trace értelmezése"
+      - "Java exception kategorizálás"
+      - "Feign + Java HttpURLConnection PATCH probléma"
+    risk: "közepes — az MI-nek hozzáférést adok a stack trace-hez, de nem PII-hez."
+    review_required: "Igen, minden javasolt fix-et lokálisan tesztelek."
+  - id: "UC4"
+    title: "Dokumentáció írás"
+    examples:
+      - "README struktúra"
+      - "ADR fájl javaslatok"
+      - "OpenAPI annotációk"
+    risk: "alacsony"
+    review_required: "Igen, a tartalmat saját szavakkal felülbírálom."
+  - id: "UC5"
+    title: "Code review és átstrukturálás"
+    examples:
+      - "Controller imports duplikáció kiszúrása"
+      - "Sub-agent használata sanity check-re"
+    risk: "alacsony"
+    review_required: "Igen, az MI véleménye nem kötelező — saját ítéletem dönt."
+
+forbidden_uses:
+  - "Szakdolgozat szöveges fejezeteinek MI általi megírása"
+  - "Vizsga / szakdolgozat-védés kérdéseinek MI által generált válaszadása"
+  - "Saját interjú-szövegek pótlása MI-generált tartalommal"
+  - "Erkölcsileg / jogilag aggályos téma vizsgálata"
+  - "Más személy (pl. interjúalany, oktató) anyagainak engedély nélküli MI-be töltése"
+
+risk_management:
+  - risk: "Hallucinációk — az MI rosszul emlékezik egy API-ra"
+    mitigation: "Minden külső API-hivatkozást a hivatalos dokumentációval ellenőrzök."
+  - risk: "Túl-másolás — az MI kódját változtatás nélkül átveszem"
+    mitigation: "Minden generált fájlt átolvasok, és a kommenteket magyarítom, ha kell."
+  - risk: "Kontextus-elveszés — az MI nem tudja a teljes projektet"
+    mitigation: "Pontos fájlpathokat adok, és a változtatások előtt megmutatom az aktuális fájlt."
+  - risk: "Adatvédelem — érzékeny adat kerül a promptba"
+    mitigation: "Mindig generikus, fiktív adatokkal demonstrálok."
+
+usage_log_settings:
+  log_file: "docs/ai/ai_log.jsonl"
+  required_entries_per_sprint: 3
+  log_format: "JSON Lines"
+  retention: "Project lezárásig megőrzendő"
+
+review_cadence:
+  weekly: "A héten generált kódrészeket átolvasom és kommentezem"
+  per_release: "Release előtt a kritikus modulok (auth, security) emberi review-ja"
+
+estimated_ai_share:
+  boilerplate_generation: "60-70%"
+  business_logic: "10-20%"
+  ui_design: "40-50%"
+  documentation: "30-40%"
+  testing: "20-30%"
+  thesis_writing: "0% (kifejezetten tilos)"
+
+acknowledgement: >
+  Aláírásommal megerősítem, hogy a fenti elvek és szabályok szerint járok el a
+  szakdolgozat alatt. Az MI eszközhasználatot átláthatóan dokumentálom, és a
+  végső szellemi felelősség az enyém marad.
+
+  — Skulteti Bálint, 2026-05-03

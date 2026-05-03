@@ -1,0 +1,165 @@
+# =====================================================================
+#  ParcelAPI — Product Requirements Document (PRD)
+#  Csomagautomata-hálózatot kezelő szakdolgozati projekt központi
+#  igazságforrása. Itt rögzítjük: mit, kinek és miért építünk.
+# =====================================================================
+
+meta:
+  project: "ParcelAPI"
+  version: "0.2"
+  last_updated: "2026-05-03"
+  author: "Skulteti Bálint"
+  course: "Szakdolgozat — mérnökinformatikus BSc"
+  language: "hu"
+
+problem:
+  statement: >
+    A csomagautomatákat (APM — Automated Parcel Machine) üzemeltető cégeknek
+    egységes, áttekinthető nyilvántartó és diszpécser rendszerre van szükségük,
+    amely képes kezelni a csomagok teljes életciklusát (rögzítés → kiszállítás
+    automatába → átvétel → audit), és valós időben mutatja a hálózat
+    kihasználtságát. Jelenleg ezt a feladatot vagy táblázatkezelőkkel,
+    vagy zárt, drága SaaS megoldásokkal oldják meg, ami lassú, hibatűrő, és
+    nehezen integrálható egyéb rendszerekkel.
+  context: >
+    A magyar piacon több futárszolgálat (Foxpost, Packeta, MPL, GLS, DPD)
+    üzemeltet sok ezer automatát, de a hozzáférhető API-k zártak vagy korlátozott
+    funkcionalitásúak. A cégek belső használatára vagy kisebb hálózatok
+    üzemeltetésére (pl. egyetemi kampuszok, irodaházak, kisvárosi futárszolgálat)
+    nincs költséghatékony, nyílt forráskódú alternatíva.
+  pain_points:
+    - "Csomag-státuszok manuális követése Excelben hibalehetőséget hordoz."
+    - "Az automaták kapacitásának figyelése külön folyamat — nincs riasztás telítettségről."
+    - "Az átvételi kódokat e-mailben/SMS-ben kommunikálják ad-hoc módon."
+    - "Az audit naplózás gyakran hiányzik, amit a GDPR és a belső megfelelőség is megkövetel."
+
+target_audience:
+  primary_persona:
+    - name: "Bence, a logisztikai operátor"
+      segment: "Egy 20-50 fős futárszolgálat műszakvezetője, napi 100-500 csomag mozgatásával."
+      age_range: "28-45"
+      tech_savvy: "közepes"
+      needs:
+        - "Gyors keresés csomagszám/címzett alapján"
+        - "Bulk-státuszváltás csomagcsoportoknál"
+        - "Áttekintés mely automaták telítettek"
+        - "Egységes átvételi kód generálás és kommunikáció"
+      goals:
+        - "Csökkenteni a kézi munkát"
+        - "Elkerülni a tévedéseket"
+        - "Gyorsan reagálni telített automatákra"
+      key_frustration: "Excel-tábla a fél napom — keresgélek, és a kollégák másolják ki egymás munkáját."
+
+  secondary_persona:
+    - name: "Anna, a magánügyfél"
+      segment: "Online vásárló, hetente 1-2 csomag címzett."
+      age_range: "20-65"
+      tech_savvy: "változó"
+      needs:
+        - "Egyértelmű értesítés mikor érkezett a csomag"
+        - "Átvételi kód kéznél, de nem könnyen elveszíthető"
+        - "Tudja látni hol tart a csomagja a folyamatban"
+      goals:
+        - "Minél gyorsabban átvenni a csomagot"
+        - "Ne legyen elhagyott kódgazdálkodás"
+      key_frustration: "Több e-mail között kell keresnem a kódot, és néha lejár mire odaérek."
+
+    - name: "Gábor, az IT vezető"
+      segment: "Logisztikai cég IT vezetője, aki integrációkat épít."
+      age_range: "35-55"
+      tech_savvy: "magas"
+      needs:
+        - "Dokumentált REST API"
+        - "JWT alapú hitelesítés"
+        - "Kapacitás monitoring végpontok"
+        - "Audit log lekérdezhetősége"
+      goals:
+        - "Belső rendszerekkel összekötni"
+        - "Megfelelni a megfelelőségi auditnak"
+      key_frustration: "Zárt SaaS API-k drágák, és a vendor-lock miatt nehezen migrálhatók."
+
+value_proposition:
+  concise: >
+    Logisztikai szolgáltatók és kisebb csomagautomata-hálózatok üzemeltetői
+    számára, akik manuálisan vagy zárt SaaS-ban követik a csomagok útját, a
+    ParcelAPI egy nyílt forráskódú, REST-alapú csomagkezelő rendszer, amely a
+    csomag rögzítésétől az átvételig minden műveletet egységesen kezel,
+    auditálhat és vizualizál. Ellentétben a piaci nagy szolgáltatók zárt
+    API-jaival, a ParcelAPI önállóan telepíthető (on-prem vagy felhőben),
+    teljes magyar nyelvű felülettel, és ingyenes szakmai/oktatási célra.
+  key_differentiators:
+    - "Magyar nyelvű, magyar piacra szabott felület (Bp. kerületek, magyar irányítószámok)"
+    - "Egységes audit napló minden műveletről"
+    - "Nyílt forráskódú, szabadon módosítható"
+    - "Microservice-elven elkülönített gateway + API + frontend"
+    - "Mezőszintű, érthető magyar hibaüzenetek"
+
+scope:
+  in:
+    - "Felhasználói hitelesítés (JWT) három szerepkörrel: ADMIN, OPERATOR, CLIENT"
+    - "Ügyfél (Client) regisztráció és szerepkör menedzsment"
+    - "Automata (APM) felvétele, listázása, aktív/inaktív váltás"
+    - "Csomag életciklus: REGISTERED → DELIVERED_TO_APM → READY_FOR_PICKUP → PICKED_UP / EXPIRED"
+    - "Pickup kód generálás és validáció"
+    - "Kapacitás-figyelés és telített automata jelzés"
+    - "Tracking események időrendben"
+    - "Audit napló minden módosító műveletről"
+    - "In-app értesítések ügyfeleknek"
+    - "Aggregált dashboard statisztikák (14 napos forgalom, top APM-ek)"
+    - "OpenAPI / Swagger UI dokumentáció"
+    - "Gateway pattern: egyetlen publikus belépési pont"
+
+  out:
+    - "Email/SMS értesítés tényleges kiküldése (csak in-app)"
+    - "Fizetés és számlázás integráció"
+    - "GPS-alapú kézbesítő nyomkövetés"
+    - "Mobil natív alkalmazás (csak responsive web)"
+    - "Többnyelvűség (csak magyar — i18n későbbi sprintbe)"
+    - "Kétfaktoros auth (későbbi sprint)"
+    - "Külső szolgáltatókkal (Foxpost stb.) közvetlen integráció"
+    - "Drónos / autonóm kézbesítés"
+
+  out_of_scope_rationale: >
+    A scope-on kívüli funkciók vagy túlmutatnak egy szakdolgozati keretmunkán
+    (mobilalkalmazás, GPS-tracking), vagy harmadik fél szolgáltatások
+    integrációját igénylik (Twilio SMS, Stripe fizetés), ami a fókusz
+    szempontjából eltereli a figyelmet a fő üzleti logikáról.
+
+success_criteria:
+  must_have:
+    - "Egy operátor 30 másodperc alatt fel tud venni egy új csomagot"
+    - "Egy ügyfél 3 kattintással átveheti a csomagját pickup kóddal"
+    - "Az admin egy oldalon látja a hálózat aktuális kihasználtságát"
+    - "Minden API hiba egységes formátumban jön mezőszintű részletekkel"
+    - "Unit teszt lefedettség > 60% a service rétegen"
+  nice_to_have:
+    - "Real-time WebSocket értesítések"
+    - "Kerület alapú irányítószám-prefill"
+    - "Bulk import CSV-ből"
+
+assumptions:
+  - "A felhasználók modern böngészőt használnak (Chrome 100+, Firefox 100+, Safari 15+)"
+  - "Az automaták ID-jét emberi operátor adja meg manuálisan (nincs IoT integráció)"
+  - "A pickup kód 8 karakter elegendő a biztonságos átvételhez 3 napos érvényességgel"
+  - "PostgreSQL elérhető a deployment környezetben"
+
+risks:
+  - id: "R1"
+    description: "JWT secret elszivárgása esetén minden hitelesítés kompromittálódik"
+    mitigation: "Secret környezeti változóból, rotációs lehetőség a config-ban"
+  - id: "R2"
+    description: "Manuális APM kapacitás-vezetés szinkronvesztéshez vezethet (pl. tényleges és nyilvántartott)"
+    mitigation: "Audit log + konzisztencia-ellenőrző script (későbbi sprint)"
+  - id: "R3"
+    description: "Egy lassú backend hívás megakadhat a frontend timeout előtt"
+    mitigation: "60 mp-es Feign read timeout a gateway-en + felhasználói loading state"
+
+scope_of_first_release:
+  features: ["FE-001", "FE-002", "FE-003", "FE-004", "FE-005"]
+  technology_stack:
+    backend: "Spring Boot 3.0.5, Java 17, PostgreSQL 16, JPA/Hibernate"
+    gateway: "Spring Boot 3.0.5 + Spring Cloud OpenFeign + OkHttp"
+    frontend: "Angular 19 (standalone) + Tailwind CSS + Lucide ikonok"
+    auth: "JWT (jjwt 0.11.5)"
+
+first_tech_decision_ref: "architecture/adr/0001-microservice-gateway-pattern.md"

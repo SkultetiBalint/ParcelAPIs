@@ -12,14 +12,15 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClientResponseDTO {
-    Long id;
-    String clientName;
-    String address;
-    String zipcode;
-    String city;
-    String phone;
-    String email;
-    LocalDateTime createdAt;
-    LocalDateTime updatedAt;
-
+    private Long id;
+    private String clientName;
+    private String address;
+    private String zipcode;
+    private String city;
+    private String phone;
+    private String email;
+    private String status;
+    private String role;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

@@ -1,6 +1,5 @@
 package org.example.service;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.exception.NotFoundException;
@@ -10,9 +9,9 @@ import org.example.models.dto.ClientDTOs.ClientResponseDTO;
 import org.example.models.dto.ClientDTOs.ClientUpdateDTO;
 import org.example.models.dto.ClientDTOs.TopSenderDTO;
 import org.example.models.entity.Client;
+import org.example.models.enums.ClientRoleEnum;
 import org.example.models.enums.ClientStatusEnum;
 import org.example.models.enums.OwnStatusCodeEnum;
-import org.example.models.repository.ParcelRepository;
 import org.example.models.repository.ClientRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -71,7 +70,7 @@ public class ClientService {
     public List<TopSenderDTO> getTop3Senders() {
         log.info("Fetching top 3 clients by sent parcels");
 
-        return clientRepository.findTopSenders();
+        return clientRepository.findTopSenders(PageRequest.of(0, 3));
     }
 
 
@@ -81,6 +80,7 @@ public class ClientService {
 
         Client client = clientMapper.toEntity(dto);
         client.setStatus(ClientStatusEnum.ACTIVE);
+        client.setRole(dto.getRole() != null ? dto.getRole() : ClientRoleEnum.CLIENT);
 
         Client saved = clientRepository.save(client);
 
@@ -102,6 +102,9 @@ public class ClientService {
                 });
 
         clientMapper.updateEntity(dto, existing);
+        if (dto.getRole() != null) {
+            existing.setRole(dto.getRole());
+        }
 
         log.info("Client updated: {}", dto.getId());
         return clientMapper.toDTO(existing);

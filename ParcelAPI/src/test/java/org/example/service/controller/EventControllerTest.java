@@ -4,9 +4,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.controller.EventController;
 import org.example.models.dto.EventDTOs.EventCreateDTO;
 import org.example.models.dto.EventDTOs.EventResponseDTO;
+import org.example.security.JwtAuthenticationEntryPoint;
+import org.example.security.JwtFilter;
 import org.example.service.EventService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
@@ -23,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @WebMvcTest(EventController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class EventControllerTest {
 
     @Autowired
@@ -30,6 +34,12 @@ class EventControllerTest {
 
     @MockBean
     private EventService eventService;
+
+    @MockBean
+    private JwtFilter jwtFilter;
+
+    @MockBean
+    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -53,7 +63,9 @@ class EventControllerTest {
 
     @Test
     void createEvent_ok() throws Exception {
-        EventCreateDTO dto = new EventCreateDTO();
+        EventCreateDTO dto = EventCreateDTO.builder()
+                .eventName("Csomag rögzítve")
+                .build();
 
         when(eventService.createEvent(any()))
                 .thenReturn(EventResponseDTO.builder().id(1L).build());
@@ -62,6 +74,17 @@ class EventControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void createEvent_validationError() throws Exception {
+        // üres eventName — most már @NotBlank-kal védett mező
+        EventCreateDTO dto = new EventCreateDTO();
+
+        mockMvc.perform(post("/api/events")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

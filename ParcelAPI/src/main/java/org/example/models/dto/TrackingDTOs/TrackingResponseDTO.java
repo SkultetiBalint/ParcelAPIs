@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.example.models.enums.TrackingEventTypeEnum;
 
 import java.time.LocalDateTime;
 
@@ -15,9 +16,12 @@ public class TrackingResponseDTO {
 
     private Long id;
     private Long parcelId;
+    private Long apmId;
     private String eventName;
+    private TrackingEventTypeEnum eventType;
+    private String eventDescription;
+    private String createdBy;
     private LocalDateTime eventDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-
 }

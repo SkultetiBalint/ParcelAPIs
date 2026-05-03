@@ -1,0 +1,73 @@
+{
+  "interview_id": "INT-002",
+  "date": "2026-04-14",
+  "duration_minutes": 22,
+  "language": "hu",
+  "consent": {
+    "given": true,
+    "method": "írásbeli e-mailben",
+    "anonymized": true,
+    "pii_removed": true
+  },
+  "interviewer": "Skulteti Bálint",
+  "participant": {
+    "pseudonym": "Anna",
+    "segment": "Magánügyfél, online vásárló",
+    "age_range": "30-40",
+    "tech_savvy": "közepes",
+    "weekly_parcels": "1-3"
+  },
+  "topics": [
+    "csomag átvétel élménye",
+    "értesítések",
+    "pickup kód kezelése",
+    "automaták megközelíthetősége"
+  ],
+  "current_solutions": [
+    {
+      "tool": "Foxpost mobilapp",
+      "usage": "QR kód az átvételhez",
+      "pain": "Több app kell a különböző szolgáltatókhoz, mind más logikával"
+    },
+    {
+      "tool": "E-mail értesítések",
+      "usage": "Pickup kód érkezik",
+      "pain": "Több e-mail között kell keresni, néha spam-be kerül"
+    }
+  ],
+  "problems": [
+    "Több e-mail közül kell kihalászni a pickup kódot — gyakran már sietős vagyok",
+    "Nem mindig egyértelmű melyik az aktuális kód (több csomag esetén)",
+    "Egyszer már kifutottam a 3 napos határidőből, mert nem értem oda",
+    "A megjelenítés a mobilon néha kicsi, nehezen olvasható a kód"
+  ],
+  "motivations": [
+    "Gyorsan, sorban állás nélkül átvenni a csomagot",
+    "Tudni hol tart a csomagom (kiszállítás alatt vagy már várja)",
+    "Ne kelljen kódokat írogatni / fényképezni"
+  ],
+  "frustrations": [
+    "Néha megfordulok az automatánál mert még úton van, holott az e-mail szerint már megérkezett",
+    "Ha lejár a kód, újra kell kérni — körülményes"
+  ],
+  "feature_wishes": [
+    "Egyetlen helyen a kód, ne kelljen e-mailek között keresni",
+    "Push értesítés helyett vagy mellette",
+    "Vizuálisan nagy, könnyen olvasható kód",
+    "Lejárati idő egyértelműen látható"
+  ],
+  "quotes": [
+    "Az lenne álmom, ha csak megnyomnék egy gombot és kijönne a kód, mint egy uber-tickettel.",
+    "A kódot fényképezem hogy biztos legyek benne — ez nyilván nem biztonságos.",
+    "Néha már a postán állok és akkor próbálom megtalálni, hogy melyik volt a hely."
+  ],
+  "willingness_to_pay": {
+    "as_individual": "0 Ft — ezt a szolgáltatás biztosítja",
+    "trade_off": "Cserébe nem bánnám az adatkezelést, ha érthető és biztonságos"
+  },
+  "key_takeaways": [
+    "A pickup kód egyetlen helyen, vizuálisan kiemelt megjelenítése kritikus",
+    "A státusz láthatósága („úton" / „átvehető") megnyugtató",
+    "A lejárati idő explicit kommunikálása megelőzi a frusztrációt"
+  ]
+}
