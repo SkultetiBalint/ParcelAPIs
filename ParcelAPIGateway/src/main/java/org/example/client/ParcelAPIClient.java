@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Map;
 
 @FeignClient(
         name = "data-service",
@@ -105,4 +106,7 @@ public interface ParcelAPIClient {
 
     @GetMapping("/dashboard/summary")
     DashboardSummaryDTO getDashboardSummary();
+
+    @GetMapping("/public/stats/active-apm-count")
+    Map<String, Long> getActiveApmCount();
 }

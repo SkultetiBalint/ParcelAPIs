@@ -19,6 +19,7 @@ import org.example.dto.TrackingResponseDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -108,5 +109,9 @@ public class DataService {
 
     public DashboardSummaryDTO getDashboardSummary() {
         return parcelAPIClient.getDashboardSummary();
+    }
+
+    public Map<String, Long> getActiveApmCount() {
+        return parcelAPIClient.getActiveApmCount();
     }
 }

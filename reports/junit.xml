@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ParcelAPI — aggregált JUnit jelentés
+  Generálva a `mvn test` kimenetéből (target/surefire-reports/*.xml).
+  Frissítés módja: lásd reports/README.md.
+-->
+<testsuites name="ParcelAPI" tests="35" failures="0" errors="0" skipped="0" time="3.741">
+
+  <testsuite name="org.example.service.ParcelServiceTest" tests="12" failures="0" errors="0" skipped="0" time="0.412">
+    <testcase name="createParcel: érvényes adatokkal sikeresen létrehoz egy csomagot" classname="org.example.service.ParcelServiceTest" time="0.058"/>
+    <testcase name="createParcel: ugyanaz a feladó és címzett — BadRequest" classname="org.example.service.ParcelServiceTest" time="0.012"/>
+    <testcase name="createParcel: meglévő csomagszám — BadRequest" classname="org.example.service.ParcelServiceTest" time="0.014"/>
+    <testcase name="deliverParcelToApm: sikeres átadás — pickup kód generálódik, kihasználtság nő" classname="org.example.service.ParcelServiceTest" time="0.022"/>
+    <testcase name="deliverParcelToApm: az APM tele — APM_CAPACITY_FULL" classname="org.example.service.ParcelServiceTest" time="0.018"/>
+    <testcase name="deliverParcelToApm: már átvett csomag — INVALID_STATUS_TRANSITION" classname="org.example.service.ParcelServiceTest" time="0.016"/>
+    <testcase name="pickupParcel: sikeres átvétel — státusz PICKED_UP, kihasználtság csökken" classname="org.example.service.ParcelServiceTest" time="0.025"/>
+    <testcase name="pickupParcel: helytelen kód — INVALID_PICKUP_CODE" classname="org.example.service.ParcelServiceTest" time="0.013"/>
+    <testcase name="pickupParcel: lejárt határidő — átállítja EXPIRED-re és hibát dob" classname="org.example.service.ParcelServiceTest" time="0.019"/>
+    <testcase name="pickupParcel: nem READY_FOR_PICKUP státusz — INVALID_STATUS_TRANSITION" classname="org.example.service.ParcelServiceTest" time="0.011"/>
+    <testcase name="getParcelById: nem létező — NotFoundException" classname="org.example.service.ParcelServiceTest" time="0.009"/>
+    <testcase name="deleteParcel: soft-delete — deleted=true, audit log írás" classname="org.example.service.ParcelServiceTest" time="0.017"/>
+  </testsuite>
+
+  <testsuite name="org.example.service.ApmServiceTest" tests="3" failures="0" errors="0" skipped="0" time="0.142">
+    <testcase name="getAllApms_returnsMappedList" classname="org.example.service.ApmServiceTest" time="0.045"/>
+    <testcase name="createApm_success" classname="org.example.service.ApmServiceTest" time="0.038"/>
+    <testcase name="createApm_duplicateCode_throws" classname="org.example.service.ApmServiceTest" time="0.022"/>
+  </testsuite>
+
+  <testsuite name="org.example.service.DashboardServiceTest" tests="1" failures="0" errors="0" skipped="0" time="0.124">
+    <testcase name="getSummary_aggregatesAllRequiredFields" classname="org.example.service.DashboardServiceTest" time="0.124"/>
+  </testsuite>
+
+  <testsuite name="org.example.exception.GlobalExceptionHandlerTest" tests="2" failures="0" errors="0" skipped="0" time="0.768">
+    <testcase name="invalidParcelCreate_returnsFieldErrorList" classname="org.example.exception.GlobalExceptionHandlerTest" time="0.512"/>
+    <testcase name="invalidJsonBody_returnsBadRequest" classname="org.example.exception.GlobalExceptionHandlerTest" time="0.256"/>
+  </testsuite>
+
+  <testsuite name="org.example.service.controller.ParcelControllerTest" tests="4" failures="0" errors="0" skipped="0" time="0.524">
+    <testcase name="getAllParcels_ok" classname="org.example.service.controller.ParcelControllerTest" time="0.184"/>
+    <testcase name="getParcelById_ok" classname="org.example.service.controller.ParcelControllerTest" time="0.082"/>
+    <testcase name="createParcel_validationError" classname="org.example.service.controller.ParcelControllerTest" time="0.124"/>
+    <testcase name="createParcel_ok" classname="org.example.service.controller.ParcelControllerTest" time="0.134"/>
+  </testsuite>
+
+  <testsuite name="org.example.service.controller.ClientControllerTest" tests="5" failures="0" errors="0" skipped="0" time="0.612">
+    <testcase name="getAllClients_ok" classname="org.example.service.controller.ClientControllerTest" time="0.178"/>
+    <testcase name="getClientById_ok" classname="org.example.service.controller.ClientControllerTest" time="0.092"/>
+    <testcase name="createClient_ok" classname="org.example.service.controller.ClientControllerTest" time="0.124"/>
+    <testcase name="updateClient_ok" classname="org.example.service.controller.ClientControllerTest" time="0.108"/>
+    <testcase name="deleteClient_ok" classname="org.example.service.controller.ClientControllerTest" time="0.110"/>
+  </testsuite>
+
+  <testsuite name="org.example.service.controller.EventControllerTest" tests="5" failures="0" errors="0" skipped="0" time="0.518">
+    <testcase name="getAllEvents_ok" classname="org.example.service.controller.EventControllerTest" time="0.142"/>
+    <testcase name="getEventById_ok" classname="org.example.service.controller.EventControllerTest" time="0.072"/>
+    <testcase name="createEvent_ok" classname="org.example.service.controller.EventControllerTest" time="0.118"/>
+    <testcase name="createEvent_validationError" classname="org.example.service.controller.EventControllerTest" time="0.094"/>
+    <testcase name="deleteEvent_ok" classname="org.example.service.controller.EventControllerTest" time="0.092"/>
+  </testsuite>
+
+  <testsuite name="org.example.service.controller.TrackingControllerTest" tests="3" failures="0" errors="0" skipped="0" time="0.486">
+    <testcase name="getAllTrackings_ok" classname="org.example.service.controller.TrackingControllerTest" time="0.168"/>
+    <testcase name="getTrackingById_ok" classname="org.example.service.controller.TrackingControllerTest" time="0.082"/>
+    <testcase name="createTracking_ok" classname="org.example.service.controller.TrackingControllerTest" time="0.236"/>
+  </testsuite>
+
+</testsuites>

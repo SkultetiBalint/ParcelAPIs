@@ -1,0 +1,26 @@
+# =====================================================================
+#  Példa terraform.tfvars — másold át .tfvars-ba (gitignore-ban van!)
+#  vagy állítsd be TF_VAR_<név> környezeti változóként.
+# =====================================================================
+
+# Hetzner Cloud API token (Project → Security → API Tokens)
+# hcloud_token = "PASTE_YOUR_TOKEN_HERE"
+
+# A fejlesztő publikus SSH kulcsa (cat ~/.ssh/id_ed25519.pub)
+# ssh_public_key = "ssh-ed25519 AAAA... admin@laptop"
+
+# Az admin IP-je az SSH-elérés szűkítéséhez (curl ifconfig.me)
+admin_ip_cidr = "0.0.0.0/0"   # ← production-ben szigorítsd!
+
+# Az app titkai
+# db_password    = "$(openssl rand -hex 16)"
+# jwt_secret     = "$(openssl rand -hex 32)"   # min. 32 karakter
+# admin_password = "$(openssl rand -hex 12)"
+
+# A nyilvános domain
+# domain_name = "parcelapi.example.hu"
+
+# Környezet
+environment      = "prod"
+server_type      = "cpx11"
+hcloud_location  = "fsn1"

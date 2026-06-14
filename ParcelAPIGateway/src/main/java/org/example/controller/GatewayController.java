@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/gateway-api")
@@ -149,5 +150,10 @@ public class GatewayController {
     @GetMapping("/dashboard/summary")
     public DashboardSummaryDTO getDashboardSummary() {
         return dataService.getDashboardSummary();
+    }
+
+    @GetMapping("/public/stats/active-apm-count")
+    public Map<String, Long> getActiveApmCount() {
+        return dataService.getActiveApmCount();
     }
 }

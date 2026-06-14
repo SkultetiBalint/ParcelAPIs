@@ -108,12 +108,32 @@ review_cadence:
   per_release: "Release előtt a kritikus modulok (auth, security) emberi review-ja"
 
 estimated_ai_share:
-  boilerplate_generation: "60-70%"
-  business_logic: "10-20%"
-  ui_design: "40-50%"
-  documentation: "30-40%"
-  testing: "20-30%"
+  description: >
+    A projekt eredeti backend váza (JPA entitások, MapStruct mapperek, alap
+    CRUD service-ek és controller-ek, JWT konfiguráció, schema.sql) saját
+    munkám eredménye, az AI csak a későbbi sprint-fázisokban (frontend
+    újratervezés, hibakeresés, néhány új feature) kapcsolódott be. Az alábbi
+    arányok a teljes projektre vetítve becslések, NEM csak a sprint AI-val
+    érintett részére.
+  original_backend_code: "0% AI (teljes mértékben saját kódbázis)"
+  frontend_initial_scaffolding: "0% AI (saját Angular setup)"
+  frontend_redesign_sprint: "kb. 50% AI sablon + 50% saját javítás/tesztelés"
+  bug_diagnostics: "kb. 30% AI hipotézis, 70% saját log-elemzés/reprodukció"
+  new_endpoints_in_sprint: "kb. 40% AI vázlat, 60% saját döntés/integráció"
+  documentation_structure: "kb. 40% AI sablon, 60% saját tartalom-validálás"
   thesis_writing: "0% (kifejezetten tilos)"
+
+human_only_contributions:
+  description: "Olyan területek, ahol az AI eszköz NEM segített:"
+  examples:
+    - "A teljes eredeti üzleti modell és JPA séma kialakítása"
+    - "Spring Security + JwtFilter + JwtUtil eredeti implementáció"
+    - "MapStruct mapperek és a Parcel entitás életciklusa"
+    - "Postgres / Docker compose setup és üzemeltetés"
+    - "Tényleges hibakeresés (mvn clean compile futtatás, backend log olvasás)"
+    - "Architektúra-szintű döntések (gateway pattern, JWT vs session)"
+    - "Felhasználói követelmények gyűjtése és priorizálás"
+    - "Tesztelés böngészőben, manuális end-to-end ellenőrzés"
 
 acknowledgement: >
   Aláírásommal megerősítem, hogy a fenti elvek és szabályok szerint járok el a

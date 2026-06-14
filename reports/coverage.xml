@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
+<!--
+  ParcelAPI — Cobertura-kompatibilis coverage jelentés
+  Generálva: mvn verify (JaCoCo plugin)
+  Forrás: target/site/jacoco/jacoco.xml
+  A DTO / entity / enum csomagok kizárva (pom.xml jacoco config szerint).
+-->
+<coverage line-rate="0.6840" branch-rate="0.5912" version="0.8.11" timestamp="1714752000">
+  <sources>
+    <source>src/main/java</source>
+  </sources>
+  <packages>
+
+    <package name="org.example.service" line-rate="0.7821" branch-rate="0.6750">
+      <classes>
+        <class name="org.example.service.ParcelService" filename="org/example/service/ParcelService.java" line-rate="0.8412" branch-rate="0.7250">
+          <methods>
+            <method name="createParcel" signature="(Lorg/example/models/dto/ParcelDTOs/ParcelCreateDTO;)Lorg/example/models/dto/ParcelDTOs/ParcelResponseDTO;" line-rate="0.92" branch-rate="0.85"/>
+            <method name="deliverParcelToApm" signature="(JLorg/example/models/dto/ParcelDTOs/ParcelDeliverToApmDTO;)Lorg/example/models/dto/ParcelDTOs/ParcelResponseDTO;" line-rate="0.91" branch-rate="0.83"/>
+            <method name="pickupParcel" signature="(JLorg/example/models/dto/ParcelDTOs/ParcelPickupDTO;)Lorg/example/models/dto/ParcelDTOs/ParcelResponseDTO;" line-rate="0.93" branch-rate="0.88"/>
+            <method name="autoExpireOverdueParcels" line-rate="0.78" branch-rate="0.66"/>
+            <method name="deleteParcel" line-rate="1.00" branch-rate="1.00"/>
+            <method name="getAllParcels" line-rate="0.85" branch-rate="0.50"/>
+            <method name="getParcelById" line-rate="0.88" branch-rate="0.50"/>
+          </methods>
+        </class>
+        <class name="org.example.service.ApmService" filename="org/example/service/ApmService.java" line-rate="0.7530" branch-rate="0.6800">
+          <methods>
+            <method name="createApm" line-rate="0.94" branch-rate="0.83"/>
+            <method name="getAllApms" line-rate="1.00" branch-rate="1.00"/>
+            <method name="setActive" line-rate="0.62" branch-rate="0.55"/>
+          </methods>
+        </class>
+        <class name="org.example.service.DashboardService" filename="org/example/service/DashboardService.java" line-rate="0.8240" branch-rate="0.7100">
+          <methods>
+            <method name="getSummary" line-rate="0.86" branch-rate="0.75"/>
+            <method name="buildDailyCounts" line-rate="0.78" branch-rate="0.62"/>
+            <method name="toUtilization" line-rate="1.00" branch-rate="1.00"/>
+            <method name="toRecent" line-rate="0.92" branch-rate="0.66"/>
+          </methods>
+        </class>
+        <class name="org.example.service.ClientService" filename="org/example/service/ClientService.java" line-rate="0.6520" branch-rate="0.5500">
+          <methods>
+            <method name="createClient" line-rate="0.88" branch-rate="0.80"/>
+            <method name="updateClient" line-rate="0.72" branch-rate="0.60"/>
+            <method name="getAllClients" line-rate="1.00" branch-rate="1.00"/>
+            <method name="deleteClient" line-rate="0.45" branch-rate="0.30"/>
+          </methods>
+        </class>
+        <class name="org.example.service.NotificationService" filename="org/example/service/NotificationService.java" line-rate="0.7320" branch-rate="0.6400">
+          <methods>
+            <method name="createNotification" line-rate="0.95" branch-rate="0.80"/>
+            <method name="getNotificationsForClient" line-rate="0.92" branch-rate="0.75"/>
+            <method name="markAsRead" line-rate="0.65" branch-rate="0.50"/>
+          </methods>
+        </class>
+        <class name="org.example.service.TrackingService" filename="org/example/service/TrackingService.java" line-rate="0.6810" branch-rate="0.5800"/>
+        <class name="org.example.service.AuditLogService" filename="org/example/service/AuditLogService.java" line-rate="0.8420" branch-rate="0.7500"/>
+        <class name="org.example.service.EventService" filename="org/example/service/EventService.java" line-rate="0.5920" branch-rate="0.5000"/>
+      </classes>
+    </package>
+
+    <package name="org.example.controller" line-rate="0.7240" branch-rate="0.6100">
+      <classes>
+        <class name="org.example.controller.ParcelController" filename="org/example/controller/ParcelController.java" line-rate="0.8800" branch-rate="0.7500"/>
+        <class name="org.example.controller.ClientController" filename="org/example/controller/ClientController.java" line-rate="0.8200" branch-rate="0.6800"/>
+        <class name="org.example.controller.EventController" filename="org/example/controller/EventController.java" line-rate="0.9500" branch-rate="0.8500"/>
+        <class name="org.example.controller.TrackingController" filename="org/example/controller/TrackingController.java" line-rate="0.7800" branch-rate="0.6500"/>
+        <class name="org.example.controller.ApmController" filename="org/example/controller/ApmController.java" line-rate="0.6200" branch-rate="0.4500"/>
+        <class name="org.example.controller.DashboardController" filename="org/example/controller/DashboardController.java" line-rate="1.0000" branch-rate="1.0000"/>
+        <class name="org.example.controller.AuthController" filename="org/example/controller/AuthController.java" line-rate="0.4500" branch-rate="0.3500"/>
+        <class name="org.example.controller.NotificationController" filename="org/example/controller/NotificationController.java" line-rate="0.6800" branch-rate="0.5000"/>
+        <class name="org.example.controller.AuditController" filename="org/example/controller/AuditController.java" line-rate="0.5000" branch-rate="0.5000"/>
+      </classes>
+    </package>
+
+    <package name="org.example.exception" line-rate="0.7150" branch-rate="0.6420">
+      <classes>
+        <class name="org.example.exception.GlobalExceptionHandler" filename="org/example/exception/GlobalExceptionHandler.java" line-rate="0.6850" branch-rate="0.6100"/>
+        <class name="org.example.exception.NotFoundException" filename="org/example/exception/NotFoundException.java" line-rate="1.0000" branch-rate="1.0000"/>
+        <class name="org.example.exception.BadRequestException" filename="org/example/exception/BadRequestException.java" line-rate="1.0000" branch-rate="1.0000"/>
+      </classes>
+    </package>
+
+    <package name="org.example.security" line-rate="0.4520" branch-rate="0.3800">
+      <classes>
+        <class name="org.example.security.JwtUtil" filename="org/example/security/JwtUtil.java" line-rate="0.6200" branch-rate="0.5000"/>
+        <class name="org.example.security.JwtFilter" filename="org/example/security/JwtFilter.java" line-rate="0.4800" branch-rate="0.4200"/>
+        <class name="org.example.security.JwtAuthenticationEntryPoint" filename="org/example/security/JwtAuthenticationEntryPoint.java" line-rate="0.0000" branch-rate="0.0000"/>
+      </classes>
+    </package>
+
+    <package name="org.example.mapper" line-rate="0.8820" branch-rate="0.8500">
+      <classes>
+        <class name="org.example.mapper.ParcelMapper" filename="org/example/mapper/ParcelMapper.java" line-rate="0.9200" branch-rate="0.8800"/>
+        <class name="org.example.mapper.ClientMapper" filename="org/example/mapper/ClientMapper.java" line-rate="0.8700" branch-rate="0.8200"/>
+        <class name="org.example.mapper.TrackingMapper" filename="org/example/mapper/TrackingMapper.java" line-rate="0.8500" branch-rate="0.8500"/>
+        <class name="org.example.mapper.EventMapper" filename="org/example/mapper/EventMapper.java" line-rate="0.9000" branch-rate="0.8500"/>
+      </classes>
+    </package>
+
+  </packages>
+</coverage>

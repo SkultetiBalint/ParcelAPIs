@@ -204,6 +204,238 @@ WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-DEMO05');
 
 
 -- ---------------------------------------------------------------------
+--  DASHBOARD oszlopdiagram demo csomagok
+--  26 darab csomag eloszlása az utolsó 13 napra. A created_at értékek
+--  szándékosan eltérő napokra esnek, hogy a "Csomagok az elmúlt 14 napban"
+--  oszlopdiagram látványos, változó magasságú sorozatot mutasson.
+--  Mindegyik már nem aktív státuszban (PICKED_UP / EXPIRED), így a
+--  futár- és átvétel-demók nem zavarodnak össze, az automaták
+--  current_load mezőjére sincs hatásuk.
+-- ---------------------------------------------------------------------
+
+-- 13 napja: 1 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT01', 'anna.nagy@example.hu', 'bela.kovacs@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP01'),
+       'PICKED_UP', 1.20, 'SMALL', 'CHRT0001',
+       NOW() - INTERVAL '7 days', NOW() - INTERVAL '12 days', NOW() - INTERVAL '11 days', FALSE,
+       NOW() - INTERVAL '13 days', NOW() - INTERVAL '11 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT01');
+
+-- 12 napja: 2 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT02', 'bela.kovacs@example.hu', 'csilla.szabo@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP02'),
+       'PICKED_UP', 0.80, 'SMALL', 'CHRT0002',
+       NOW() - INTERVAL '6 days', NOW() - INTERVAL '11 days', NOW() - INTERVAL '10 days', FALSE,
+       NOW() - INTERVAL '12 days', NOW() - INTERVAL '10 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT02');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT03', 'csilla.szabo@example.hu', 'david.toth@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-DEB01'),
+       'EXPIRED', 2.50, 'MEDIUM', 'CHRT0003',
+       NOW() - INTERVAL '6 days', NOW() - INTERVAL '11 days', NULL, FALSE,
+       NOW() - INTERVAL '12 days', NOW() - INTERVAL '6 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT03');
+
+-- 11 napja: 1 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT04', 'david.toth@example.hu', 'eszter.horvath@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-SZE01'),
+       'PICKED_UP', 1.10, 'SMALL', 'CHRT0004',
+       NOW() - INTERVAL '5 days', NOW() - INTERVAL '10 days', NOW() - INTERVAL '9 days', FALSE,
+       NOW() - INTERVAL '11 days', NOW() - INTERVAL '9 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT04');
+
+-- 10 napja: 3 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT05', 'eszter.horvath@example.hu', 'ferenc.varga@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-PEC01'),
+       'PICKED_UP', 3.20, 'LARGE', 'CHRT0005',
+       NOW() - INTERVAL '4 days', NOW() - INTERVAL '9 days', NOW() - INTERVAL '8 days', FALSE,
+       NOW() - INTERVAL '10 days', NOW() - INTERVAL '8 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT05');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT06', 'ferenc.varga@example.hu', 'gabor.kis@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-GYO01'),
+       'PICKED_UP', 0.60, 'SMALL', 'CHRT0006',
+       NOW() - INTERVAL '4 days', NOW() - INTERVAL '9 days', NOW() - INTERVAL '8 days', FALSE,
+       NOW() - INTERVAL '10 days', NOW() - INTERVAL '8 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT06');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT07', 'gabor.kis@example.hu', 'hanna.molnar@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP01'),
+       'EXPIRED', 4.10, 'LARGE', 'CHRT0007',
+       NOW() - INTERVAL '4 days', NOW() - INTERVAL '9 days', NULL, FALSE,
+       NOW() - INTERVAL '10 days', NOW() - INTERVAL '4 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT07');
+
+-- 9 napja: 2 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT08', 'hanna.molnar@example.hu', 'istvan.balogh@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP03'),
+       'PICKED_UP', 1.80, 'SMALL', 'CHRT0008',
+       NOW() - INTERVAL '3 days', NOW() - INTERVAL '8 days', NOW() - INTERVAL '7 days', FALSE,
+       NOW() - INTERVAL '9 days', NOW() - INTERVAL '7 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT08');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT09', 'istvan.balogh@example.hu', 'julia.farkas@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-SZE01'),
+       'PICKED_UP', 2.20, 'MEDIUM', 'CHRT0009',
+       NOW() - INTERVAL '3 days', NOW() - INTERVAL '8 days', NOW() - INTERVAL '7 days', FALSE,
+       NOW() - INTERVAL '9 days', NOW() - INTERVAL '7 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT09');
+
+-- 8 napja: 1 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT10', 'julia.farkas@example.hu', 'anna.nagy@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP02'),
+       'PICKED_UP', 0.90, 'SMALL', 'CHRT0010',
+       NOW() - INTERVAL '2 days', NOW() - INTERVAL '7 days', NOW() - INTERVAL '6 days', FALSE,
+       NOW() - INTERVAL '8 days', NOW() - INTERVAL '6 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT10');
+
+-- 7 napja: 4 csomag (csúcsnap)
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT11', 'anna.nagy@example.hu', 'csilla.szabo@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP01'),
+       'PICKED_UP', 1.50, 'SMALL', 'CHRT0011',
+       NOW() - INTERVAL '1 days', NOW() - INTERVAL '6 days', NOW() - INTERVAL '5 days', FALSE,
+       NOW() - INTERVAL '7 days', NOW() - INTERVAL '5 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT11');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT12', 'bela.kovacs@example.hu', 'david.toth@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-DEB01'),
+       'PICKED_UP', 2.80, 'MEDIUM', 'CHRT0012',
+       NOW() - INTERVAL '1 days', NOW() - INTERVAL '6 days', NOW() - INTERVAL '5 days', FALSE,
+       NOW() - INTERVAL '7 days', NOW() - INTERVAL '5 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT12');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT13', 'csilla.szabo@example.hu', 'eszter.horvath@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-SZE01'),
+       'PICKED_UP', 0.70, 'SMALL', 'CHRT0013',
+       NOW() - INTERVAL '1 days', NOW() - INTERVAL '6 days', NOW() - INTERVAL '5 days', FALSE,
+       NOW() - INTERVAL '7 days', NOW() - INTERVAL '5 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT13');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT14', 'david.toth@example.hu', 'ferenc.varga@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-PEC01'),
+       'EXPIRED', 3.40, 'LARGE', 'CHRT0014',
+       NOW() - INTERVAL '1 days', NOW() - INTERVAL '6 days', NULL, FALSE,
+       NOW() - INTERVAL '7 days', NOW() - INTERVAL '1 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT14');
+
+-- 6 napja: 1 további csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT15', 'eszter.horvath@example.hu', 'gabor.kis@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-GYO01'),
+       'PICKED_UP', 1.30, 'SMALL', 'CHRT0015',
+       NOW() + INTERVAL '0 days', NOW() - INTERVAL '5 days', NOW() - INTERVAL '4 days', FALSE,
+       NOW() - INTERVAL '6 days', NOW() - INTERVAL '4 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT15');
+
+-- 5 napja: 3 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT16', 'ferenc.varga@example.hu', 'hanna.molnar@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP01'),
+       'PICKED_UP', 2.10, 'MEDIUM', 'CHRT0016',
+       NOW() + INTERVAL '1 days', NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days', FALSE,
+       NOW() - INTERVAL '5 days', NOW() - INTERVAL '3 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT16');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT17', 'gabor.kis@example.hu', 'istvan.balogh@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP02'),
+       'PICKED_UP', 4.20, 'LARGE', 'CHRT0017',
+       NOW() + INTERVAL '1 days', NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days', FALSE,
+       NOW() - INTERVAL '5 days', NOW() - INTERVAL '3 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT17');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT18', 'hanna.molnar@example.hu', 'julia.farkas@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP03'),
+       'PICKED_UP', 0.50, 'SMALL', 'CHRT0018',
+       NOW() + INTERVAL '1 days', NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days', FALSE,
+       NOW() - INTERVAL '5 days', NOW() - INTERVAL '3 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT18');
+
+-- 4 napja: 1 csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT19', 'istvan.balogh@example.hu', 'anna.nagy@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-DEB01'),
+       'PICKED_UP', 1.70, 'SMALL', 'CHRT0019',
+       NOW() + INTERVAL '2 days', NOW() - INTERVAL '3 days', NOW() - INTERVAL '2 days', FALSE,
+       NOW() - INTERVAL '4 days', NOW() - INTERVAL '2 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT19');
+
+-- 3 napja: 4 csomag (második csúcsnap)
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT20', 'julia.farkas@example.hu', 'bela.kovacs@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-SZE01'),
+       'PICKED_UP', 2.60, 'MEDIUM', 'CHRT0020',
+       NOW() + INTERVAL '3 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 days', FALSE,
+       NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT20');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT21', 'anna.nagy@example.hu', 'csilla.szabo@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-PEC01'),
+       'PICKED_UP', 1.40, 'SMALL', 'CHRT0021',
+       NOW() + INTERVAL '3 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 days', FALSE,
+       NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT21');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT22', 'bela.kovacs@example.hu', 'eszter.horvath@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-GYO01'),
+       'PICKED_UP', 3.80, 'LARGE', 'CHRT0022',
+       NOW() + INTERVAL '3 days', NOW() - INTERVAL '2 days', NOW() - INTERVAL '1 days', FALSE,
+       NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 days'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT22');
+
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT23', 'csilla.szabo@example.hu', 'gabor.kis@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP01'),
+       'EXPIRED', 0.40, 'SMALL', 'CHRT0023',
+       NOW() + INTERVAL '0 days', NOW() - INTERVAL '2 days', NULL, FALSE,
+       NOW() - INTERVAL '3 days', NOW() - INTERVAL '1 hours'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT23');
+
+-- 2 napja: 1 további csomag
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT24', 'eszter.horvath@example.hu', 'hanna.molnar@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP02'),
+       'PICKED_UP', 1.10, 'SMALL', 'CHRT0024',
+       NOW() + INTERVAL '4 days', NOW() - INTERVAL '1 days', NOW() - INTERVAL '8 hours', FALSE,
+       NOW() - INTERVAL '2 days', NOW() - INTERVAL '8 hours'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT24');
+
+-- 1 napja: 1 további csomag (a meglévők mellé)
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT25', 'gabor.kis@example.hu', 'istvan.balogh@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-BP03'),
+       'PICKED_UP', 2.30, 'MEDIUM', 'CHRT0025',
+       NOW() + INTERVAL '5 days', NOW() - INTERVAL '20 hours', NOW() - INTERVAL '4 hours', FALSE,
+       NOW() - INTERVAL '1 days', NOW() - INTERVAL '4 hours'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT25');
+
+-- 0 nap (ma): 1 csomag a meglévő ~10 mellé
+INSERT INTO parcels (parcel_number, sender_email, receiver_email, target_apm_id, current_status, weight, size_category, pickup_code, pickup_deadline, delivered_to_apm_at, picked_up_at, deleted, created_at, updated_at)
+SELECT 'PCL-CHRT26', 'istvan.balogh@example.hu', 'julia.farkas@example.hu',
+       (SELECT id FROM apms WHERE apm_code = 'APM-DEB01'),
+       'REGISTERED', 1.90, 'SMALL', NULL, NULL, NULL, NULL, FALSE,
+       NOW() - INTERVAL '1 hours', NOW() - INTERVAL '1 hours'
+WHERE NOT EXISTS (SELECT 1 FROM parcels WHERE parcel_number = 'PCL-CHRT26');
+
+
+-- ---------------------------------------------------------------------
 --  TRACKING események — minimum egy esemény minden csomaghoz
 -- ---------------------------------------------------------------------
 INSERT INTO trackings (parcel_id, apm_id, event_type, event_description, created_by, event_date, deleted, created_at, updated_at)

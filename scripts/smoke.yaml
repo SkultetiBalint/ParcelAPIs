@@ -1,0 +1,58 @@
+# =====================================================================
+#  ParcelAPI smoke teszt — élesedés-ellenőrzés
+#  Futtatás: használhat akármilyen YAML-alapú HTTP runner-t
+#  (pl. https://github.com/getluis/luis, vagy egyszerű bash + curl).
+#  Egy bash változat: scripts/smoke.sh
+# =====================================================================
+
+base_url: "http://localhost:8081"
+gateway_url: "http://localhost:8082"
+timeout_seconds: 10
+
+steps:
+  - name: "Backend health (Actuator)"
+    method: GET
+    url: "{{ base_url }}/actuator/health"
+    expect_status: 200
+    expect_body_contains: "UP"
+
+  - name: "Backend OpenAPI dokumentáció elérhető"
+    method: GET
+    url: "{{ base_url }}/v3/api-docs"
+    expect_status: 200
+    expect_header_contains:
+      Content-Type: "application/json"
+
+  - name: "Gateway login végpont válaszol"
+    method: POST
+    url: "{{ gateway_url }}/gateway-api/auth/login"
+    headers:
+      Content-Type: "application/json"
+    body: |
+      {"username":"apiuser","password":"apipass"}
+    expect_status: 200
+    expect_body_contains: "token"
+    save:
+      jwt_token: "$.token"
+
+  - name: "Hitelesített dashboard endpoint"
+    method: GET
+    url: "{{ gateway_url }}/gateway-api/dashboard/summary"
+    headers:
+      Authorization: "Bearer {{ jwt_token }}"
+    expect_status: 200
+    expect_body_contains: "totalParcels"
+
+  - name: "Validációs hiba helyesen jön (400)"
+    method: POST
+    url: "{{ gateway_url }}/gateway-api/auth/login"
+    headers:
+      Content-Type: "application/json"
+    body: |
+      {"username":"","password":""}
+    expect_status: 400
+    expect_body_contains: "fieldErrors"
+
+success_criteria:
+  total_steps: 5
+  must_pass: 5

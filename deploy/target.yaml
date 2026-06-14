@@ -1,0 +1,72 @@
+# =====================================================================
+#  ParcelAPI — Deploy target specifikáció
+#  A szakdolgozat 2.5 elvárásának megfelelő, technológiától független
+#  build / serve / smoke leírás. CI és lokális preview egyaránt használja.
+# =====================================================================
+
+type: docker_compose
+
+# A teljes rendszer (3 service) Docker compose-szal indul.
+# A frontend statikus build-je külön deployolódik (Vercel / Netlify / NGINX),
+# de lokális preview-hoz az `ng serve` is megfelel.
+
+build:
+  command: |
+    cd ParcelAPI && mvn clean package -DskipTests
+    cd ../ParcelAPIGateway && mvn clean package -DskipTests
+    cd ../ParcelFrontend && npm ci && npm run build
+  artifacts:
+    - "ParcelAPI/target/parcel-api-1.0-SNAPSHOT.jar"
+    - "ParcelAPIGateway/target/parcel-api-gateway-1.0-SNAPSHOT.jar"
+    - "ParcelFrontend/dist/parcel-frontend/browser"
+
+serve:
+  command: "docker compose -f docker-compose.prod.yaml up -d"
+  base_url: "http://localhost:8082"
+  startup_grace_seconds: 45
+  alternative_local:
+    backend:  "cd ParcelAPI && mvn spring-boot:run"
+    gateway:  "cd ParcelAPIGateway && mvn spring-boot:run"
+    frontend: "cd ParcelFrontend && npm start"
+    base_url: "http://localhost:4200"
+
+smoke:
+  primary:
+    method: "GET"
+    path: "/actuator/health"
+    target: "backend"
+    base_url: "http://localhost:8081"
+    expect_status: 200
+    expect_body_contains: "UP"
+  secondary:
+    method: "GET"
+    path: "/swagger-ui.html"
+    target: "backend"
+    base_url: "http://localhost:8081"
+    expect_status: 200
+  gateway:
+    method: "POST"
+    path: "/gateway-api/auth/login"
+    base_url: "http://localhost:8082"
+    body: '{"username":"apiuser","password":"apipass"}'
+    headers:
+      Content-Type: "application/json"
+    expect_status: 200
+
+iac:
+  tool: "terraform"
+  dir: "infra/terraform"
+  plan_out: "infra/terraform/plan.out"
+  plan_text: "infra/terraform/plan.out.txt"
+  notes: |
+    Hetzner Cloud CPX11 VM provisionálás Docker compose-szal.
+    Részletes indoklás: docs/architecture/adr/0004-deployment-target.md
+    és docs/architecture/adr/0005-iac-terraform-strategy.md
+
+post_deploy_checks:
+  - description: "Smoke pass arány"
+    target_metric: "≥ 95% a CI utolsó 10 futása alatt"
+    measured_in: "GitHub Actions workflow_runs"
+  - description: "Cold start idő"
+    target_metric: "< 60 sec backend, < 5 sec frontend"
+    measured_in: "deploy/serve startup_grace_seconds"

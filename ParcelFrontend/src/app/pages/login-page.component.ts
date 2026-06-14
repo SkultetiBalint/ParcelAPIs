@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -28,14 +29,16 @@ interface DemoUser {
   color: string;
 }
 
+interface ActiveApmCountResponse {
+  count: number;
+}
+
 @Component({
   standalone: true,
   imports: [CommonModule, FormsModule, LucideAngularModule],
   template: `
     <div class="min-h-screen w-full flex items-stretch">
-      <!-- Bal oldali brand panel (csak desktop) -->
       <div class="hidden lg:flex flex-col justify-between w-2/5 xl:w-1/2 p-12 relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-ink-900">
-        <!-- Dekoratív körök -->
         <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-brand-400/30 blur-3xl"></div>
         <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-accent-400/20 blur-3xl"></div>
         <div class="absolute top-1/3 right-10 w-56 h-56 rounded-full bg-brand-300/20 blur-2xl"></div>
@@ -69,8 +72,8 @@ interface DemoUser {
               <p class="text-xs text-brand-200 mt-1">státusz</p>
             </div>
             <div class="text-center">
-              <p class="text-3xl font-bold">∞</p>
-              <p class="text-xs text-brand-200 mt-1">automata</p>
+              <p class="text-3xl font-bold">{{ activeApmCount() ?? '—' }}</p>
+              <p class="text-xs text-brand-200 mt-1">aktív automata</p>
             </div>
           </div>
         </div>
@@ -80,10 +83,8 @@ interface DemoUser {
         </div>
       </div>
 
-      <!-- Jobb oldali login form -->
       <div class="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div class="w-full max-w-md animate-fade-in">
-          <!-- Mobil brand -->
           <div class="lg:hidden flex items-center gap-3 mb-10">
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
               <lucide-angular [img]="BoxesIcon" [size]="22" class="text-white"></lucide-angular>
@@ -95,7 +96,6 @@ interface DemoUser {
           <p class="text-ink-500 mt-2">Jelentkezz be a folytatáshoz.</p>
 
           <form class="mt-8 space-y-4" (ngSubmit)="login()" #loginForm="ngForm" novalidate>
-            <!-- Username -->
             <div>
               <label for="username" class="form-label">Felhasználónév</label>
               <div class="relative">
@@ -120,7 +120,6 @@ interface DemoUser {
               }
             </div>
 
-            <!-- Password -->
             <div>
               <label for="password" class="form-label">Jelszó</label>
               <div class="relative">
@@ -153,7 +152,6 @@ interface DemoUser {
               }
             </div>
 
-            <!-- Submit -->
             <button
               type="submit"
               class="btn-primary w-full !py-3 !text-base"
@@ -169,7 +167,6 @@ interface DemoUser {
             </button>
           </form>
 
-          <!-- Demo users -->
           <div class="mt-10">
             <div class="flex items-center gap-3 mb-4">
               <div class="h-px flex-1 bg-ink-200"></div>
@@ -206,15 +203,19 @@ interface DemoUser {
     </div>
   `,
 })
-export class LoginPageComponent {
+export class LoginPageComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly http = inject(HttpClient);
+
+  private readonly gatewayBaseUrl = 'http://localhost:8082/gateway-api';
 
   readonly form = { username: '', password: '' };
   readonly isLoading = signal(false);
   readonly submitted = signal(false);
   readonly showPassword = signal(false);
+  readonly activeApmCount = signal<number | null>(null);
 
   readonly BoxesIcon = Boxes;
   readonly KeyIcon = KeyRound;
@@ -253,6 +254,23 @@ export class LoginPageComponent {
       color: 'bg-success-50 text-success-700',
     },
   ];
+
+  ngOnInit(): void {
+    this.loadActiveApmCount();
+  }
+
+  private loadActiveApmCount(): void {
+    this.http
+      .get<ActiveApmCountResponse>(this.gatewayBaseUrl + '/public/stats/active-apm-count')
+      .subscribe({
+        next: (res) => {
+          this.activeApmCount.set(res.count ?? 0);
+        },
+        error: () => {
+          this.activeApmCount.set(0);
+        },
+      });
+  }
 
   async login(): Promise<void> {
     this.submitted.set(true);

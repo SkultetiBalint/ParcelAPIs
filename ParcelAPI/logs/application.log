@@ -1,18 +1,18 @@
-2026-05-03 19:02:35 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
-2026-05-03 19:02:35 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 42364 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
-2026-05-03 19:02:35 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
-2026-05-03 19:02:35 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-05-03 19:02:35 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 43 ms. Found 7 JPA repository interfaces.
-2026-05-03 19:02:35 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
-2026-05-03 19:02:35 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
-2026-05-03 19:02:35 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
-2026-05-03 19:02:35 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
-2026-05-03 19:02:36 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
-2026-05-03 19:02:36 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 853 ms
-2026-05-03 19:02:36 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-05-03 19:02:36 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
-2026-05-03 19:02:36 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
-2026-05-03 19:02:37 ERROR [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Exception during pool initialization.
+2026-05-31 12:17:48 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
+2026-05-31 12:17:48 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 16012 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
+2026-05-31 12:17:48 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
+2026-05-31 12:17:49 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-31 12:17:49 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 44 ms. Found 7 JPA repository interfaces.
+2026-05-31 12:17:49 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
+2026-05-31 12:17:49 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-31 12:17:49 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-31 12:17:49 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
+2026-05-31 12:17:49 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-31 12:17:49 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 991 ms
+2026-05-31 12:17:49 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-31 12:17:49 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
+2026-05-31 12:17:49 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-31 12:17:50 ERROR [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Exception during pool initialization.
 org.postgresql.util.PSQLException: Connection to localhost:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
 	at org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:342)
 	at org.postgresql.core.ConnectionFactory.openConnection(ConnectionFactory.java:54)
@@ -75,7 +75,7 @@ Caused by: java.net.ConnectException: Connection refused: getsockopt
 	at org.postgresql.core.v3.ConnectionFactoryImpl.tryConnect(ConnectionFactoryImpl.java:132)
 	at org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:258)
 	... 48 common frames omitted
-2026-05-03 19:02:37 WARN  [main] o.h.e.j.e.i.JdbcEnvironmentInitiator - HHH000342: Could not obtain connection to query metadata
+2026-05-31 12:17:51 WARN  [main] o.h.e.j.e.i.JdbcEnvironmentInitiator - HHH000342: Could not obtain connection to query metadata
 org.postgresql.util.PSQLException: Connection to localhost:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
 	at org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:342)
 	at org.postgresql.core.ConnectionFactory.openConnection(ConnectionFactory.java:54)
@@ -138,13 +138,13 @@ Caused by: java.net.ConnectException: Connection refused: getsockopt
 	at org.postgresql.core.v3.ConnectionFactoryImpl.tryConnect(ConnectionFactoryImpl.java:132)
 	at org.postgresql.core.v3.ConnectionFactoryImpl.openConnectionImpl(ConnectionFactoryImpl.java:258)
 	... 48 common frames omitted
-2026-05-03 19:02:37 ERROR [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Failed to initialize JPA EntityManagerFactory: Unable to create requested service [org.hibernate.engine.jdbc.env.spi.JdbcEnvironment]
-2026-05-03 19:02:37 WARN  [main] o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory' defined in class path resource [org/springframework/boot/autoconfigure/orm/jpa/HibernateJpaConfiguration.class]: Unable to create requested service [org.hibernate.engine.jdbc.env.spi.JdbcEnvironment]
-2026-05-03 19:02:37 INFO  [main] o.a.catalina.core.StandardService - Stopping service [Tomcat]
-2026-05-03 19:02:37 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLogger - 
+2026-05-31 12:17:51 ERROR [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Failed to initialize JPA EntityManagerFactory: Unable to create requested service [org.hibernate.engine.jdbc.env.spi.JdbcEnvironment]
+2026-05-31 12:17:51 WARN  [main] o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory' defined in class path resource [org/springframework/boot/autoconfigure/orm/jpa/HibernateJpaConfiguration.class]: Unable to create requested service [org.hibernate.engine.jdbc.env.spi.JdbcEnvironment]
+2026-05-31 12:17:51 INFO  [main] o.a.catalina.core.StandardService - Stopping service [Tomcat]
+2026-05-31 12:17:51 INFO  [main] o.s.b.a.l.ConditionEvaluationReportLogger - 
 
 Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
-2026-05-03 19:02:37 ERROR [main] o.s.boot.SpringApplication - Application run failed
+2026-05-31 12:17:51 ERROR [main] o.s.boot.SpringApplication - Application run failed
 org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'entityManagerFactory' defined in class path resource [org/springframework/boot/autoconfigure/orm/jpa/HibernateJpaConfiguration.class]: Unable to create requested service [org.hibernate.engine.jdbc.env.spi.JdbcEnvironment]
 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1770)
 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:598)
@@ -189,126 +189,120 @@ Caused by: org.hibernate.HibernateException: Unable to determine Dialect without
 	at org.hibernate.boot.registry.internal.StandardServiceRegistryImpl.initiateService(StandardServiceRegistryImpl.java:119)
 	at org.hibernate.service.internal.AbstractServiceRegistryImpl.createService(AbstractServiceRegistryImpl.java:255)
 	... 31 common frames omitted
-2026-05-03 19:02:54 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
-2026-05-03 19:02:54 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 51180 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
-2026-05-03 19:02:54 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
-2026-05-03 19:02:55 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-05-03 19:02:55 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 38 ms. Found 7 JPA repository interfaces.
-2026-05-03 19:02:55 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
-2026-05-03 19:02:55 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
-2026-05-03 19:02:55 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
-2026-05-03 19:02:55 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
-2026-05-03 19:02:55 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
-2026-05-03 19:02:55 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 709 ms
-2026-05-03 19:02:55 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-05-03 19:02:55 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
-2026-05-03 19:02:55 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
-2026-05-03 19:02:55 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@542c65d9
-2026-05-03 19:02:55 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
-2026-05-03 19:02:55 INFO  [main] SQL dialect - HHH000400: Using dialect: org.hibernate.dialect.PostgreSQLDialect
-2026-05-03 19:02:56 INFO  [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
-2026-05-03 19:02:56 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-05-03 19:02:56 WARN  [main] o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
+2026-05-31 12:18:26 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
+2026-05-31 12:18:26 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 28292 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
+2026-05-31 12:18:26 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
+2026-05-31 12:18:26 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-31 12:18:26 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 36 ms. Found 7 JPA repository interfaces.
+2026-05-31 12:18:26 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
+2026-05-31 12:18:26 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-31 12:18:26 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-31 12:18:26 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
+2026-05-31 12:18:26 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-31 12:18:26 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 799 ms
+2026-05-31 12:18:27 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-31 12:18:27 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
+2026-05-31 12:18:27 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-31 12:18:27 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4ec8d9b2
+2026-05-31 12:18:27 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-31 12:18:27 INFO  [main] SQL dialect - HHH000400: Using dialect: org.hibernate.dialect.PostgreSQLDialect
+2026-05-31 12:18:27 INFO  [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2026-05-31 12:18:27 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-31 12:18:28 WARN  [main] o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
 
-Using generated security password: f46add01-944d-47bc-9447-599fe041dce4
-
-This generated password is for development use only. Your security configuration must be updated before running your application in production.
-
-2026-05-03 19:02:56 INFO  [main] o.s.s.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@1e0be005, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1fd226da, org.springframework.security.web.context.SecurityContextHolderFilter@75b598a5, org.springframework.security.web.header.HeaderWriterFilter@49d5db99, org.springframework.security.web.authentication.logout.LogoutFilter@7d1f60cf, org.example.security.JwtFilter@7e87ef9e, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@518e9141, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@679cdfc3, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@36cd58e7, org.springframework.security.web.session.SessionManagementFilter@6809a461, org.springframework.security.web.access.ExceptionTranslationFilter@3c657771, org.springframework.security.web.access.intercept.AuthorizationFilter@21f41593]
-2026-05-03 19:02:57 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
-2026-05-03 19:02:57 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port(s): 8081 (http) with context path ''
-2026-05-03 19:02:57 INFO  [main] org.example.ParcelAPI - Started ParcelAPI in 2.689 seconds (process running for 2.86)
-2026-05-03 19:03:15 INFO  [http-nio-8081-exec-2] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-05-03 19:03:15 INFO  [http-nio-8081-exec-2] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
-2026-05-03 19:03:15 INFO  [http-nio-8081-exec-2] o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
-2026-05-03 19:03:58 WARN  [http-nio-8081-exec-4] o.e.exception.GlobalExceptionHandler - BadRequestException: APM code already exists: APM-KC042
-2026-05-03 19:12:37 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-05-03 19:12:37 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
-2026-05-03 19:12:37 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
-2026-05-03 19:12:51 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
-2026-05-03 19:12:51 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 20152 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
-2026-05-03 19:12:51 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
-2026-05-03 19:12:52 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-05-03 19:12:52 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 40 ms. Found 7 JPA repository interfaces.
-2026-05-03 19:12:52 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
-2026-05-03 19:12:52 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
-2026-05-03 19:12:52 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
-2026-05-03 19:12:52 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
-2026-05-03 19:12:52 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
-2026-05-03 19:12:52 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 684 ms
-2026-05-03 19:12:52 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-05-03 19:12:52 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
-2026-05-03 19:12:52 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
-2026-05-03 19:12:52 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@19faedcc
-2026-05-03 19:12:52 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
-2026-05-03 19:12:52 INFO  [main] SQL dialect - HHH000400: Using dialect: org.hibernate.dialect.PostgreSQLDialect
-2026-05-03 19:12:53 INFO  [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
-2026-05-03 19:12:53 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-05-03 19:12:53 WARN  [main] o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
-
-Using generated security password: 7c2227d0-4351-4211-8230-9c7d07eada87
+Using generated security password: 6e108dbf-085c-4983-a547-49ca7d775794
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
-2026-05-03 19:12:53 INFO  [main] o.s.s.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@49a6503f, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1be49e00, org.springframework.security.web.context.SecurityContextHolderFilter@5de769c8, org.springframework.security.web.header.HeaderWriterFilter@3e07ccbf, org.springframework.security.web.authentication.logout.LogoutFilter@10744fff, org.example.security.JwtFilter@298b64f7, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@10ecdd85, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@16acf986, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@19e93a38, org.springframework.security.web.session.SessionManagementFilter@44c141ce, org.springframework.security.web.access.ExceptionTranslationFilter@42bd4a4c, org.springframework.security.web.access.intercept.AuthorizationFilter@72ab75c]
-2026-05-03 19:12:54 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
-2026-05-03 19:12:54 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port(s): 8081 (http) with context path ''
-2026-05-03 19:12:54 INFO  [main] org.example.ParcelAPI - Started ParcelAPI in 2.449 seconds (process running for 2.624)
-2026-05-03 19:13:12 INFO  [http-nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-05-03 19:13:12 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
-2026-05-03 19:13:12 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
-2026-05-03 19:13:27 WARN  [http-nio-8081-exec-6] o.e.exception.GlobalExceptionHandler - BadRequestException: APM code already exists: APM-KC042
-2026-05-03 19:13:59 INFO  [http-nio-8081-exec-10] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:14:02 WARN  [http-nio-8081-exec-3] o.e.exception.GlobalExceptionHandler - Validation failed: 2 field error(s)
-2026-05-03 19:15:40 INFO  [http-nio-8081-exec-10] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:15:48 INFO  [http-nio-8081-exec-5] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:19:39 WARN  [http-nio-8081-exec-7] o.e.exception.GlobalExceptionHandler - BadRequestException: APM code already exists: APM-KC042
-2026-05-03 19:19:50 INFO  [http-nio-8081-exec-5] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:20:31 INFO  [http-nio-8081-exec-9] org.example.service.ClientService - Creating client with email: zalan.kiss@example.hu
-2026-05-03 19:20:31 INFO  [http-nio-8081-exec-9] org.example.service.ClientService - Client created with id: 61
-2026-05-03 19:20:31 INFO  [http-nio-8081-exec-6] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:20:36 INFO  [http-nio-8081-exec-10] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:28:40 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-05-03 19:28:40 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
-2026-05-03 19:28:40 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
-2026-05-03 19:28:54 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
-2026-05-03 19:28:54 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 17836 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
-2026-05-03 19:28:54 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
-2026-05-03 19:28:55 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-05-03 19:28:55 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 39 ms. Found 7 JPA repository interfaces.
-2026-05-03 19:28:55 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
-2026-05-03 19:28:55 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
-2026-05-03 19:28:55 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
-2026-05-03 19:28:55 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
-2026-05-03 19:28:55 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
-2026-05-03 19:28:55 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 698 ms
-2026-05-03 19:28:55 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-05-03 19:28:55 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
-2026-05-03 19:28:55 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
-2026-05-03 19:28:55 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@5817f1ca
-2026-05-03 19:28:55 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
-2026-05-03 19:28:55 INFO  [main] SQL dialect - HHH000400: Using dialect: org.hibernate.dialect.PostgreSQLDialect
-2026-05-03 19:28:56 INFO  [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
-2026-05-03 19:28:56 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-05-03 19:28:56 WARN  [main] o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
+2026-05-31 12:18:28 INFO  [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoint(s) beneath base path '/actuator'
+2026-05-31 12:18:28 INFO  [main] o.s.s.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@13b666b4, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@793af433, org.springframework.security.web.context.SecurityContextHolderFilter@5bee88e3, org.springframework.security.web.header.HeaderWriterFilter@623dac3, org.springframework.security.web.authentication.logout.LogoutFilter@1768c77f, org.example.security.JwtFilter@2b6fb197, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@586f1bef, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@6415112c, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@644a12be, org.springframework.security.web.session.SessionManagementFilter@65c2610f, org.springframework.security.web.access.ExceptionTranslationFilter@b09df69, org.springframework.security.web.access.intercept.AuthorizationFilter@58965e17]
+2026-05-31 12:18:28 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-31 12:18:28 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port(s): 8081 (http) with context path ''
+2026-05-31 12:18:28 INFO  [main] org.example.ParcelAPI - Started ParcelAPI in 2.896 seconds (process running for 3.074)
+2026-05-31 12:19:58 INFO  [http-nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-31 12:19:58 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-05-31 12:19:58 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+2026-05-31 12:20:34 INFO  [http-nio-8081-exec-7] org.example.service.TrackingService - Tracking event 'EXPIRED' recorded for parcel PCL-DEMO01
+2026-05-31 12:20:34 INFO  [http-nio-8081-exec-7] org.example.service.TrackingService - Tracking event 'EXPIRED' recorded for parcel PCL-DEMO02
+2026-05-31 12:20:34 INFO  [http-nio-8081-exec-7] org.example.service.TrackingService - Tracking event 'EXPIRED' recorded for parcel PCL-DEMO03
+2026-05-31 12:20:34 INFO  [http-nio-8081-exec-7] org.example.service.TrackingService - Tracking event 'EXPIRED' recorded for parcel PCL-DEMO04
+2026-05-31 12:20:34 INFO  [http-nio-8081-exec-7] org.example.service.TrackingService - Tracking event 'EXPIRED' recorded for parcel PCL-DEMO05
+2026-05-31 12:20:47 INFO  [http-nio-8081-exec-4] org.example.service.TrackingService - Tracking event 'PICKED_UP' recorded for parcel PCL-ABC005
+2026-05-31 13:03:29 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-05-31 13:03:29 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-05-31 13:03:29 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-05-31 13:03:40 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
+2026-05-31 13:03:40 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 37344 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
+2026-05-31 13:03:40 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
+2026-05-31 13:03:41 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-31 13:03:41 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 40 ms. Found 7 JPA repository interfaces.
+2026-05-31 13:03:41 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
+2026-05-31 13:03:41 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-31 13:03:41 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-31 13:03:41 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
+2026-05-31 13:03:41 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-31 13:03:41 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 879 ms
+2026-05-31 13:03:41 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-31 13:03:41 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
+2026-05-31 13:03:41 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-31 13:03:41 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@9880a15
+2026-05-31 13:03:41 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-31 13:03:41 INFO  [main] SQL dialect - HHH000400: Using dialect: org.hibernate.dialect.PostgreSQLDialect
+2026-05-31 13:03:42 INFO  [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2026-05-31 13:03:42 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-31 13:03:43 WARN  [main] o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
 
-Using generated security password: 7df1c5dc-0d7b-4a49-b9d4-c6397dd74fba
+Using generated security password: 766771a4-8b9b-4d4f-bfb0-37dc2cc9a3a8
 
 This generated password is for development use only. Your security configuration must be updated before running your application in production.
 
-2026-05-03 19:28:56 INFO  [main] o.s.s.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@268215b3, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@4e31229f, org.springframework.security.web.context.SecurityContextHolderFilter@5d685156, org.springframework.security.web.header.HeaderWriterFilter@75b598a5, org.springframework.security.web.authentication.logout.LogoutFilter@7be3baf2, org.example.security.JwtFilter@6fe595dc, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@55aadbf2, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@642aa8ea, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@6a4940e1, org.springframework.security.web.session.SessionManagementFilter@64d128d0, org.springframework.security.web.access.ExceptionTranslationFilter@21440e36, org.springframework.security.web.access.intercept.AuthorizationFilter@329b4814]
-2026-05-03 19:28:57 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
-2026-05-03 19:28:57 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port(s): 8081 (http) with context path ''
-2026-05-03 19:28:57 INFO  [main] org.example.ParcelAPI - Started ParcelAPI in 2.48 seconds (process running for 2.654)
-2026-05-03 19:29:19 INFO  [http-nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-05-03 19:29:19 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
-2026-05-03 19:29:19 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Completed initialization in 3 ms
-2026-05-03 19:29:51 INFO  [http-nio-8081-exec-7] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:29:53 INFO  [http-nio-8081-exec-2] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:35:25 WARN  [http-nio-8081-exec-5] o.e.exception.GlobalExceptionHandler - BadRequestException: Pickup deadline already expired
-2026-05-03 19:35:47 WARN  [http-nio-8081-exec-6] o.e.exception.GlobalExceptionHandler - BadRequestException: Pickup deadline already expired
-2026-05-03 19:36:01 INFO  [http-nio-8081-exec-5] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:36:17 INFO  [http-nio-8081-exec-8] org.example.service.ClientService - Fetching all ACTIVE clients
-2026-05-03 19:47:15 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
-2026-05-03 19:47:15 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
-2026-05-03 19:47:15 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-05-31 13:03:43 INFO  [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoint(s) beneath base path '/actuator'
+2026-05-31 13:03:43 INFO  [main] o.s.s.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@1192d1f5, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@47ba8e3c, org.springframework.security.web.context.SecurityContextHolderFilter@4d19ddeb, org.springframework.security.web.header.HeaderWriterFilter@395065af, org.springframework.security.web.authentication.logout.LogoutFilter@4628344c, org.example.security.JwtFilter@55877274, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@625439ba, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7f2163d3, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@1638fa8b, org.springframework.security.web.session.SessionManagementFilter@190a5f74, org.springframework.security.web.access.ExceptionTranslationFilter@5e147821, org.springframework.security.web.access.intercept.AuthorizationFilter@55e073c8]
+2026-05-31 13:03:43 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-31 13:03:43 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port(s): 8081 (http) with context path ''
+2026-05-31 13:03:43 INFO  [main] org.example.ParcelAPI - Started ParcelAPI in 3.118 seconds (process running for 3.312)
+2026-05-31 13:04:42 INFO  [http-nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-31 13:04:42 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-05-31 13:04:42 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Completed initialization in 1 ms
+2026-05-31 13:06:42 WARN  [http-nio-8081-exec-10] o.e.exception.GlobalExceptionHandler - NotFoundException: Active sender not found: zoli.nagy@example.com
+2026-05-31 13:06:50 WARN  [http-nio-8081-exec-1] o.e.exception.GlobalExceptionHandler - NotFoundException: Active sender not found: zoli.nagy@example.com
+2026-05-31 13:06:53 WARN  [http-nio-8081-exec-3] o.e.exception.GlobalExceptionHandler - NotFoundException: Active sender not found: zoli.nagy@example.com
+2026-05-31 13:10:59 INFO  [http-nio-8081-exec-1] org.example.service.TrackingService - Tracking event 'PICKED_UP' recorded for parcel PCL-ABC009
+2026-05-31 13:12:14 INFO  [http-nio-8081-exec-8] org.example.service.ClientService - Fetching all ACTIVE clients
+2026-05-31 13:13:34 INFO  [http-nio-8081-exec-10] org.example.service.ClientService - Fetching all ACTIVE clients
+2026-05-31 13:14:57 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-05-31 13:14:57 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-05-31 13:14:57 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-05-31 13:15:02 INFO  [background-preinit] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.0.Final
+2026-05-31 13:15:02 INFO  [main] org.example.ParcelAPI - Starting ParcelAPI using Java 21.0.10 with PID 28076 (C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI\target\classes started by PC in C:\Users\PC\Desktop\Szakdoga\ParcelAPI\ParcelAPI)
+2026-05-31 13:15:02 INFO  [main] org.example.ParcelAPI - No active profile set, falling back to 1 default profile: "default"
+2026-05-31 13:15:03 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-05-31 13:15:03 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 37 ms. Found 7 JPA repository interfaces.
+2026-05-31 13:15:03 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port(s): 8081 (http)
+2026-05-31 13:15:03 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8081"]
+2026-05-31 13:15:03 INFO  [main] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-05-31 13:15:03 INFO  [main] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.7]
+2026-05-31 13:15:03 INFO  [main] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-05-31 13:15:03 INFO  [main] o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 811 ms
+2026-05-31 13:15:03 INFO  [main] o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-05-31 13:15:03 INFO  [main] org.hibernate.Version - HHH000412: Hibernate ORM core version 6.1.7.Final
+2026-05-31 13:15:03 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-05-31 13:15:03 INFO  [main] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@62b786dc
+2026-05-31 13:15:03 INFO  [main] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-05-31 13:15:03 INFO  [main] SQL dialect - HHH000400: Using dialect: org.hibernate.dialect.PostgreSQLDialect
+2026-05-31 13:15:04 INFO  [main] o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000490: Using JtaPlatform implementation: [org.hibernate.engine.transaction.jta.platform.internal.NoJtaPlatform]
+2026-05-31 13:15:04 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-05-31 13:15:04 WARN  [main] o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 48081d0e-2260-4ca9-84b6-83e0f5adad8e
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-05-31 13:15:04 INFO  [main] o.s.b.a.e.web.EndpointLinksResolver - Exposing 2 endpoint(s) beneath base path '/actuator'
+2026-05-31 13:15:04 INFO  [main] o.s.s.web.DefaultSecurityFilterChain - Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@43ee4942, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@a6e0e5f, org.springframework.security.web.context.SecurityContextHolderFilter@427faf19, org.springframework.security.web.header.HeaderWriterFilter@7b900883, org.springframework.security.web.authentication.logout.LogoutFilter@22816de1, org.example.security.JwtFilter@6ac45c0c, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@337f6716, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@65c2610f, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@15d6f0e1, org.springframework.security.web.session.SessionManagementFilter@2416378c, org.springframework.security.web.access.ExceptionTranslationFilter@50cdaf32, org.springframework.security.web.access.intercept.AuthorizationFilter@1c7aa676]
+2026-05-31 13:15:05 INFO  [main] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8081"]
+2026-05-31 13:15:05 INFO  [main] o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port(s): 8081 (http) with context path ''
+2026-05-31 13:15:05 INFO  [main] org.example.ParcelAPI - Started ParcelAPI in 2.807 seconds (process running for 2.987)
+2026-05-31 13:15:17 INFO  [http-nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-05-31 13:15:17 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-05-31 13:15:17 INFO  [http-nio-8081-exec-1] o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms

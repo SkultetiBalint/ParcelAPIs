@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" font-family="Inter, Arial, sans-serif">
+  <rect width="1400" height="900" fill="#ffffff"/>
+
+  <!-- Cím -->
+  <text x="700" y="40" font-size="20" font-weight="700" fill="#1f2433" text-anchor="middle">
+    A ParcelAPI rendszer használati eseti (use-case) diagramja
+  </text>
+
+  <!-- Rendszer határa -->
+  <rect x="380" y="80" width="640" height="780" fill="none" stroke="#65718b" stroke-width="2" rx="14"/>
+  <text x="700" y="105" font-size="13" font-weight="600" fill="#65718b" text-anchor="middle">ParcelAPI rendszer</text>
+
+  <!-- Aktorok bal oldalon -->
+  <!-- Vendég -->
+  <circle cx="180" cy="170" r="22" fill="#ffffff" stroke="#65718b" stroke-width="2"/>
+  <line x1="180" y1="192" x2="180" y2="240" stroke="#65718b" stroke-width="2"/>
+  <line x1="155" y1="210" x2="205" y2="210" stroke="#65718b" stroke-width="2"/>
+  <line x1="180" y1="240" x2="160" y2="270" stroke="#65718b" stroke-width="2"/>
+  <line x1="180" y1="240" x2="200" y2="270" stroke="#65718b" stroke-width="2"/>
+  <text x="180" y="295" font-size="13" font-weight="600" fill="#1f2433" text-anchor="middle">Vendég</text>
+
+  <!-- CLIENT -->
+  <circle cx="180" cy="380" r="22" fill="#ffffff" stroke="#10b981" stroke-width="2"/>
+  <line x1="180" y1="402" x2="180" y2="450" stroke="#10b981" stroke-width="2"/>
+  <line x1="155" y1="420" x2="205" y2="420" stroke="#10b981" stroke-width="2"/>
+  <line x1="180" y1="450" x2="160" y2="480" stroke="#10b981" stroke-width="2"/>
+  <line x1="180" y1="450" x2="200" y2="480" stroke="#10b981" stroke-width="2"/>
+  <text x="180" y="505" font-size="13" font-weight="600" fill="#047857" text-anchor="middle">CLIENT</text>
+  <text x="180" y="522" font-size="11" fill="#65718b" text-anchor="middle">(ügyfél)</text>
+
+  <!-- Aktorok jobb oldalon -->
+  <!-- OPERATOR -->
+  <circle cx="1220" cy="280" r="22" fill="#ffffff" stroke="#f97316" stroke-width="2"/>
+  <line x1="1220" y1="302" x2="1220" y2="350" stroke="#f97316" stroke-width="2"/>
+  <line x1="1195" y1="320" x2="1245" y2="320" stroke="#f97316" stroke-width="2"/>
+  <line x1="1220" y1="350" x2="1200" y2="380" stroke="#f97316" stroke-width="2"/>
+  <line x1="1220" y1="350" x2="1240" y2="380" stroke="#f97316" stroke-width="2"/>
+  <text x="1220" y="405" font-size="13" font-weight="600" fill="#c2410c" text-anchor="middle">OPERATOR</text>
+  <text x="1220" y="422" font-size="11" fill="#65718b" text-anchor="middle">(operátor)</text>
+
+  <!-- ADMIN -->
+  <circle cx="1220" cy="570" r="22" fill="#ffffff" stroke="#3b95f3" stroke-width="2"/>
+  <line x1="1220" y1="592" x2="1220" y2="640" stroke="#3b95f3" stroke-width="2"/>
+  <line x1="1195" y1="610" x2="1245" y2="610" stroke="#3b95f3" stroke-width="2"/>
+  <line x1="1220" y1="640" x2="1200" y2="670" stroke="#3b95f3" stroke-width="2"/>
+  <line x1="1220" y1="640" x2="1240" y2="670" stroke="#3b95f3" stroke-width="2"/>
+  <text x="1220" y="695" font-size="13" font-weight="600" fill="#1d61d2" text-anchor="middle">ADMIN</text>
+  <text x="1220" y="712" font-size="11" fill="#65718b" text-anchor="middle">(adminisztrátor)</text>
+
+  <!-- Use-case-ek (ellipszisek) -->
+  <!-- Vendég use-case -->
+  <ellipse cx="540" cy="170" rx="100" ry="28" fill="#f6f7f9" stroke="#65718b" stroke-width="1.5"/>
+  <text x="540" y="175" font-size="12" font-weight="500" fill="#1f2433" text-anchor="middle">Bejelentkezés</text>
+
+  <!-- CLIENT use-case-ek -->
+  <ellipse cx="540" cy="260" rx="120" ry="28" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="540" y="265" font-size="12" font-weight="500" fill="#047857" text-anchor="middle">Csomagok megtekintése</text>
+
+  <ellipse cx="540" cy="340" rx="120" ry="28" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="540" y="345" font-size="12" font-weight="500" fill="#047857" text-anchor="middle">Csomag átvétele (pickup kód)</text>
+
+  <ellipse cx="540" cy="420" rx="120" ry="28" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="540" y="425" font-size="12" font-weight="500" fill="#047857" text-anchor="middle">Értesítések olvasása</text>
+
+  <ellipse cx="540" cy="500" rx="100" ry="28" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <text x="540" y="505" font-size="12" font-weight="500" fill="#047857" text-anchor="middle">Dashboard nézése</text>
+
+  <!-- OPERATOR use-case-ek -->
+  <ellipse cx="860" cy="260" rx="120" ry="28" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="860" y="265" font-size="12" font-weight="500" fill="#c2410c" text-anchor="middle">Új csomag rögzítése</text>
+
+  <ellipse cx="860" cy="340" rx="120" ry="28" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="860" y="345" font-size="12" font-weight="500" fill="#c2410c" text-anchor="middle">Csomag kihelyezése APM-be</text>
+
+  <ellipse cx="860" cy="420" rx="120" ry="28" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="860" y="425" font-size="12" font-weight="500" fill="#c2410c" text-anchor="middle">Új ügyfél felvétele</text>
+
+  <ellipse cx="860" cy="500" rx="100" ry="28" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="860" y="505" font-size="12" font-weight="500" fill="#c2410c" text-anchor="middle">Tracking nézése</text>
+
+  <!-- ADMIN use-case-ek -->
+  <ellipse cx="860" cy="600" rx="120" ry="28" fill="#eff8ff" stroke="#3b95f3" stroke-width="1.5"/>
+  <text x="860" y="605" font-size="12" font-weight="500" fill="#1d61d2" text-anchor="middle">Új automata létrehozása</text>
+
+  <ellipse cx="860" cy="680" rx="120" ry="28" fill="#eff8ff" stroke="#3b95f3" stroke-width="1.5"/>
+  <text x="860" y="685" font-size="12" font-weight="500" fill="#1d61d2" text-anchor="middle">Automata aktív/inaktív váltás</text>
+
+  <ellipse cx="860" cy="760" rx="120" ry="28" fill="#eff8ff" stroke="#3b95f3" stroke-width="1.5"/>
+  <text x="860" y="765" font-size="12" font-weight="500" fill="#1d61d2" text-anchor="middle">Ügyfél szerepkör módosítása</text>
+
+  <ellipse cx="540" cy="760" rx="100" ry="28" fill="#eff8ff" stroke="#3b95f3" stroke-width="1.5"/>
+  <text x="540" y="765" font-size="12" font-weight="500" fill="#1d61d2" text-anchor="middle">Audit napló nézése</text>
+
+  <!-- Vendég vonal -->
+  <line x1="205" y1="170" x2="440" y2="170" stroke="#65718b" stroke-width="1.5"/>
+
+  <!-- CLIENT vonalak -->
+  <line x1="205" y1="380" x2="420" y2="260" stroke="#10b981" stroke-width="1.5"/>
+  <line x1="205" y1="380" x2="420" y2="340" stroke="#10b981" stroke-width="1.5"/>
+  <line x1="205" y1="380" x2="420" y2="420" stroke="#10b981" stroke-width="1.5"/>
+  <line x1="205" y1="380" x2="440" y2="500" stroke="#10b981" stroke-width="1.5"/>
+
+  <!-- OPERATOR vonalak (örökli CLIENT-et is) -->
+  <line x1="1195" y1="280" x2="980" y2="260" stroke="#f97316" stroke-width="1.5"/>
+  <line x1="1195" y1="280" x2="980" y2="340" stroke="#f97316" stroke-width="1.5"/>
+  <line x1="1195" y1="280" x2="980" y2="420" stroke="#f97316" stroke-width="1.5"/>
+  <line x1="1195" y1="280" x2="960" y2="500" stroke="#f97316" stroke-width="1.5"/>
+
+  <!-- ADMIN vonalak -->
+  <line x1="1195" y1="570" x2="980" y2="600" stroke="#3b95f3" stroke-width="1.5"/>
+  <line x1="1195" y1="570" x2="980" y2="680" stroke="#3b95f3" stroke-width="1.5"/>
+  <line x1="1195" y1="570" x2="980" y2="760" stroke="#3b95f3" stroke-width="1.5"/>
+  <line x1="1195" y1="570" x2="640" y2="760" stroke="#3b95f3" stroke-width="1.5"/>
+
+  <!-- Öröklés (extend) jelzés: CLIENT → OPERATOR -->
+  <line x1="180" y1="405" x2="1200" y2="280" stroke="#aeb6c7" stroke-width="1" stroke-dasharray="6,4"/>
+  <text x="690" y="280" font-size="10" fill="#65718b" font-style="italic">«örökli»</text>
+
+  <!-- Magyarázat -->
+  <text x="80" y="850" font-size="11" fill="#65718b">Az OPERATOR örökli a CLIENT, az ADMIN örökli az OPERATOR jogosultságait.</text>
+</svg>

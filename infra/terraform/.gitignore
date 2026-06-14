@@ -1,0 +1,19 @@
+# Terraform helyileg generált / érzékeny fájlok
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# Plan output (BINARY) — a .txt verzió commitolható
+plan.out
+
+# Crash log
+crash.log
+crash.*.log
+
+# OS / IDE
+.DS_Store
+.idea/
+*.swp

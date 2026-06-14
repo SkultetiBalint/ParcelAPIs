@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800" font-family="Inter, system-ui, sans-serif">
+  <!-- Háttér -->
+  <rect width="1280" height="800" fill="#f6f7f9"/>
+
+  <!-- Sidebar -->
+  <rect x="0" y="0" width="288" height="800" fill="#ffffff" stroke="#eceef2"/>
+  <rect x="24" y="24" width="40" height="40" rx="12" fill="#3b95f3"/>
+  <text x="76" y="42" font-size="16" font-weight="700" fill="#1f2433">ParcelAPI</text>
+  <text x="76" y="60" font-size="11" fill="#65718b">Csomagautomata kezelő</text>
+
+  <!-- Nav items -->
+  <rect x="16" y="100" width="256" height="40" rx="12" fill="#eff8ff"/>
+  <text x="48" y="124" font-size="13" font-weight="600" fill="#1d61d2">Áttekintés</text>
+  <rect x="16" y="148" width="256" height="40" rx="12" fill="#eff8ff" stroke="#92ceff"/>
+  <text x="48" y="172" font-size="13" font-weight="700" fill="#1d61d2">Csomagok</text>
+  <text x="48" y="220" font-size="13" fill="#505a73">Automaták</text>
+  <text x="48" y="260" font-size="13" fill="#505a73">Ügyfelek</text>
+  <text x="48" y="300" font-size="13" fill="#505a73">Értesítések</text>
+
+  <!-- Header -->
+  <text x="320" y="60" font-size="11" font-weight="600" fill="#1a61d2" letter-spacing="2">CSOMAGOK</text>
+  <text x="320" y="92" font-size="28" font-weight="700" fill="#1f2433">Csomagkezelés</text>
+  <text x="320" y="118" font-size="14" fill="#505a73">Új csomagok rögzítése, automatába kihelyezés, átvétel.</text>
+
+  <!-- Action buttons -->
+  <rect x="990" y="68" width="100" height="40" rx="12" fill="#ffffff" stroke="#d5d9e2"/>
+  <text x="1015" y="93" font-size="13" font-weight="500" fill="#41495d">Frissítés</text>
+  <rect x="1100" y="68" width="140" height="40" rx="12" fill="#2378e5"/>
+  <text x="1130" y="93" font-size="13" font-weight="600" fill="#ffffff">+ Új csomag</text>
+
+  <!-- Search bar -->
+  <rect x="320" y="160" width="380" height="44" rx="12" fill="#ffffff" stroke="#d5d9e2"/>
+  <text x="340" y="186" font-size="13" fill="#aeb6c7">🔍 Keresés csomagszám / e-mail szerint...</text>
+
+  <!-- Filter chips -->
+  <rect x="320" y="216" width="60" height="28" rx="14" fill="#2378e5"/>
+  <text x="340" y="234" font-size="12" font-weight="500" fill="#ffffff">Mind</text>
+  <rect x="388" y="216" width="50" height="28" rx="14" fill="#eceef2"/>
+  <text x="402" y="234" font-size="12" fill="#41495d">Új</text>
+  <rect x="446" y="216" width="90" height="28" rx="14" fill="#eceef2"/>
+  <text x="464" y="234" font-size="12" fill="#41495d">Átvehető</text>
+  <rect x="544" y="216" width="80" height="28" rx="14" fill="#eceef2"/>
+  <text x="562" y="234" font-size="12" fill="#41495d">Átvéve</text>
+
+  <!-- List - csomag kártyák -->
+  <rect x="320" y="264" width="380" height="80" rx="14" fill="#eff8ff" stroke="#92ceff" stroke-width="1.5"/>
+  <rect x="332" y="276" width="36" height="36" rx="10" fill="#daeeff"/>
+  <text x="342" y="299" font-size="14" fill="#1a61d2">📦</text>
+  <text x="380" y="290" font-size="13" font-weight="700" fill="#1f2433" font-family="monospace">PCL-DEMO01</text>
+  <rect x="600" y="282" width="84" height="20" rx="10" fill="#ecfdf5"/>
+  <text x="614" y="296" font-size="10" font-weight="600" fill="#047857">● Átvehető</text>
+  <text x="380" y="312" font-size="12" fill="#65718b">anna.nagy@... → bela.kovacs@...</text>
+  <text x="380" y="330" font-size="11" fill="#aeb6c7">2026.05.03. 17:30</text>
+
+  <rect x="320" y="356" width="380" height="80" rx="14" fill="#ffffff" stroke="#eceef2"/>
+  <rect x="332" y="368" width="36" height="36" rx="10" fill="#eff8ff"/>
+  <text x="342" y="391" font-size="14" fill="#3b95f3">📦</text>
+  <text x="380" y="382" font-size="13" font-weight="700" fill="#1f2433" font-family="monospace">PCL-DEMO02</text>
+  <rect x="600" y="374" width="60" height="20" rx="10" fill="#ffedd5"/>
+  <text x="614" y="388" font-size="10" font-weight="600" fill="#c2410c">● Új</text>
+  <text x="380" y="404" font-size="12" fill="#65718b">bela.kovacs@... → csilla.szabo@...</text>
+  <text x="380" y="422" font-size="11" fill="#aeb6c7">2026.05.03. 16:12</text>
+
+  <rect x="320" y="448" width="380" height="80" rx="14" fill="#ffffff" stroke="#eceef2"/>
+  <text x="380" y="474" font-size="13" font-weight="700" fill="#1f2433" font-family="monospace">PCL-DEMO03</text>
+  <text x="380" y="496" font-size="12" fill="#65718b">eszter.horvath@... → gabor.kis@...</text>
+
+  <!-- Right panel - csomag részletek -->
+  <rect x="720" y="160" width="540" height="380" rx="16" fill="#ffffff" stroke="#eceef2"/>
+  <text x="744" y="194" font-size="16" font-weight="700" fill="#1f2433" font-family="monospace">PCL-DEMO01</text>
+  <rect x="1180" y="178" width="80" height="22" rx="11" fill="#ecfdf5"/>
+  <text x="1198" y="192" font-size="11" font-weight="600" fill="#047857">● Átvehető</text>
+  <line x1="744" y1="220" x2="1240" y2="220" stroke="#eceef2"/>
+
+  <text x="744" y="248" font-size="11" fill="#65718b">Feladó</text>
+  <text x="744" y="266" font-size="13" fill="#1f2433">anna.nagy@example.hu</text>
+  <text x="980" y="248" font-size="11" fill="#65718b">Címzett</text>
+  <text x="980" y="266" font-size="13" fill="#1f2433">bela.kovacs@example.hu</text>
+
+  <text x="744" y="298" font-size="11" fill="#65718b">Súly</text>
+  <text x="744" y="316" font-size="13" fill="#1f2433">1,40 kg</text>
+  <text x="900" y="298" font-size="11" fill="#65718b">Méret</text>
+  <text x="900" y="316" font-size="13" fill="#1f2433">Kicsi</text>
+  <text x="1060" y="298" font-size="11" fill="#65718b">Cél automata</text>
+  <text x="1060" y="316" font-size="13" fill="#1f2433">APM-BP01</text>
+
+  <!-- Pickup code display -->
+  <rect x="744" y="350" width="496" height="100" rx="14" fill="#ecfdf5" stroke="#a7f3d0"/>
+  <text x="764" y="378" font-size="11" font-weight="600" fill="#047857" letter-spacing="1.5">✓ ÁTVÉTELI KÓD</text>
+  <text x="764" y="416" font-size="32" font-weight="700" fill="#1f2433" font-family="monospace" letter-spacing="4">DEMO1234</text>
+  <text x="764" y="438" font-size="11" fill="#65718b">Átvehető eddig: 2026.05.17. 17:30</text>
+  <rect x="1180" y="380" width="40" height="40" rx="10" fill="#ffffff" stroke="#d5d9e2"/>
+  <text x="1192" y="406" font-size="14" fill="#41495d">📋</text>
+
+  <!-- Lower section - actions -->
+  <rect x="720" y="556" width="265" height="200" rx="16" fill="#ffffff" stroke="#eceef2"/>
+  <text x="744" y="586" font-size="14" font-weight="600" fill="#1f2433">🚚 Kiszállítás automatába</text>
+  <rect x="744" y="608" width="217" height="38" rx="10" fill="#f6f7f9" stroke="#d5d9e2"/>
+  <text x="760" y="632" font-size="12" fill="#65718b">— Válassz automatát —</text>
+  <rect x="744" y="700" width="217" height="40" rx="12" fill="#2378e5"/>
+  <text x="800" y="725" font-size="13" font-weight="600" fill="#ffffff">Kiszállítás</text>
+
+  <rect x="995" y="556" width="265" height="200" rx="16" fill="#ffffff" stroke="#eceef2"/>
+  <text x="1019" y="586" font-size="14" font-weight="600" fill="#1f2433">✓ Átvétel rögzítése</text>
+  <rect x="1019" y="608" width="217" height="38" rx="10" fill="#f6f7f9" stroke="#d5d9e2"/>
+  <text x="1035" y="632" font-size="12" fill="#aeb6c7" font-family="monospace">ABCD1234</text>
+  <rect x="1019" y="700" width="217" height="40" rx="12" fill="#f97316"/>
+  <text x="1075" y="725" font-size="13" font-weight="600" fill="#ffffff">Átvétel megerősítése</text>
+
+  <!-- Story tag -->
+  <rect x="1100" y="20" width="160" height="32" rx="6" fill="#1f2433"/>
+  <text x="1118" y="40" font-size="12" font-weight="700" fill="#ffffff">US-03 / AC-3.1 (normál)</text>
+</svg>
