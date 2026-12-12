@@ -1,0 +1,38 @@
+%% ParcelAPI – képernyő-térkép (pageflow). Jelölések: ▶ belépési pont, ♦ modális ablak,
+%% 🔒 bejelentkezés nélkül elérhető képernyő. Az élek felirata: mi indítja az átmenetet.
+flowchart TB
+    start(["▶ Belépési pont: / (vagy bármely mélylink)"]) --> auth{"Érvényes<br/>munkamenet?"}
+    auth -- "nem" --> S01["🔒 S01 Bejelentkezés<br/>/login"]
+    S01 -. "„Belépés”: hibás jelszó / túl sok kísérlet<br/>→ hibaüzenet, jelszó törölve" .-> S01
+    S01 -- "„Belépés”: siker" --> role{"Szerepkör"}
+    auth -- "igen" --> role
+
+    role -- "ADMIN, OPERATOR" --> S03["S03 Áttekintés<br/>/dashboard"]
+    role -- "CLIENT" --> S06["S06 Csomagjaim + átvételi kód<br/>/parcels"]
+
+    S03 -- "menü: Csomagok;<br/>„legutóbbi csomag” link" --> S04["S04 Csomagkezelés<br/>/parcels?select=id"]
+    S03 -- "menü: Automaták" --> S07["S07 Automaták<br/>/apms"]
+    S03 -- "menü: Ügyfelek" --> S08["S08 Ügyfelek<br/>/clients"]
+    S03 -- "menü: Értesítések" --> S09["S09 Értesítések<br/>/notifications"]
+    S03 -. "menü: Felhasználók<br/>(csak ADMIN)" .-> S10["S10 Felhasználói fiókok<br/>/users"]
+
+    S04 -- "a művelet gombja" --> S04m[["♦ Modális ablakok: „Új csomag”,<br/>„Szerkesztés”, „Átvétel rögzítése”, „Törlés”<br/>(mentés, „Mégse” vagy Esc → vissza S04-re)"]]
+    S04m -.-> S04
+    S04 -- "„Kiszállítás automatába”" --> S05[["♦ S05 Kiszállítás automatába<br/>(modális ablak)"]]
+    S05 -- "„Kiszállítás”: siker" --> S04
+    S05 -. "megtelt automata (2003):<br/>az ablak nyitva marad" .-> S05
+    S09 -- "„Csomag megnyitása”<br/>(munkatárs)" --> S04
+    S09 -- "„Csomag megnyitása”<br/>(ügyfél)" --> S06
+    S06 -- "menü: Értesítések" --> S09
+
+    S02["S02 Alkalmazáskeret: oldalsáv, mobilon hamburger menü<br/>– minden belső oldalon (S03–S10)"]
+    S02 -. "„Kijelentkezés”, illetve 401 (lejárt vagy visszavont token)<br/>→ bejelentkezés, utána vissza a returnUrl-re" .-> S01
+
+    legend["Jelölések: ▶ belépési pont · ♦ modális ablak · 🔒 bejelentkezés nélkül elérhető<br/>folytonos él: fő útvonal · szaggatott él: hibaág vagy szerepkörhöz kötött átmenet"]
+
+    classDef modal fill:#fff7ed,stroke:#c2410c,color:#1f2433
+    classDef page fill:#eff8ff,stroke:#1a61d2,color:#1f2433
+    classDef note fill:#f6f7f9,stroke:#65718b,color:#1f2433,stroke-dasharray:4 3
+    class S01,S03,S04,S06,S07,S08,S09,S10 page
+    class S05,S04m modal
+    class S02,legend note

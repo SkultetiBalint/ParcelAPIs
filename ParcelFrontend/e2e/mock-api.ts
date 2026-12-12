@@ -36,7 +36,13 @@ const ACCOUNTS: Account[] = [
   { username: 'anna', password: 'Client123!', role: 'CLIENT', clientId: 1 },
 ];
 
-const now = () => new Date().toISOString();
+/** Az álszerver órája: alapból a valós idő; a dokumentációs képekhez rögzíthető (setMockNow). */
+let fixedNow: number | null = null;
+export function setMockNow(time: number | null): void {
+  fixedNow = time;
+}
+const nowMs = () => fixedNow ?? Date.now();
+const now = () => new Date(nowMs()).toISOString();
 
 /**
  * Állapottartó álszerver a ParcelAPI /api/v1 szerződése szerint (a gateway útvonalán).
@@ -61,6 +67,12 @@ export class MockApi {
   /** Ha true, minden hitelesített kérés 401-et kap (lejárt/visszavont token szimulálása). */
   revokeTokens = false;
   private nextId = 100;
+  private audits: Record<number, Record<string, unknown>[]> = {};
+
+  constructor() {
+    // Minden teszt valós idővel indul; a demóadatos beállítás (setupDemo) rögzítheti az órát.
+    setMockNow(null);
+  }
 
   async install(page: Page): Promise<void> {
     await page.route('**/gateway-api/v1/**', (route) => this.handle(route));
@@ -74,7 +86,7 @@ export class MockApi {
       id, parcelNumber: number, senderId, senderEmail: sender.email, senderName: sender.clientName, receiverId,
       receiverEmail: receiver.email, receiverName: receiver.clientName, targetApmId: apm.id, targetApmCode: apm.apmCode,
       targetApmName: apm.name, currentStatus: status, weight: 1.4, sizeCategory: 'SMALL', pickupCode: code,
-      pickupDeadline: code ? new Date(Date.now() + 3 * 86_400_000).toISOString() : null,
+      pickupDeadline: code ? new Date(nowMs() + 3 * 86_400_000).toISOString() : null,
       deliveredToApmAt: code ? now() : null, pickedUpAt: null, createdAt: now(), updatedAt: now(),
     };
   }
@@ -102,6 +114,16 @@ export class MockApi {
   private track(parcel: Parcel, eventType: string, description: string, user: string) {
     (this.trackings[parcel.id] ??= []).push({ id: this.nextId++, eventType, eventDescription: description, createdBy: user, eventDate: now() });
     parcel.updatedAt = now();
+    // Az auditnapló a backendhez hasonlóan minden módosító műveletet rögzít (újabb elöl).
+    const action: Record<string, [string, string]> = {
+      PARCEL_CREATED: ['CREATE', `Csomag rögzítve, cél automata: ${parcel.targetApmCode}`],
+      READY_FOR_PICKUP: ['DELIVER_TO_APM', `Kiszállítva: ${parcel.targetApmCode}`],
+      PICKED_UP: ['PICKUP', 'Átvéve'],
+    };
+    const [auditAction, details] = action[eventType] ?? ['STATUS_CHANGE', `Új állapot: ${eventType}`];
+    (this.audits[parcel.id] ??= []).unshift({
+      id: this.nextId++, entityType: 'PARCEL', entityId: parcel.id, action: auditAction, performedBy: user, details, createdAt: now(),
+    });
   }
 
   private async handle(route: Route): Promise<void> {
@@ -155,6 +177,12 @@ export class MockApi {
       const sender = this.clients.find((c) => c.email === body?.['senderEmail'])!;
       const receiver = this.clients.find((c) => c.email === body?.['receiverEmail'])!;
       const created = this.parcel(this.nextId++, String(body?.['parcelNumber']), sender.id, receiver.id, 'REGISTERED', null);
+      const target = this.apms.find((a) => a.id === body?.['targetApmId']);
+      Object.assign(created, {
+        weight: Number(body?.['weight'] ?? created.weight),
+        sizeCategory: String(body?.['sizeCategory'] ?? created.sizeCategory),
+        ...(target ? { targetApmId: target.id, targetApmCode: target.apmCode, targetApmName: target.name } : {}),
+      });
       this.parcels.unshift(created);
       this.track(created, 'PARCEL_CREATED', 'Csomag rögzítve', user.username);
       return this.json(route, 201, this.view(created));
@@ -169,7 +197,7 @@ export class MockApi {
         case 'GET /trackings':
           return this.json(route, 200, [...(this.trackings[parcel.id] ?? [])].reverse());
         case 'GET /audit':
-          return staff ? this.json(route, 200, []) : forbidden();
+          return staff ? this.json(route, 200, this.audits[parcel.id] ?? []) : forbidden();
         case 'GET /pickup-code':
           if (parcel.receiverId !== user.clientId) return notFound();
           return this.json(route, 200, {
@@ -189,7 +217,7 @@ export class MockApi {
           apm.currentLoad++;
           Object.assign(parcel, {
             currentStatus: 'READY_FOR_PICKUP', pickupCode: 'E2ECODE1', targetApmId: apm.id, targetApmCode: apm.apmCode,
-            targetApmName: apm.name, deliveredToApmAt: now(), pickupDeadline: new Date(Date.now() + 3 * 86_400_000).toISOString(),
+            targetApmName: apm.name, deliveredToApmAt: now(), pickupDeadline: new Date(nowMs() + 3 * 86_400_000).toISOString(),
           });
           this.track(parcel, 'READY_FOR_PICKUP', 'Automatába került', user.username);
           return this.json(route, 200, this.view(parcel));

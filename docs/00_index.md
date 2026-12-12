@@ -32,7 +32,7 @@ készült el, az az adott dokumentum „Ismert hiányosságok” (vagy maradó k
 | 07 AI | [ai_manifest.md](07_ai/ai_manifest.md) | eszközök, felhasználási területek, tiltások, döntések |
 | | [prompt_log.md](07_ai/prompt_log.md) | a meghatározó promptok és eredményük |
 | | [verification_log.md](07_ai/verification_log.md) | az AI-javaslatok ellenőrzése és eredménye |
-| UX | [ux/README.md](ux/README.md) | pageflow, képernyőképek, képernyőleírás, user journey-k, design rendszer |
+| UX | [ux/README.md](ux/README.md) | pageflow, képernyőleltár (`screens.csv`), képernyőképek, user journey-k, design rendszer, önértékelés |
 
 ## Háttéranyagok (kutatás)
 

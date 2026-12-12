@@ -1,5 +1,5 @@
 import { Page } from '@playwright/test';
-import { MockApi } from './mock-api';
+import { MockApi, setMockNow } from './mock-api';
 
 /**
  * Bővebb, rögzített időpontú demóadatok az E2E álszerverhez. A dokumentáció
@@ -131,7 +131,8 @@ export const apiError = (status: number, ownStatusCode: number, message: string)
 /** A mock-api által nem ismert, csak a képekhez kellő végpontok (a később regisztrált útvonal élvez elsőbbséget). */
 async function extraRoutes(page: Page, api: MockApi): Promise<void> {
   await page.route('**/gateway-api/v1/dashboard/summary', (r) => r.fulfill(json(summary(api))));
-  await page.route('**/gateway-api/v1/parcels/*/audit', (r) => r.fulfill(json(r.request().url().includes('/parcels/1/') ? AUDIT : [])));
+  await page.route('**/gateway-api/v1/parcels/*/audit', (r) =>
+    r.request().url().includes('/parcels/1/') ? r.fulfill(json(AUDIT)) : r.fallback());
   await page.route('**/gateway-api/v1/users', (r) => r.fulfill(json(USERS)));
   await page.route('**/gateway-api/v1/clients/stats/top-senders', (r) =>
     r.fulfill(json([{ clientName: 'Kovács Béla', parcelCount: 14 }, { clientName: 'Szabó Csilla', parcelCount: 11 }, { clientName: 'Nagy Anna', parcelCount: 9 }])));
@@ -143,6 +144,7 @@ async function extraRoutes(page: Page, api: MockApi): Promise<void> {
 export async function setupDemo(page: Page): Promise<MockApi> {
   await page.clock.setFixedTime(new Date(BASE));
   const api = new MockApi();
+  setMockNow(BASE);
   seed(api);
   await api.install(page);
   await extraRoutes(page, api);

@@ -14,7 +14,7 @@ Fő képességek:
 - automatikus lejárat a határidő után, a rekesz felszabadításával és visszaküldéssel;
 - értesítések az életciklus eseményeiről, áttekintő számlálók, ügyfél-, automata- és fiókkezelés.
 
-![Csomagkezelés](docs/ux/screenshots/S04_csomagok.png)
+![Csomagkezelés](docs/ux/screenshots/S04_csomagok_desktop.png)
 
 | Rész | Technológia | Feladat |
 |---|---|---|

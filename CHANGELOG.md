@@ -21,7 +21,7 @@ A kiadáskor ez a fejléc `## [1.0.0] – ÉÉÉÉ-HH-NN` lesz, és a commit `v1
 - CI: backend, frontend, rendszerteszt + Trivy, Terraform; terheléses mérés (k6) és mentés-visszaállítási próba
   kézzel indítható munkafolyamatként; Dependabot.
 - `scripts/restore-db.sh`: visszaállítás mentésből, a próbája a CI-ban.
-- Dokumentáció a v1.2-es leadási csomag szerint (`docs/`), UX csomag (`docs/ux/`).
+- Dokumentáció a v1.2-es leadási csomag szerint (`docs/`); GUI/UX csomag (`docs/ux/`): pageflow, képernyőleltár (`screens.csv`), asztali és mobil képernyőképek állapotokkal, user journey-k, design rendszer, önértékelés, F1 videó.
 - Felületi állapotok: betöltés közben helykitöltő (`aria-busy`), betöltési hibánál „Újrapróbálás” gomb; a képernyőképek reprodukálhatóan generálhatók (`npm run ux:screenshots`).
 - Akadálymentesség: hibás mezőn `aria-invalid` és a mezőhöz kötött hibaüzenet, aláhúzott linkek, a mobilmenü Esc-re zár; axe-vizsgálat minden oldalon.
 
