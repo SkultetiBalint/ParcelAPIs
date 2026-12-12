@@ -26,6 +26,10 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlás
 - Egységes hibaobjektum `requestId`-vel, belső részlet és beküldött érték nélkül; időpontok UTC-ben (`Z`).
 - Az átvételi kód `SecureRandom`-mal készül, és nincs a csomaglistában.
 
+### Biztonság
+- Spring Boot 3.5.16 és PostgreSQL JDBC 42.7.15 a Trivy által jelzett magas kockázatú sérülékenységek miatt
+  (CVE-2026-22731, CVE-2026-22733, CVE-2026-42198, CVE-2026-54291); a web-konténer nem root felhasználóval fut.
+
 ### Eltávolítva
 - Beégetett felhasználók és jelszavak, demó jelszavak a bejelentkezési oldalról.
 - A gateway Feign-kliensei és duplikált DTO-i; a szerkeszthető nyomkövetési események (a nyomkövetés csak hozzáfűzhető).
