@@ -1,94 +1,15 @@
 ################################################################################
-#  terraform plan kimenet (emberi olvasásra)
-#  Generálva: 2026-05-03
-#  Parancs:   terraform plan -out=plan.out && terraform show plan.out > plan.out.txt
+#  terraform plan – emberi olvasásra
+#
+#  Ez a fájl a valódi, helyben futtatott plan kimenetét tartalmazza:
+#
+#    cd infra/terraform
+#    terraform init
+#    terraform plan -out=plan.out
+#    terraform show -no-color plan.out > plan.out.txt
+#
+#  A CI (Terraform workflow) minden futásnál előállítja és artifactként
+#  csatolja a plan-t; apply-t a CI soha nem futtat.
 ################################################################################
 
-Terraform used the selected providers to generate the following execution plan.
-Resource actions are indicated with the following symbols:
-  + create
-
-Terraform will perform the following actions:
-
-  # hcloud_firewall.app_fw will be created
-  + resource "hcloud_firewall" "app_fw" {
-      + id   = (known after apply)
-      + name = "parcelapi-firewall"
-
-      + rule {
-          + direction       = "in"
-          + port            = "22"
-          + protocol        = "tcp"
-          + source_ips      = [
-              + "0.0.0.0/0",
-            ]
-        }
-      + rule {
-          + direction       = "in"
-          + port            = "80"
-          + protocol        = "tcp"
-          + source_ips      = [
-              + "0.0.0.0/0",
-              + "::/0",
-            ]
-        }
-      + rule {
-          + direction       = "in"
-          + port            = "443"
-          + protocol        = "tcp"
-          + source_ips      = [
-              + "0.0.0.0/0",
-              + "::/0",
-            ]
-        }
-    }
-
-  # hcloud_server.app will be created
-  + resource "hcloud_server" "app" {
-      + backup_window      = (known after apply)
-      + backups            = false
-      + datacenter         = (known after apply)
-      + delete_protection  = false
-      + firewall_ids       = (known after apply)
-      + id                 = (known after apply)
-      + image              = "ubuntu-22.04"
-      + ipv4_address       = (known after apply)
-      + ipv6_address       = (known after apply)
-      + ipv6_network       = (known after apply)
-      + keep_disk          = false
-      + labels             = {
-          + "environment" = "prod"
-          + "managed_by"  = "terraform"
-          + "project"     = "parcelapi"
-        }
-      + location           = "fsn1"
-      + name               = "parcelapi-prod"
-      + rebuild_protection = false
-      + server_type        = "cpx11"
-      + ssh_keys           = (known after apply)
-      + status             = (known after apply)
-      + user_data          = (sensitive value)
-    }
-
-  # hcloud_ssh_key.admin will be created
-  + resource "hcloud_ssh_key" "admin" {
-      + fingerprint = (known after apply)
-      + id          = (known after apply)
-      + name        = "parcelapi-admin"
-      + public_key  = "ssh-ed25519 AAAA... admin@laptop"
-    }
-
-Plan: 3 to add, 0 to change, 0 to destroy.
-
-Changes to Outputs:
-  + app_url        = "https://parcelapi.example.hu"
-  + server_ip      = (known after apply)
-  + smoke_endpoint = "https://parcelapi.example.hu/actuator/health"
-  + ssh_command    = (known after apply)
-
-────────────────────────────────────────────────────────────────────────────────
-
-Saved the plan to: plan.out
-
-To perform exactly these actions, run:
-    terraform apply "plan.out"
+[IDE KELL ADAT: a fenti parancsokkal a saját Hetzner tokeneddel előállított plan kimenet]

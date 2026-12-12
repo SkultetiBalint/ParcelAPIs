@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.example.models.enums.ClientRoleEnum;
 import org.example.models.enums.ClientStatusEnum;
 
 import java.time.LocalDateTime;
@@ -22,7 +21,6 @@ public class ClientResponseDTO {
     private String phone;
     private String email;
     private ClientStatusEnum status;
-    private ClientRoleEnum role;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

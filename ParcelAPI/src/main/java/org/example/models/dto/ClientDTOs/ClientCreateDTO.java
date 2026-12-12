@@ -6,13 +6,10 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
-import org.example.models.enums.ClientRoleEnum;
 
-@Getter
-@Setter
+@Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,7 +20,7 @@ public class ClientCreateDTO {
     private String clientName;
 
     @NotBlank(message = "A cím kötelező")
-    @Size(min = 4, max = 250, message = "A cím 4-250 karakter között lehet")
+    @Size(min = 4, max = 255, message = "A cím 4-255 karakter között lehet")
     private String address;
 
     @NotBlank(message = "Az irányítószám kötelező")
@@ -35,13 +32,11 @@ public class ClientCreateDTO {
     private String city;
 
     @NotBlank(message = "A telefonszám kötelező")
-    @Pattern(regexp = "^[0-9+]{9,15}$", message = "A telefonszám formátuma érvénytelen")
+    @Pattern(regexp = "^\\+?[0-9]{9,15}$", message = "A telefonszám formátuma érvénytelen (pl. +36301234567)")
     private String phone;
 
     @NotBlank(message = "Az e-mail cím kötelező")
     @Email(message = "Érvénytelen e-mail cím")
-    @Size(max = 200, message = "Az e-mail legfeljebb 200 karakter lehet")
+    @Size(max = 255, message = "Az e-mail legfeljebb 255 karakter lehet")
     private String email;
-
-    private ClientRoleEnum role;
 }

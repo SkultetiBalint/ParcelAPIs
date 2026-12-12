@@ -1,48 +1,24 @@
+# =====================================================================
+#  Csak a fejlesztői adatbázis – a backend IDE-ből / mvnw-vel futtatásához.
+#  Indítás a repó gyökeréből:  docker compose -f ParcelAPI/compose.yaml --env-file .env up -d
+#  A teljes rendszer indítása: lásd a gyökér compose.yaml-t és README.md-t.
+# =====================================================================
 services:
-  postgres-db:
-    image: postgres:16
-    container_name: parcelapi-postgres
-    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
     environment:
-      POSTGRES_DB: parcelapi
-      POSTGRES_USER: parcel_user
-      POSTGRES_PASSWORD: parcel_password
+      POSTGRES_DB: ${POSTGRES_DB:-parcelapi}
+      POSTGRES_USER: ${POSTGRES_USER:?Állítsd be a POSTGRES_USER-t a .env fájlban}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Állítsd be a POSTGRES_PASSWORD-öt a .env fájlban}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - parcelapi-dev-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U parcel_user -d parcelapi"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - appnet
-
-  java-app:
-    build:
-      context: .
-      dockerfile: DockerFile
-    container_name: parcelapi-app
-    restart: unless-stopped
-    init: true
-    ports:
-      - "8081:8081"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/parcelapi
-      SPRING_DATASOURCE_USERNAME: parcel_user
-      SPRING_DATASOURCE_PASSWORD: parcel_password
-      SECURITY_JWT_SECRET: parcel-api-super-secret-key-that-is-at-least-32-bytes
-    depends_on:
-      postgres-db:
-        condition: service_healthy
-    networks:
-      - appnet
-
-networks:
-  appnet:
-    driver: bridge
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
-  pgdata:
-    driver: local
+  parcelapi-dev-db:

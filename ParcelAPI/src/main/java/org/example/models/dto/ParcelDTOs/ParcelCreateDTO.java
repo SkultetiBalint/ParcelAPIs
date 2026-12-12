@@ -2,11 +2,13 @@ package org.example.models.dto.ParcelDTOs;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,10 +29,12 @@ public class ParcelCreateDTO {
 
     @NotBlank(message = "A feladó e-mail címe kötelező")
     @Email(message = "Érvénytelen feladó e-mail cím")
+    @Size(max = 255, message = "Az e-mail legfeljebb 255 karakter lehet")
     private String senderEmail;
 
     @NotBlank(message = "A címzett e-mail címe kötelező")
     @Email(message = "Érvénytelen címzett e-mail cím")
+    @Size(max = 255, message = "Az e-mail legfeljebb 255 karakter lehet")
     private String receiverEmail;
 
     @NotNull(message = "A cél automata megadása kötelező")
@@ -40,6 +44,7 @@ public class ParcelCreateDTO {
     @NotNull(message = "A súly megadása kötelező")
     @DecimalMin(value = "0.01", message = "A súly nagyobb kell legyen, mint 0")
     @DecimalMax(value = "50.00", message = "A súly nem haladhatja meg az 50 kg-ot")
+    @Digits(integer = 2, fraction = 2, message = "A súly legfeljebb két tizedesjegy pontosságú lehet")
     private BigDecimal weight;
 
     @NotNull(message = "A méret kategória kötelező")

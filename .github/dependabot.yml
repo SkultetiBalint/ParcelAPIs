@@ -1,0 +1,27 @@
+# Függőségek automatikus frissítése (hetente), csoportosítva, hogy kevés PR legyen.
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /ParcelAPI
+    schedule: { interval: weekly }
+    groups:
+      spring: { patterns: ['org.springframework*'] }
+  - package-ecosystem: maven
+    directory: /ParcelAPIGateway
+    schedule: { interval: weekly }
+    groups:
+      spring: { patterns: ['org.springframework*'] }
+  - package-ecosystem: npm
+    directory: /ParcelFrontend
+    schedule: { interval: weekly }
+    groups:
+      angular: { patterns: ['@angular/*', '@angular-devkit/*', 'angular-eslint'] }
+  - package-ecosystem: docker
+    directories: [/ParcelAPI, /ParcelAPIGateway, /ParcelFrontend]
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+  - package-ecosystem: terraform
+    directory: /infra/terraform
+    schedule: { interval: monthly }

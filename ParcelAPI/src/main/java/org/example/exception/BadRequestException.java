@@ -3,6 +3,7 @@ package org.example.exception;
 import lombok.Getter;
 import org.example.models.enums.OwnStatusCodeEnum;
 
+/** Üzleti szabály megsértése (HTTP 400). */
 @Getter
 public class BadRequestException extends RuntimeException {
 

@@ -1,1 +1,80 @@
-<!-- Az app shell sablonja inline templateként az app-shell.component.ts fájlban található. -->
+<a class="skip-link" href="#main-content">Ugrás a tartalomra</a>
+
+<div class="min-h-screen flex">
+  @if (mobileOpen()) {
+    <div class="fixed inset-0 bg-ink-900/40 backdrop-blur-sm z-40 lg:hidden animate-fade-in"
+         (click)="mobileOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  <aside id="sidebar"
+         class="fixed lg:sticky top-0 left-0 h-screen w-72 bg-white border-r border-ink-100 z-50 flex flex-col transition-transform duration-300 lg:translate-x-0"
+         [class.translate-x-0]="mobileOpen()"
+         [class.-translate-x-full]="!mobileOpen()">
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-ink-100">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-soft text-white">
+        <svg [appIcon]="icons.Boxes" [size]="22"></svg>
+      </div>
+      <div class="min-w-0">
+        <p class="text-base font-bold text-ink-900 leading-tight truncate">ParcelAPI</p>
+        <p class="text-xs text-ink-600">Csomagautomata-kezelő</p>
+      </div>
+      <button type="button" class="ml-auto lg:hidden btn-ghost !p-1.5" (click)="mobileOpen.set(false)"
+              aria-label="Menü bezárása">
+        <svg [appIcon]="icons.Close" [size]="18"></svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 px-4 py-5 overflow-y-auto" aria-label="Fő navigáció">
+      <ul class="space-y-1">
+        @for (item of visibleNav(); track item.path) {
+          <li>
+            <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page" class="nav-item"
+               (click)="mobileOpen.set(false)">
+              <svg [appIcon]="item.icon" [size]="18"></svg>
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="px-4 py-4 border-t border-ink-100">
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-ink-50">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-ink-700 to-ink-900 flex items-center justify-center text-white font-semibold text-sm"
+             aria-hidden="true">
+          {{ initials() }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold text-ink-900 truncate" data-testid="current-user">{{ auth.username() }}</p>
+          <p class="text-xs text-ink-600 flex items-center gap-1 truncate">
+            <svg [appIcon]="icons.Shield" [size]="11"></svg>
+            {{ roleLabel() }}
+          </p>
+        </div>
+        <button type="button" class="btn-ghost !p-2 !text-ink-600 hover:!text-danger-700" (click)="logout()"
+                aria-label="Kijelentkezés" title="Kijelentkezés">
+          <svg [appIcon]="icons.LogOut" [size]="16"></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-ink-100 px-4 py-3 flex items-center gap-3">
+      <button type="button" class="btn-ghost !p-2" (click)="mobileOpen.set(true)" aria-label="Menü megnyitása"
+              aria-controls="sidebar" [attr.aria-expanded]="mobileOpen()">
+        <svg [appIcon]="icons.Menu" [size]="20"></svg>
+      </button>
+      <span class="text-sm font-bold text-ink-900 truncate">ParcelAPI</span>
+      <span class="ml-auto text-xs text-ink-600 truncate">{{ auth.username() }}</span>
+    </header>
+
+    <main id="main-content" tabindex="-1" class="flex-1 px-4 sm:px-6 lg:px-10 py-6 lg:py-10 max-w-7xl w-full mx-auto focus:outline-none">
+      <router-outlet />
+    </main>
+
+    <footer class="px-6 py-4 text-center text-xs text-ink-600">
+      ParcelAPI – csomagautomata-kezelő rendszer (szakdolgozati projekt)
+    </footer>
+  </div>
+</div>

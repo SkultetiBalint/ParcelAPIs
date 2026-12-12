@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -25,11 +26,11 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
- * Aggregált statisztikákat szolgáltat a dashboardhoz. Egyetlen lekérdezésbe sűríti
- * az összes számláló adatot, hogy a frontend egy API-hívással meg tudja jeleníteni
- * az áttekintő oldalt.
+ * Aggregált statisztikák a dashboardhoz: a frontend egyetlen API-hívással
+ * megkapja az áttekintő oldal összes adatát (ADMIN, OPERATOR).
  */
 @Service
 @RequiredArgsConstructor
@@ -43,15 +44,20 @@ public class DashboardService {
     private final ApmRepository apmRepository;
     private final ClientRepository clientRepository;
     private final NotificationRepository notificationRepository;
+    private final Clock clock;
+
+    /** Aktív = még nem lezárt életciklusú csomag. */
+    private static final Set<ParcelStatusEnum> ACTIVE_STATUSES = Set.of(
+            ParcelStatusEnum.REGISTERED, ParcelStatusEnum.IN_TRANSIT,
+            ParcelStatusEnum.AT_DEPOT, ParcelStatusEnum.READY_FOR_PICKUP);
 
     @Transactional(readOnly = true)
     public DashboardSummaryDTO getSummary() {
         long totalParcels = parcelRepository.countByDeletedFalse();
         long readyForPickup = parcelRepository.countByCurrentStatusAndDeletedFalse(ParcelStatusEnum.READY_FOR_PICKUP);
         long expired = parcelRepository.countByCurrentStatusAndDeletedFalse(ParcelStatusEnum.EXPIRED);
-        long pickedUp = parcelRepository.countByCurrentStatusAndDeletedFalse(ParcelStatusEnum.PICKED_UP);
 
-        LocalDateTime startOfToday = LocalDate.now().atStartOfDay();
+        LocalDateTime startOfToday = LocalDate.now(clock).atStartOfDay();
         long parcelsToday = parcelRepository.countByCreatedAtAfterAndDeletedFalse(startOfToday);
 
         long activeApms = apmRepository.countByActiveTrue();
@@ -60,6 +66,7 @@ public class DashboardService {
         long unreadNotifications = notificationRepository.countByReadFalse();
 
         Map<String, Long> byStatus = mapStatusBuckets(parcelRepository.countGroupedByStatus());
+        long active = ACTIVE_STATUSES.stream().mapToLong(s -> byStatus.getOrDefault(s.name(), 0L)).sum();
         Map<String, Long> bySize = mapSimpleBuckets(parcelRepository.countGroupedBySize());
 
         List<DailyCountDTO> last14Days = buildDailyCounts();
@@ -74,12 +81,10 @@ public class DashboardService {
                 .map(this::toRecent)
                 .toList();
 
-        long active = totalParcels - expired - pickedUp;
-
         return DashboardSummaryDTO.builder()
                 .totalParcels(totalParcels)
                 .parcelsCreatedToday(parcelsToday)
-                .activeParcels(Math.max(active, 0))
+                .activeParcels(active)
                 .readyForPickup(readyForPickup)
                 .expiredParcels(expired)
                 .activeApms(activeApms)
@@ -118,7 +123,7 @@ public class DashboardService {
     }
 
     private List<DailyCountDTO> buildDailyCounts() {
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(clock);
         LocalDate from = today.minusDays(DAYS_IN_TIMELINE - 1L);
         Map<LocalDate, Long> raw = new HashMap<>();
 
@@ -151,7 +156,7 @@ public class DashboardService {
             return d.toLocalDate();
         }
         if (value instanceof java.util.Date d) {
-            return d.toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+            return d.toInstant().atZone(clock.getZone()).toLocalDate();
         }
         return LocalDate.parse(value.toString());
     }

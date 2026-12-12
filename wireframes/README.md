@@ -1,3 +1,8 @@
+> **Történeti anyag.** Ezek a vázlatok a fejlesztés elején (v0.2) készültek. A megvalósított
+> felület, a valódi képernyőképek és az eltérések indoklása: [docs/ux/README.md](../docs/ux/README.md).
+> Az itt hivatkozott tesztek és végpontok egy része azóta átalakult (aktuális lista:
+> [scope_contract.md](../docs/01_product/scope_contract.md)).
+
 # Wireframe-ek — ParcelAPI fő flow
 
 A `wireframes/` mappa a ParcelAPI fő felhasználói folyamatát illusztrálja. A

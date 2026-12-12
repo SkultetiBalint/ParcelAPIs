@@ -1,0 +1,15 @@
+flowchart LR
+    admin["👤 Adminisztrátor<br/><i>fiókok, automaták, ügyfelek kezelése</i>"]
+    operator["👤 Operátor<br/><i>csomagok rögzítése, szállítás, kiszállítás</i>"]
+    client["👤 Ügyfél (feladó / címzett)<br/><i>saját csomagok, átvételi kód</i>"]
+    system["<b>ParcelAPI rendszer</b><br/>csomagautomata-hálózat és csomag-életciklus kezelése"]
+    le["Let's Encrypt<br/><i>külső: TLS tanúsítvány</i>"]
+    gh["GitHub + GitHub Actions<br/><i>külső: forráskód, CI</i>"]
+    hetzner["Hetzner Cloud<br/><i>külső: VM, tűzfal (Terraform)</i>"]
+
+    admin -->|"HTTPS, böngésző"| system
+    operator -->|"HTTPS, böngésző"| system
+    client -->|"HTTPS, böngésző"| system
+    system -->|"ACME / HTTPS"| le
+    gh -->|"git clone (telepítéskor)"| hetzner
+    hetzner -.->|"futtatja"| system

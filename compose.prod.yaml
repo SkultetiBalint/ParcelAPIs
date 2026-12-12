@@ -1,0 +1,37 @@
+# =====================================================================
+#  Éles kiegészítés a compose.yaml-hoz (Hetzner VM, lásd infra/terraform):
+#    docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+#
+#  - nincs demó adat (SPRING_PROFILES_ACTIVE=prod), az első admin a
+#    APP_BOOTSTRAP_ADMIN_* változókból jön létre
+#  - a Caddy a DOMAIN_NAME-re automatikusan HTTPS tanúsítványt kér (Let's Encrypt)
+#  - kívülről csak a 80/443 port érhető el; adatbázis, backend, gateway nem
+# =====================================================================
+services:
+  parcel-api:
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      APP_BOOTSTRAP_ADMIN_USERNAME: ${APP_BOOTSTRAP_ADMIN_USERNAME:?Éles indításhoz add meg az első admin felhasználónevét}
+      APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:?Éles indításhoz add meg az első admin jelszavát (min. 12 karakter)}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+
+  gateway:
+    environment:
+      # Élesben a felület originje (HTTPS, 443) egyezik a gateway szerinti címmel; a biztonság kedvéért
+      # mégis kifejezetten engedélyezzük (lásd compose.yaml).
+      GATEWAY_ALLOWED_ORIGINS: https://${DOMAIN_NAME}
+
+  web:
+    environment:
+      SITE_ADDRESS: ${DOMAIN_NAME:?Éles indításhoz add meg a DOMAIN_NAME-et}
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

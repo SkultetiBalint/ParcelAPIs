@@ -1,0 +1,110 @@
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Adminisztráció</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">Felhasználói fiókok</h1>
+    <p class="text-ink-600 mt-1.5 text-sm">Bejelentkezési fiókok, szerepkörök és letiltás.</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">
+      <svg [appIcon]="icons.Refresh" [size]="16"></svg> Frissítés
+    </button>
+    <button type="button" class="btn-primary" (click)="openCreate()">
+      <svg [appIcon]="icons.UserPlus" [size]="16"></svg> Új fiók
+    </button>
+  </div>
+</div>
+
+<div class="card overflow-x-auto">
+  <table class="table" data-testid="user-table" [attr.aria-busy]="loading()">
+    <caption class="sr-only">Felhasználói fiókok</caption>
+    <thead>
+      <tr>
+        <th scope="col">Felhasználónév</th>
+        <th scope="col">Szerepkör</th>
+        <th scope="col">Ügyfél</th>
+        <th scope="col">Létrehozva</th>
+        <th scope="col">Állapot</th>
+        <th scope="col"><span class="sr-only">Művelet</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (user of users(); track user.id) {
+        <tr>
+          <td class="font-medium">{{ user.username }}</td>
+          <td>{{ roleLabel[user.role] }}</td>
+          <td>{{ user.clientName ?? '–' }}</td>
+          <td>{{ user.createdAt | utcDate: 'yyyy.MM.dd.' }}</td>
+          <td><span [class]="user.enabled ? 'badge-success' : 'badge-neutral'">{{ user.enabled ? 'Aktív' : 'Letiltva' }}</span></td>
+          <td class="text-right">
+            @if (user.username !== auth.username()) {
+              <button type="button" class="btn-ghost btn-sm" [disabled]="busy()" (click)="toggle(user)"
+                      [attr.aria-label]="(user.enabled ? 'Letiltás: ' : 'Engedélyezés: ') + user.username">
+                <svg [appIcon]="user.enabled ? icons.UserX : icons.UserCheck" [size]="13"></svg>
+                {{ user.enabled ? 'Letiltás' : 'Engedélyezés' }}
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        @if (!loading()) {
+          <tr><td colspan="6"><app-empty-state title="Nincs fiók" [icon]="icons.Users" /></td></tr>
+        } @else {
+          @for (i of [1, 2, 3]; track i) {
+            <tr aria-hidden="true"><td colspan="6"><div class="skeleton h-4 w-full"></div></td></tr>
+          }
+        }
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (createOpen()) {
+  <app-modal title="Új felhasználói fiók" subtitle="A jelszót a felhasználó az első belépés után nem kötelező cserélni – adj erős jelszót."
+             (closed)="createOpen.set(false)">
+    <form class="p-6 space-y-4" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <div>
+        <label for="newUsername" class="form-label">Felhasználónév</label>
+        <input id="newUsername" class="form-input" autocomplete="off" formControlName="username" [class.error]="invalid('username')"
+               aria-describedby="newUsername-hint" />
+        <p id="newUsername-hint" [class]="invalid('username') ? 'form-error' : 'form-hint'">
+          {{ fieldErrors()['username'] ?? '3–64 karakter: kisbetű, szám, pont, kötőjel, aláhúzás.' }}
+        </p>
+      </div>
+      <div>
+        <label for="newPassword" class="form-label">Kezdő jelszó</label>
+        <input id="newPassword" type="password" class="form-input" autocomplete="new-password" formControlName="password"
+               [class.error]="invalid('password')" aria-describedby="newPassword-hint" />
+        <p id="newPassword-hint" [class]="invalid('password') ? 'form-error' : 'form-hint'">
+          {{ fieldErrors()['password'] ?? 'Legalább 8 karakter, betűvel és számmal.' }}
+        </p>
+      </div>
+      <div>
+        <label for="newRole" class="form-label">Szerepkör</label>
+        <select id="newRole" class="form-select" formControlName="role">
+          @for (role of roles; track role) {
+            <option [value]="role">{{ roleLabel[role] }}</option>
+          }
+        </select>
+      </div>
+      @if (needsClient()) {
+        <div>
+          <label for="newClient" class="form-label">Ügyfél</label>
+          <select id="newClient" class="form-select" formControlName="clientId" [class.error]="invalid('clientId')"
+                 [attr.aria-invalid]="invalid('clientId')" [attr.aria-describedby]="invalid('clientId') ? 'newClient-error' : null">
+            <option [ngValue]="null">– Válassz ügyfelet –</option>
+            @for (client of availableClients(); track client.id) {
+              <option [ngValue]="client.id">{{ client.clientName }} ({{ client.email }})</option>
+            }
+          </select>
+          @if (invalid('clientId')) {
+            <p id="newClient-error" class="form-error">{{ fieldErrors()['clientId'] ?? 'Ügyfél fiókhoz ügyfelet kell választani.' }}</p>
+          }
+        </div>
+      }
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" class="btn-secondary" (click)="createOpen.set(false)">Mégse</button>
+        <button type="submit" class="btn-primary" [disabled]="busy()">Létrehozás</button>
+      </div>
+    </form>
+  </app-modal>
+}

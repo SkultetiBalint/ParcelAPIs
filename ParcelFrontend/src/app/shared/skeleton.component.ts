@@ -1,14 +1,15 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
+/** Betöltés közbeni helykitöltő. */
 @Component({
   selector: 'app-skeleton',
-  standalone: true,
   template: `
-    <div class="skeleton" [style.width]="width" [style.height]="height" [class.rounded-full]="circle"></div>
+    <div class="skeleton" aria-hidden="true"
+         [style.width]="width()" [style.height]="height()" [class.rounded-full]="circle()"></div>
   `,
 })
 export class SkeletonComponent {
-  @Input() width = '100%';
-  @Input() height = '1rem';
-  @Input() circle = false;
+  readonly width = input('100%');
+  readonly height = input('1rem');
+  readonly circle = input(false);
 }

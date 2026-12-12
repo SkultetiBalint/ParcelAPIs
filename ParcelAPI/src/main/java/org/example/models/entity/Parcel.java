@@ -1,7 +1,5 @@
 package org.example.models.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -12,9 +10,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -26,15 +23,16 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
+/**
+ * Csomag. A státuszváltásokat kizárólag a ParcelService végzi a
+ * {@link ParcelStatusEnum#canTransitionTo} szabályai szerint.
+ */
 @Entity
 @Table(name = "parcels")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class Parcel {
 
@@ -42,33 +40,33 @@ public class Parcel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "parcel_number", nullable = false, unique = true)
+    @Column(name = "parcel_number", nullable = false, unique = true, length = 50)
     private String parcelNumber;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "sender_email", referencedColumnName = "email")
+    @JoinColumn(name = "sender_email", referencedColumnName = "email", nullable = false)
     private Client sender;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "receiver_email", referencedColumnName = "email")
+    @JoinColumn(name = "receiver_email", referencedColumnName = "email", nullable = false)
     private Client receiver;
 
-    @ManyToOne
-    @JoinColumn(name = "target_apm_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "target_apm_id", nullable = false)
     private Apm targetApm;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "current_status", nullable = false)
+    @Column(name = "current_status", nullable = false, length = 30)
     private ParcelStatusEnum currentStatus = ParcelStatusEnum.REGISTERED;
 
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal weight;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "size_category", nullable = false)
+    @Column(name = "size_category", nullable = false, length = 20)
     private ParcelSizeCategoryEnum sizeCategory;
 
-    @Column(name = "pickup_code")
+    @Column(name = "pickup_code", length = 20)
     private String pickupCode;
 
     @Column(name = "pickup_deadline")
@@ -83,15 +81,24 @@ public class Parcel {
     @Column(nullable = false)
     private boolean deleted = false;
 
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     @CreatedDate
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "parcel", cascade = CascadeType.ALL)
-    @JsonIgnore
-    private List<Tracking> trackings = new ArrayList<>();
+    public boolean involvesClient(Long clientId) {
+        return clientId != null
+                && (clientId.equals(sender.getId()) || clientId.equals(receiver.getId()));
+    }
+
+    public boolean isReceiver(Long clientId) {
+        return clientId != null && clientId.equals(receiver.getId());
+    }
 }

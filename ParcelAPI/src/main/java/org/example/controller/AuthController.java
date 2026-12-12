@@ -1,66 +1,46 @@
 package org.example.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.models.dto.CurrentUserDTO;
 import org.example.models.dto.LoginDTO;
 import org.example.models.dto.LoginResponseDTO;
-import org.example.models.enums.ClientRoleEnum;
-import org.example.security.JwtUtil;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import org.example.security.AppUserPrincipal;
+import org.example.security.LoginRateLimiter;
+import org.example.service.AuthService;
+import org.example.web.ClientIpResolver;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
+@Tag(name = "Hitelesítés")
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/auth")
+@RequestMapping("/api/v1/auth")
 public class AuthController {
 
-    private final JwtUtil jwtUtil;
+    private final AuthService authService;
+    private final LoginRateLimiter loginRateLimiter;
 
-    @Value("${app.auth.admin.username}")
-    private String adminUsername;
-
-    @Value("${app.auth.admin.password}")
-    private String adminPassword;
-
-    @Value("${app.auth.operator.username}")
-    private String operatorUsername;
-
-    @Value("${app.auth.operator.password}")
-    private String operatorPassword;
-
-    @Value("${app.auth.client.username}")
-    private String clientUsername;
-
-    @Value("${app.auth.client.password}")
-    private String clientPassword;
-
+    @Operation(summary = "Bejelentkezés", description = "JWT-t ad vissza. IP-címenként korlátozott (429).")
     @PostMapping("/login")
-    public LoginResponseDTO login(@Valid @RequestBody LoginDTO dto) {
-        if (adminUsername.equals(dto.getUsername()) && adminPassword.equals(dto.getPassword())) {
-            return buildResponse(adminUsername, ClientRoleEnum.ADMIN);
-        }
-
-        if (operatorUsername.equals(dto.getUsername()) && operatorPassword.equals(dto.getPassword())) {
-            return buildResponse(operatorUsername, ClientRoleEnum.OPERATOR);
-        }
-
-        if (clientUsername.equals(dto.getUsername()) && clientPassword.equals(dto.getPassword())) {
-            return buildResponse(clientUsername, ClientRoleEnum.CLIENT);
-        }
-
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+    public LoginResponseDTO login(@Valid @RequestBody LoginDTO dto, HttpServletRequest request) {
+        String clientIp = ClientIpResolver.resolve(request);
+        loginRateLimiter.recordAttempt(clientIp);
+        LoginResponseDTO response = authService.login(dto);
+        loginRateLimiter.reset(clientIp);
+        return response;
     }
 
-    private LoginResponseDTO buildResponse(String username, ClientRoleEnum role) {
-        return LoginResponseDTO.builder()
-                .token(jwtUtil.generateToken(username, role.name()))
-                .username(username)
-                .role(role.name())
-                .build();
+    @Operation(summary = "A bejelentkezett felhasználó adatai")
+    @GetMapping("/me")
+    public CurrentUserDTO me(@AuthenticationPrincipal AppUserPrincipal principal) {
+        return authService.currentUser(principal);
     }
 }

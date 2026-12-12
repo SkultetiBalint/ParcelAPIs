@@ -1,1 +1,95 @@
-<!-- Az értesítések oldal sablonja inline templateként a notifications-page.component.ts fájlban található. -->
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Kommunikáció</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">Értesítések</h1>
+    <p class="text-ink-600 mt-1.5 text-sm">
+      {{ auth.isClient() ? 'A csomagjaidról kapott értesítések.' : 'Az ügyfeleknek küldött értesítések.' }}
+    </p>
+  </div>
+  <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading()">
+    <svg [appIcon]="icons.Refresh" [size]="16"></svg> Frissítés
+  </button>
+</div>
+
+@if (auth.isStaff()) {
+  <div class="card mb-6 p-4">
+    <label for="notification-client" class="form-label">Ügyfél</label>
+    <select id="notification-client" class="form-select" (change)="selectClient($any($event.target).value)">
+      @for (client of clients(); track client.id) {
+        <option [value]="client.id" [selected]="client.id === selectedClientId()">{{ client.clientName }} ({{ client.email }})</option>
+      }
+    </select>
+  </div>
+}
+
+<div class="flex items-center gap-1 mb-4 p-1 bg-ink-100 rounded-xl w-fit" role="tablist" aria-label="Értesítések szűrése">
+  @for (option of tabs; track option.key) {
+    <button type="button" role="tab" class="px-4 py-1.5 rounded-lg text-sm font-medium transition-colors"
+            [class]="tab() === option.key ? 'bg-white shadow-soft text-ink-900' : 'text-ink-700'"
+            [attr.aria-selected]="tab() === option.key" (click)="tab.set(option.key)">
+      {{ option.label }}
+      @if (option.key === 'unread') { <span class="text-xs text-brand-700 font-bold">({{ unreadCount() }})</span> }
+    </button>
+  }
+</div>
+
+@if (errorMessage(); as message) {
+  <div class="card p-4 mb-4 border-l-4 border-l-danger-500 flex items-start gap-3" role="alert">
+    <svg [appIcon]="icons.Alert" [size]="18" class="text-danger-700 flex-shrink-0 mt-0.5"></svg>
+    <div class="flex-1">
+      <p class="text-sm font-semibold text-ink-900">Az értesítések betöltése nem sikerült</p>
+      <p class="text-sm text-ink-700 mt-0.5">{{ message }}</p>
+    </div>
+    <button type="button" class="btn-secondary !py-1.5 flex-shrink-0" (click)="load()" [disabled]="loading()"
+            data-testid="retry">
+      <svg [appIcon]="icons.Refresh" [size]="14"></svg> Újrapróbálás
+    </button>
+  </div>
+}
+
+<ul class="space-y-3" data-testid="notification-list" [attr.aria-busy]="loading()">
+  @for (notification of visible(); track notification.id) {
+    <li class="card p-4" [class]="notification.read ? '' : 'border-l-4 border-l-brand-500 bg-brand-50'">
+      <div class="flex gap-3">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" [class]="style(notification.type).css">
+          <svg [appIcon]="style(notification.type).icon" [size]="18"></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink-900">
+                @if (!notification.read) { <span class="sr-only">Olvasatlan: </span> }
+                {{ notification.title }}
+              </p>
+              <p class="text-sm text-ink-800 mt-0.5">{{ notification.message }}</p>
+            </div>
+            <span class="badge-neutral text-[10px]">{{ channelLabel(notification.channel) }}</span>
+          </div>
+          <div class="flex items-center justify-between mt-2 gap-3 flex-wrap">
+            <p class="text-[11px] text-ink-600">
+              {{ notification.createdAt | utcDate }}
+              @if (notification.parcelId) {
+                • <a class="link" [routerLink]="['/parcels']" [queryParams]="{ select: notification.parcelId }">Csomag megnyitása</a>
+              }
+            </p>
+            @if (!notification.read) {
+              <button type="button" class="btn-ghost btn-sm" (click)="markRead(notification)">
+                <svg [appIcon]="icons.Check" [size]="13"></svg> Olvasottnak jelölés
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </li>
+  } @empty {
+    @if (!loading()) {
+      <li class="card">
+        <app-empty-state title="Nincs értesítés" description="Az új értesítések itt jelennek meg." [icon]="icons.Bell" />
+      </li>
+    } @else {
+      @for (i of [1, 2, 3]; track i) {
+        <li class="card p-4" aria-hidden="true"><div class="skeleton h-4 w-56 mb-2"></div><div class="skeleton h-3 w-full"></div></li>
+      }
+    }
+  }
+</ul>

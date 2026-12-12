@@ -1,70 +1,81 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { LucideAngularModule, CheckCircle2, Info, AlertTriangle, XCircle, X } from 'lucide-angular';
-import { ToastService } from './toast.service';
+import { IconComponent } from './icon.component';
+import { Icons } from './icons';
+import { ToastService, ToastTone } from './toast.service';
+
+const TONE_CLASS: Record<ToastTone, string> = {
+  success: 'bg-success-50 text-success-700',
+  info: 'bg-brand-50 text-brand-700',
+  warning: 'bg-warning-50 text-warning-800',
+  danger: 'bg-danger-50 text-danger-700',
+};
 
 /**
- * Globális toast tároló — a layout-ban kerül elhelyezésre, a jobb-felső sarokban jelenik meg.
+ * Globális értesítő buborékok (jobb felső sarok). A sikeres/informáló üzenetek
+ * udvarias (polite), a hibák azonnali (assertive) élő régióban jelennek meg,
+ * így a képernyőolvasó is felolvassa őket.
  */
 @Component({
   selector: 'app-toast-container',
-  standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [IconComponent, NgTemplateOutlet],
   template: `
     <div class="fixed top-4 right-4 z-[100] flex flex-col gap-3 w-full max-w-sm pointer-events-none">
-      @for (toast of toastService.toasts(); track toast.id) {
-        <div
-          class="pointer-events-auto card overflow-hidden animate-slide-in-right"
-          [class.border-success-500]="toast.tone === 'success'"
-          [class.border-brand-500]="toast.tone === 'info'"
-          [class.border-warning-500]="toast.tone === 'warning'"
-          [class.border-danger-500]="toast.tone === 'danger'"
-        >
-          <div class="flex gap-3 p-4 items-start">
-            <div
-              class="flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"
-              [class.bg-success-50]="toast.tone === 'success'"
-              [class.text-success-600]="toast.tone === 'success'"
-              [class.bg-brand-50]="toast.tone === 'info'"
-              [class.text-brand-600]="toast.tone === 'info'"
-              [class.bg-warning-50]="toast.tone === 'warning'"
-              [class.text-warning-600]="toast.tone === 'warning'"
-              [class.bg-danger-50]="toast.tone === 'danger'"
-              [class.text-danger-600]="toast.tone === 'danger'"
-            >
-              @switch (toast.tone) {
-                @case ('success') { <lucide-angular [img]="CheckCircle" [size]="18"></lucide-angular> }
-                @case ('info')    { <lucide-angular [img]="InfoIcon"     [size]="18"></lucide-angular> }
-                @case ('warning') { <lucide-angular [img]="AlertIcon"    [size]="18"></lucide-angular> }
-                @case ('danger')  { <lucide-angular [img]="XCircleIcon"  [size]="18"></lucide-angular> }
-              }
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-semibold text-ink-900">{{ toast.title }}</p>
-              @if (toast.message) {
-                <p class="text-sm text-ink-600 mt-0.5 break-words">{{ toast.message }}</p>
-              }
-            </div>
-            <button
-              type="button"
-              class="flex-shrink-0 text-ink-400 hover:text-ink-700 transition-colors"
-              (click)="toastService.dismiss(toast.id)"
-              aria-label="Bezárás"
-            >
-              <lucide-angular [img]="CloseIcon" [size]="16"></lucide-angular>
-            </button>
-          </div>
-        </div>
-      }
+      <div aria-live="polite" class="contents">
+        @for (toast of toastService.toasts(); track toast.id) {
+          @if (toast.tone !== 'danger') {
+            <ng-container [ngTemplateOutlet]="toastTpl" [ngTemplateOutletContext]="{ $implicit: toast }" />
+          }
+        }
+      </div>
+      <div aria-live="assertive" role="alert" class="contents">
+        @for (toast of toastService.toasts(); track toast.id) {
+          @if (toast.tone === 'danger') {
+            <ng-container [ngTemplateOutlet]="toastTpl" [ngTemplateOutletContext]="{ $implicit: toast }" />
+          }
+        }
+      </div>
     </div>
+
+    <ng-template #toastTpl let-toast>
+      <div class="pointer-events-auto card overflow-hidden animate-slide-in-right" data-testid="toast">
+        <div class="flex gap-3 p-4 items-start">
+          <div class="flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center" [class]="toneClassFor(toast.tone)">
+            <svg [appIcon]="iconFor(toast.tone)" [size]="18"></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-ink-900">{{ toast.title }}</p>
+            @if (toast.message) {
+              <p class="text-sm text-ink-700 mt-0.5 break-words">{{ toast.message }}</p>
+            }
+          </div>
+          <button type="button" class="flex-shrink-0 text-ink-500 hover:text-ink-800 transition-colors"
+                  (click)="toastService.dismiss(toast.id)" aria-label="Értesítés bezárása">
+            <svg [appIcon]="icons.Close" [size]="16"></svg>
+          </button>
+        </div>
+      </div>
+    </ng-template>
   `,
 })
 export class ToastContainerComponent {
-  readonly toastService = inject(ToastService);
+  protected readonly toastService = inject(ToastService);
+  protected readonly icons = Icons;
 
-  readonly CheckCircle = CheckCircle2;
-  readonly InfoIcon = Info;
-  readonly AlertIcon = AlertTriangle;
-  readonly XCircleIcon = XCircle;
-  readonly CloseIcon = X;
+  protected toneClassFor(tone: ToastTone): string {
+    return TONE_CLASS[tone];
+  }
+
+  protected iconFor(tone: ToastTone) {
+    switch (tone) {
+      case 'success':
+        return Icons.Check;
+      case 'warning':
+        return Icons.Warning;
+      case 'danger':
+        return Icons.Error;
+      default:
+        return Icons.Info;
+    }
+  }
 }

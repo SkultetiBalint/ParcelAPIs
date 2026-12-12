@@ -15,17 +15,29 @@ import java.util.Optional;
 @Repository
 public interface ParcelRepository extends JpaRepository<Parcel, Long> {
 
-    List<Parcel> findAllByDeletedFalse();
+    List<Parcel> findAllByDeletedFalseOrderByCreatedAtDesc();
+
+    /** Egy ügyfél saját csomagjai: amelyeknek feladója vagy címzettje. */
+    @Query("""
+            SELECT p FROM Parcel p
+            WHERE p.deleted = false
+              AND (p.sender.id = :clientId OR p.receiver.id = :clientId)
+            ORDER BY p.createdAt DESC
+            """)
+    List<Parcel> findAllForClient(@Param("clientId") Long clientId);
 
     Optional<Parcel> findByIdAndDeletedFalse(Long id);
 
-    Optional<Parcel> findByParcelNumberAndDeletedFalse(String parcelNumber);
+    boolean existsByParcelNumber(String parcelNumber);
 
-    //2. Alkalmazáshoz
-
-    List<Parcel> findAllBySenderEmailAndDeletedFalse(String email);
-
-    List<Parcel> findAllByReceiverEmailAndDeletedFalse(String email);
+    /** A lejárat-ellenőrző job lekérdezése (részleges index: ix_parcels_ready_deadline). */
+    @Query("""
+            SELECT p FROM Parcel p
+            WHERE p.deleted = false
+              AND p.currentStatus = org.example.models.enums.ParcelStatusEnum.READY_FOR_PICKUP
+              AND p.pickupDeadline < :now
+            """)
+    List<Parcel> findOverdueReadyForPickup(@Param("now") LocalDateTime now);
 
     // === Dashboard statisztikák ===
 
@@ -36,37 +48,33 @@ public interface ParcelRepository extends JpaRepository<Parcel, Long> {
     long countByCreatedAtAfterAndDeletedFalse(LocalDateTime from);
 
     @Query("""
-        SELECT p.currentStatus AS status, COUNT(p) AS count
-        FROM Parcel p
-        WHERE p.deleted = false
-        GROUP BY p.currentStatus
-    """)
+            SELECT p.currentStatus, COUNT(p)
+            FROM Parcel p
+            WHERE p.deleted = false
+            GROUP BY p.currentStatus
+            """)
     List<Object[]> countGroupedByStatus();
 
     @Query("""
-        SELECT p.sizeCategory AS size, COUNT(p) AS count
-        FROM Parcel p
-        WHERE p.deleted = false
-        GROUP BY p.sizeCategory
-    """)
+            SELECT p.sizeCategory, COUNT(p)
+            FROM Parcel p
+            WHERE p.deleted = false
+            GROUP BY p.sizeCategory
+            """)
     List<Object[]> countGroupedBySize();
 
     @Query("""
-        SELECT FUNCTION('DATE', p.createdAt) AS day, COUNT(p) AS count
-        FROM Parcel p
-        WHERE p.deleted = false AND p.createdAt >= :fromDate
-        GROUP BY FUNCTION('DATE', p.createdAt)
-        ORDER BY FUNCTION('DATE', p.createdAt) ASC
-    """)
+            SELECT FUNCTION('DATE', p.createdAt), COUNT(p)
+            FROM Parcel p
+            WHERE p.deleted = false AND p.createdAt >= :fromDate
+            GROUP BY FUNCTION('DATE', p.createdAt)
+            """)
     List<Object[]> countGroupedByDay(@Param("fromDate") LocalDateTime fromDate);
 
-    List<Parcel> findTop10ByDeletedFalseOrderByCreatedAtDesc();
-
     @Query("""
-        SELECT p FROM Parcel p
-        WHERE p.deleted = false
-        ORDER BY p.createdAt DESC
-    """)
+            SELECT p FROM Parcel p
+            WHERE p.deleted = false
+            ORDER BY p.createdAt DESC
+            """)
     List<Parcel> findRecent(Pageable pageable);
 }
-

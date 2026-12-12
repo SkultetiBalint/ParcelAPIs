@@ -1,9 +1,12 @@
 package org.example.service;
 
 import org.example.exception.BadRequestException;
+import org.example.exception.ConflictException;
+import org.example.exception.NotFoundException;
 import org.example.models.dto.ApmDTOs.ApmCreateDTO;
 import org.example.models.dto.ApmDTOs.ApmResponseDTO;
 import org.example.models.entity.Apm;
+import org.example.models.enums.AuditActionEnum;
 import org.example.models.repository.ApmRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,11 +19,14 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.example.support.TestFixtures.admin;
+import static org.example.support.TestFixtures.apm;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,63 +37,88 @@ class ApmServiceTest {
 
     @InjectMocks private ApmService apmService;
 
-    @Test
-    void getAllApms_returnsMappedList() {
-        Apm apm = new Apm();
-        apm.setId(1L);
-        apm.setApmCode("APM-X1");
-        apm.setName("Test");
-        apm.setCity("Budapest");
-        apm.setCapacity(20);
-        apm.setCurrentLoad(5);
-        apm.setActive(true);
-
-        when(apmRepository.findAll()).thenReturn(List.of(apm));
-
-        List<ApmResponseDTO> result = apmService.getAllApms();
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).getApmCode()).isEqualTo("APM-X1");
-        assertThat(result.get(0).getCurrentLoad()).isEqualTo(5);
+    private static ApmCreateDTO createDto() {
+        return ApmCreateDTO.builder()
+                .apmCode("APM-NEW01")
+                .name("Új automata")
+                .address("Teszt utca 1.")
+                .zipcode("1011")
+                .city("Budapest")
+                .capacity(12)
+                .build();
     }
 
     @Test
-    void createApm_success() {
-        ApmCreateDTO dto = ApmCreateDTO.builder()
-                .apmCode("APM-NEW")
-                .name("Új automata")
-                .address("Fő utca 1")
-                .zipcode("1011")
-                .city("Budapest")
-                .capacity(30)
-                .build();
+    void getAllApms_mapsEveryField() {
+        when(apmRepository.findAllByOrderByApmCodeAsc()).thenReturn(List.of(apm(1L, 10, 4)));
 
-        when(apmRepository.findByApmCode("APM-NEW")).thenReturn(Optional.empty());
+        List<ApmResponseDTO> result = apmService.getAllApms();
+
+        assertThat(result).singleElement().satisfies(dto -> {
+            assertThat(dto.getApmCode()).isEqualTo("APM-T1");
+            assertThat(dto.getCapacity()).isEqualTo(10);
+            assertThat(dto.getCurrentLoad()).isEqualTo(4);
+            assertThat(dto.isActive()).isTrue();
+        });
+    }
+
+    @Test
+    void createApm_startsEmptyAndActive_andIsAudited() {
+        when(apmRepository.existsByApmCode("APM-NEW01")).thenReturn(false);
         when(apmRepository.save(any(Apm.class))).thenAnswer(inv -> {
             Apm saved = inv.getArgument(0);
-            saved.setId(99L);
+            saved.setId(9L);
             return saved;
         });
 
-        ApmResponseDTO result = apmService.createApm(dto, "admin");
+        ApmResponseDTO dto = apmService.createApm(createDto(), admin());
 
-        assertThat(result.getApmCode()).isEqualTo("APM-NEW");
-        assertThat(result.getCurrentLoad()).isEqualTo(0);
-        assertThat(result.isActive()).isTrue();
-        verify(auditLogService).log(eq("APM"), eq(99L), any(), eq("admin"), anyString());
+        assertThat(dto.getId()).isEqualTo(9L);
+        assertThat(dto.getCurrentLoad()).isZero();
+        assertThat(dto.isActive()).isTrue();
+        verify(auditLogService).log(eq(AuditLogService.ENTITY_APM), eq(9L), eq(AuditActionEnum.CREATE), eq("admin"),
+                anyString());
     }
 
     @Test
-    void createApm_duplicateCode_throws() {
-        ApmCreateDTO dto = ApmCreateDTO.builder()
-                .apmCode("APM-DUP")
-                .name("X").address("Y").city("Z").capacity(10).build();
+    void createApm_duplicateCodeIsConflict() {
+        when(apmRepository.existsByApmCode("APM-NEW01")).thenReturn(true);
 
-        when(apmRepository.findByApmCode("APM-DUP")).thenReturn(Optional.of(new Apm()));
-
-        assertThatThrownBy(() -> apmService.createApm(dto, "admin"))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("already exists");
-
+        assertThatThrownBy(() -> apmService.createApm(createDto(), admin())).isInstanceOf(ConflictException.class);
         verify(apmRepository, never()).save(any());
+    }
+
+    @Test
+    void deactivate_emptyApm() {
+        Apm apm = apm(1L, 10, 0);
+        when(apmRepository.findById(1L)).thenReturn(Optional.of(apm));
+
+        assertThat(apmService.setActive(1L, false, admin()).isActive()).isFalse();
+        verify(auditLogService).log(eq(AuditLogService.ENTITY_APM), eq(1L), eq(AuditActionEnum.DEACTIVATE),
+                eq("admin"), anyString());
+    }
+
+    @Test
+    void deactivate_apmWithParcelsIsRejected() {
+        Apm apm = apm(1L, 10, 2);
+        when(apmRepository.findById(1L)).thenReturn(Optional.of(apm));
+
+        assertThatThrownBy(() -> apmService.setActive(1L, false, admin())).isInstanceOf(BadRequestException.class);
+        assertThat(apm.isActive()).isTrue();
+    }
+
+    @Test
+    void setActive_sameStateIsNoOp() {
+        when(apmRepository.findById(1L)).thenReturn(Optional.of(apm(1L, 10, 0)));
+
+        assertThat(apmService.setActive(1L, true, admin()).isActive()).isTrue();
+        verifyNoInteractions(auditLogService);
+    }
+
+    @Test
+    void setActive_unknownApm() {
+        when(apmRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> apmService.setActive(99L, true, admin())).isInstanceOf(NotFoundException.class);
     }
 }

@@ -32,14 +32,14 @@ Egy story akkor "kész", ha az ALÁBBI MIND teljesül:
 ### Teszt
 
 - [ ] **Unit tesztek zöldek** a service rétegen
-- [ ] **AC tesztek zöldek**: `mvn test` 0 failure / 0 error
-- [ ] **Coverage**: line coverage ≥ 60% a változott modulon (JaCoCo)
-- [ ] **Smoke zöld** (`scripts/smoke.sh` 5/5)
+- [ ] **AC tesztek zöldek**: `./mvnw verify` (egység + integráció + contract) 0 failure / 0 error
+- [ ] **Coverage**: a lefedettségi küszöbök teljesülnek (JaCoCo: backend ≥ 70%, gateway ≥ 80%; Vitest: ≥ 70%)
+- [ ] **Smoke zöld** (`scripts/smoke.sh`: 15 sikeres, 0 hibás)
 
 ### Dokumentáció
 
 - [ ] **ADR frissítve**, ha új technikai döntés született
-- [ ] **Trace tábla aktualizálva** (`docs/traceability.md`) — story → AC → teszt → kód
+- [ ] **Trace tábla aktualizálva** ([scope_contract.md](../01_product/scope_contract.md) „Teszt” oszlopa) — story → AC → teszt
 - [ ] **OpenAPI annotáció** új végponton (Swagger UI-ban látszik)
 - [ ] **README** frissítve, ha új setup-lépés kell
 
@@ -61,11 +61,44 @@ Egy story akkor "kész", ha az ALÁBBI MIND teljesül:
 
 - A "PR + screenshot/GIF" kötelezettség egy szakdolgozati projektben is hasznos
   — a védés napján bizonyíthatóvá teszi a fejlődést.
-- A `coverage ≥ 60%` egy soft floor; a JaCoCo plugin (`pom.xml`-ben) `0.50`-en
-  fail-elteti a build-et — ez egy harder floor, ami megakadályozza a
-  regressziót.
+- A lefedettségi küszöböket a build kényszeríti ki (JaCoCo a `pom.xml`-ekben: backend 70%, gateway 80%;
+  Vitest: 70%); a küszöb alatt a build és a CI elbukik, így a lefedettség nem csökkenhet észrevétlenül.
 - Az `audit napló` követelmény GDPR-szempontból is hasznos: minden módosító
   művelet visszakövethető.
+
+## Ágkezelés és kiadás
+
+Ez a szakasz a v1.0.0 kiadás előkészítésétől érvényes. A repó korábbi története (az első négy commit,
+2026 tavaszán, ebből kettő tömeges feltöltés) nem lett utólag átírva.
+
+**Beadott állapot.** A szakdolgozathoz beadott változat a `main` ág `v1.0.0` címkéje (tag). A címkéhez
+tartozó commit-azonosító a dolgozat „Elektronikus melléklet” részébe kerül
+(`git rev-list -n 1 v1.0.0`). A címke nem mozdul el, ezért külön kiadási ág nem szükséges.
+
+**Munkamenet.**
+
+1. Minden változtatás külön ágon készül a `main`-ből: `fejlesztes/…` (funkció), `javitas/…` (hibajavítás),
+   `docs/…` (dokumentáció).
+2. Kis, beszédes commitok, a [Conventional Commits](https://www.conventionalcommits.org/) előtagjaival
+   (`feat`, `fix`, `docs`, `test`, `ci`, `chore`), magyar leírással.
+3. Pull request a `main` ágba; a leírás a lenti sablont követi. A beolvasztás feltétele a zöld CI
+   (`backend-ci`, `frontend-ci`, `system-ci`, `terraform` – amelyik az érintett útvonalak miatt lefut).
+4. Beolvasztás „merge commit” módon, hogy a PR commitjai megmaradjanak a történetben.
+5. Ha a GitHub-csomag engedi, a `main` ágra ágvédelmi szabály: kötelező PR és kötelező
+   „docker compose + füstteszt” ellenőrzés (ez minden PR-on lefut; az útvonalszűrős munkafolyamatokat nem
+   érdemes kötelezővé tenni, mert azokon a PR-okon, amelyek nem érintik őket, nem futnak le).
+
+**MI által írt kód beolvasztása** – a PR csak akkor olvasztható be, ha:
+
+- [ ] a hallgató a változtatást átnézte, és el tudja magyarázni;
+- [ ] helyben lefordul, és a tesztek zöldek;
+- [ ] az új vagy megváltozott viselkedéshez teszt tartozik;
+- [ ] a [prompt_log.md](../07_ai/prompt_log.md) és szükség esetén a [verification_log.md](../07_ai/verification_log.md) frissült;
+- [ ] a CI zöld a PR-on.
+
+**Kiadás.** `CHANGELOG.md` frissítése (dátummal) egy PR-ban, beolvasztás után
+`git tag -a vX.Y.Z -m "…"` és `git push origin vX.Y.Z`. Az éles telepítés a címkét telepíti
+([deploy_runbook.md](../05_security_ops/deploy_runbook.md)).
 
 ## Sablon új story PR leíráshoz
 
@@ -83,11 +116,11 @@ Frontend: `src/app/pages/x-page.component.ts`
 
 ## Tesztek
 - `XServiceTest` (3 új)
-- `tests/acceptance/x.feature` (1 új scenario)
+- `x-page.component.spec.ts` (komponensteszt), ha a fő flow érinti: `e2e/app.spec.ts`
 
 ## Screenshots
 [normál állapot] [üres állapot] [hibaeset]
 
 ## Trace tábla
-Frissítve: `docs/traceability.md` US-XX sorral.
+Frissítve: `docs/01_product/scope_contract.md` US-XX sora (elfogadási kritérium → teszt).
 ```

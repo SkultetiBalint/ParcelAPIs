@@ -10,26 +10,28 @@ import org.example.models.enums.NotificationChannelEnum;
 import org.example.models.enums.NotificationTypeEnum;
 import org.example.models.enums.OwnStatusCodeEnum;
 import org.example.models.repository.NotificationRepository;
+import org.example.security.AppUserPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Alkalmazáson belüli értesítések. Egy CLIENT csak a saját értesítéseit látja
+ * és jelölheti olvasottnak; ADMIN és OPERATOR bármely ügyfélét.
+ */
 @Service
 @RequiredArgsConstructor
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
+    private final Clock clock;
 
     @Transactional
-    public Notification createNotification(
-            Client client,
-            Parcel parcel,
-            NotificationTypeEnum type,
-            String title,
-            String message
-    ) {
+    public Notification createNotification(Client client, Parcel parcel, NotificationTypeEnum type,
+                                           String title, String message) {
         Notification notification = new Notification();
         notification.setClient(client);
         notification.setParcel(parcel);
@@ -38,10 +40,20 @@ public class NotificationService {
         notification.setTitle(title);
         notification.setMessage(message);
         notification.setRead(false);
-        notification.setSentAt(LocalDateTime.now());
+        notification.setSentAt(LocalDateTime.now(clock));
         return notificationRepository.save(notification);
     }
 
+    /** A bejelentkezett ügyfél saját értesítései (nem ügyfél fióknál üres lista). */
+    @Transactional(readOnly = true)
+    public List<NotificationResponseDTO> getMyNotifications(AppUserPrincipal actor) {
+        if (actor.getClientId() == null) {
+            return List.of();
+        }
+        return getNotificationsForClient(actor.getClientId());
+    }
+
+    @Transactional(readOnly = true)
     public List<NotificationResponseDTO> getNotificationsForClient(Long clientId) {
         return notificationRepository.findAllByClientIdOrderByCreatedAtDesc(clientId)
                 .stream()
@@ -50,15 +62,13 @@ public class NotificationService {
     }
 
     @Transactional
-    public NotificationResponseDTO markAsRead(Long id) {
+    public NotificationResponseDTO markAsRead(Long id, AppUserPrincipal actor) {
         Notification notification = notificationRepository.findById(id)
+                .filter(n -> actor.isStaff() || n.getClient().getId().equals(actor.getClientId()))
                 .orElseThrow(() -> new NotFoundException(
-                        OwnStatusCodeEnum.NOTIFICATION_NOT_FOUND,
-                        "Notification not found: " + id
-                ));
-
+                        OwnStatusCodeEnum.NOTIFICATION_NOT_FOUND, "Az értesítés nem található."));
         notification.setRead(true);
-        return toDto(notificationRepository.save(notification));
+        return toDto(notification);
     }
 
     private NotificationResponseDTO toDto(Notification notification) {

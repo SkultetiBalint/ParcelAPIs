@@ -7,7 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,12 +17,15 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/**
+ * Csomagautomata. A {@code version} mező optimista zárolást ad: két párhuzamos
+ * kiszállítás nem tudja ugyanazt az utolsó szabad helyet lefoglalni.
+ */
 @Entity
 @Table(name = "apms")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
 public class Apm {
 
@@ -30,18 +33,19 @@ public class Apm {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "apm_code", nullable = false, unique = true)
+    @Column(name = "apm_code", nullable = false, unique = true, length = 50)
     private String apmCode;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 200)
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 255)
     private String address;
 
+    @Column(length = 20)
     private String zipcode;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 120)
     private String city;
 
     @Column(nullable = false)
@@ -53,11 +57,29 @@ public class Apm {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     @CreatedDate
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    public boolean hasFreeSlot() {
+        return currentLoad < capacity;
+    }
+
+    public void occupySlot() {
+        currentLoad = currentLoad + 1;
+    }
+
+    public void releaseSlot() {
+        if (currentLoad > 0) {
+            currentLoad = currentLoad - 1;
+        }
+    }
 }

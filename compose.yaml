@@ -1,0 +1,92 @@
+# =====================================================================
+#  ParcelAPI – a teljes rendszer egy paranccsal (helyi futtatás, demó, CI füstteszt)
+#
+#    cp .env.example .env      # majd töltsd ki a jelszavakat és a JWT kulcsot
+#    docker compose up -d --build
+#    → http://localhost:8080   (felület)
+#
+#  Éles üzem: docker compose -f compose.yaml -f compose.prod.yaml up -d --build
+#  Részletek: README.md és docs/05_security_ops/deploy_runbook.md
+# =====================================================================
+name: parcelapi
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-parcelapi}
+      POSTGRES_USER: ${POSTGRES_USER:?Állítsd be a POSTGRES_USER-t a .env fájlban}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Állítsd be a POSTGRES_PASSWORD-öt a .env fájlban}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+  parcel-api:
+    build: ./ParcelAPI
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+      DB_HOST: db
+      DB_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-parcelapi}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SECURITY_JWT_SECRET: ${SECURITY_JWT_SECRET:?Állítsd be a SECURITY_JWT_SECRET-et (legalább 32 karakter)}
+      SECURITY_JWT_EXPIRATION: ${SECURITY_JWT_EXPIRATION:-PT1H}
+      APP_BOOTSTRAP_ADMIN_USERNAME: ${APP_BOOTSTRAP_ADMIN_USERNAME:-}
+      APP_BOOTSTRAP_ADMIN_PASSWORD: ${APP_BOOTSTRAP_ADMIN_PASSWORD:-}
+      PARCEL_PICKUP_WINDOW: ${PARCEL_PICKUP_WINDOW:-P3D}
+      PARCEL_EXPIRY_CHECK_INTERVAL_MS: ${PARCEL_EXPIRY_CHECK_INTERVAL_MS:-60000}
+      LOGIN_RATE_LIMIT_MAX_ATTEMPTS: ${LOGIN_RATE_LIMIT_MAX_ATTEMPTS:-10}
+      LOGIN_RATE_LIMIT_WINDOW: ${LOGIN_RATE_LIMIT_WINDOW:-PT1M}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${LOG_FORMAT:-logstash}
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  gateway:
+    build: ./ParcelAPIGateway
+    restart: unless-stopped
+    environment:
+      GATEWAY_BACKEND_URL: http://parcel-api:8081
+      # A böngésző a web szolgáltatáson (Caddy) keresztül éri el a gatewayt. A Caddy X-Forwarded-Proto
+      # fejléce miatt a gateway a 80-as portot feltételezi, így a http://localhost:8080 originről érkező
+      # POST/PUT/PATCH/DELETE kéréseket cross-origin kérésnek látná, és 403-mal utasítaná el.
+      # Ezért a felület saját originje kifejezetten engedélyezett.
+      GATEWAY_ALLOWED_ORIGINS: http://localhost:${WEB_PORT:-8080},http://127.0.0.1:${WEB_PORT:-8080}
+      GATEWAY_CONNECT_TIMEOUT: ${GATEWAY_CONNECT_TIMEOUT:-PT2S}
+      GATEWAY_READ_TIMEOUT: ${GATEWAY_READ_TIMEOUT:-PT15S}
+      GATEWAY_MAX_BODY_SIZE: ${GATEWAY_MAX_BODY_SIZE:-1MB}
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ${LOG_FORMAT:-logstash}
+    depends_on:
+      parcel-api:
+        condition: service_healthy
+    logging: *logging
+
+  web:
+    build: ./ParcelFrontend
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  db-data:

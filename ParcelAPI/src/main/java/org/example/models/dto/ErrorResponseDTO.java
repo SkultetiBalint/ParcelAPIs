@@ -9,6 +9,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Egységes hibaválasz minden 4xx/5xx esetre (szűrőkből érkező 401/403/429 is).
+ * Belső részlet (kivétel osztálya, stack trace) soha nem kerül bele.
+ */
 @Data
 @Builder
 @NoArgsConstructor
@@ -19,20 +23,22 @@ public class ErrorResponseDTO {
     /** HTTP státusz kód (pl. 400, 404, 500). */
     private Integer httpStatusCode;
 
-    /** Saját, részletes alkalmazás-szintű hibakód. */
+    /** Alkalmazás-szintű hibakód (OwnStatusCodeEnum). */
     private Integer ownStatusCode;
 
-    /** Felhasználónak szóló hibaüzenet. */
+    /** Felhasználónak szóló, magyar nyelvű üzenet. */
     private String message;
 
-    /** Hiba bekövetkezésének időpontja. */
-    @Builder.Default
-    private LocalDateTime timestamp = LocalDateTime.now();
+    /** A hiba időpontja (UTC). */
+    private LocalDateTime timestamp;
 
-    /** Az a végpont, ahol a hiba történt. */
+    /** A kért útvonal. */
     private String path;
 
-    /** Mezőszintű validációs hibák listája. */
+    /** A kérés azonosítója: ezzel kereshető vissza a hiba a logban. */
+    private String requestId;
+
+    /** Mezőszintű validációs hibák. */
     private List<FieldErrorDTO> fieldErrors;
 
     @Data
@@ -41,7 +47,6 @@ public class ErrorResponseDTO {
     @AllArgsConstructor
     public static class FieldErrorDTO {
         private String field;
-        private Object rejectedValue;
         private String message;
     }
 }

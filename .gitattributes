@@ -1,0 +1,9 @@
+# Egységes sorvégek: a szkriptek Linuxon (konténerben, CI-ben) futnak
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.docx binary
+*.pdf binary
+*.woff2 binary

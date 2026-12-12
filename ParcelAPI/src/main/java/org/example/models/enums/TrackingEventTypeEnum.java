@@ -1,11 +1,13 @@
 package org.example.models.enums;
 
+/**
+ * A csomag nyomkövetési eseményeinek típusai (a státuszátmenetekhez igazodva).
+ */
 public enum TrackingEventTypeEnum {
     PARCEL_CREATED,
-    STATUS_CHANGED,
+    PARCEL_UPDATED,
     IN_TRANSIT,
     AT_DEPOT,
-    DELIVERED_TO_APM,
     READY_FOR_PICKUP,
     PICKED_UP,
     EXPIRED,

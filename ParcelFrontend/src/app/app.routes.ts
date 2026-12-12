@@ -1,44 +1,69 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { guestGuard, authGuard, roleGuard } from './auth.guards';
+import { authGuard, guestGuard, roleGuard } from './auth.guards';
+import { AuthService } from './auth.service';
 import { AppShellComponent } from './layout/app-shell.component';
-import { ApmsPageComponent } from './pages/apms-page.component';
-import { ClientsPageComponent } from './pages/clients-page.component';
-import { DashboardPageComponent } from './pages/dashboard-page.component';
-import { LoginPageComponent } from './pages/login-page.component';
-import { NotificationsPageComponent } from './pages/notifications-page.component';
-import { ParcelsPageComponent } from './pages/parcels-page.component';
+import { UserRole } from './models';
 
+const STAFF: UserRole[] = ['ADMIN', 'OPERATOR'];
+
+/**
+ * Útvonalak. Az oldalak külön, igény szerint betöltött csomagokban vannak (lazy loading).
+ * A szerepkör-szűrés csak kényelmi: a jogosultságot minden kérésnél a backend ellenőrzi.
+ */
 export const routes: Routes = [
   {
     path: 'login',
-    component: LoginPageComponent,
+    title: 'Bejelentkezés – ParcelAPI',
     canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login-page.component').then((m) => m.LoginPageComponent),
   },
   {
     path: '',
     component: AppShellComponent,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-      { path: 'dashboard', component: DashboardPageComponent },
-      { path: 'parcels', component: ParcelsPageComponent },
+      { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).homeUrl() },
+      {
+        path: 'dashboard',
+        title: 'Áttekintés – ParcelAPI',
+        canActivate: [roleGuard],
+        data: { roles: STAFF },
+        loadComponent: () => import('./pages/dashboard-page.component').then((m) => m.DashboardPageComponent),
+      },
+      {
+        path: 'parcels',
+        title: 'Csomagok – ParcelAPI',
+        loadComponent: () => import('./pages/parcels-page.component').then((m) => m.ParcelsPageComponent),
+      },
       {
         path: 'apms',
-        component: ApmsPageComponent,
+        title: 'Automaták – ParcelAPI',
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'OPERATOR'] },
+        data: { roles: STAFF },
+        loadComponent: () => import('./pages/apms-page.component').then((m) => m.ApmsPageComponent),
       },
       {
         path: 'clients',
-        component: ClientsPageComponent,
+        title: 'Ügyfelek – ParcelAPI',
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'OPERATOR'] },
+        data: { roles: STAFF },
+        loadComponent: () => import('./pages/clients-page.component').then((m) => m.ClientsPageComponent),
       },
-      { path: 'notifications', component: NotificationsPageComponent },
+      {
+        path: 'notifications',
+        title: 'Értesítések – ParcelAPI',
+        loadComponent: () =>
+          import('./pages/notifications-page.component').then((m) => m.NotificationsPageComponent),
+      },
+      {
+        path: 'users',
+        title: 'Felhasználók – ParcelAPI',
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] satisfies UserRole[] },
+        loadComponent: () => import('./pages/users-page.component').then((m) => m.UsersPageComponent),
+      },
     ],
   },
-  {
-    path: '**',
-    redirectTo: '',
-  },
+  { path: '**', redirectTo: '' },
 ];

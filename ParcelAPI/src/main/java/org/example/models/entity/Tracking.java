@@ -11,23 +11,24 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.models.enums.TrackingEventTypeEnum;
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+/**
+ * Nyomkövetési esemény. Csak hozzáfűzhető: létrehozás után nem módosítható és
+ * nem törölhető (nincs rá API végpont), így a csomag története hiteles marad.
+ */
+@Entity
+@Table(name = "trackings")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@Entity
-@Table(name = "trackings")
 @EntityListeners(AuditingEntityListener.class)
 public class Tracking {
 
@@ -35,39 +36,28 @@ public class Tracking {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "parcel_id", nullable = false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "parcel_id", nullable = false, updatable = false)
     private Parcel parcel;
 
     @ManyToOne
-    @JoinColumn(name = "event_id")
-    private Event event;
-
-    @ManyToOne
-    @JoinColumn(name = "apm_id")
+    @JoinColumn(name = "apm_id", updatable = false)
     private Apm apm;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "event_type", nullable = false)
+    @Column(name = "event_type", nullable = false, updatable = false, length = 50)
     private TrackingEventTypeEnum eventType;
 
-    @Column(name = "event_description", nullable = false)
+    @Column(name = "event_description", nullable = false, updatable = false, length = 500)
     private String eventDescription;
 
-    @Column(name = "created_by", nullable = false)
+    @Column(name = "created_by", nullable = false, updatable = false, length = 100)
     private String createdBy;
 
-    @Column(name = "event_date")
+    @Column(name = "event_date", nullable = false, updatable = false)
     private LocalDateTime eventDate;
 
-    @Column(nullable = false)
-    private boolean deleted = false;
-
     @CreatedDate
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
-
-    @LastModifiedDate
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 }

@@ -10,15 +10,20 @@
 # ssh_public_key = "ssh-ed25519 AAAA... admin@laptop"
 
 # Az admin IP-je az SSH-elérés szűkítéséhez (curl ifconfig.me)
-admin_ip_cidr = "0.0.0.0/0"   # ← production-ben szigorítsd!
+# admin_ip_cidr = "203.0.113.10/32"   # kötelező, a 0.0.0.0/0 nem engedélyezett
 
 # Az app titkai
 # db_password    = "$(openssl rand -hex 16)"
 # jwt_secret     = "$(openssl rand -hex 32)"   # min. 32 karakter
-# admin_password = "$(openssl rand -hex 12)"
+# bootstrap_admin_username = "admin"
+# bootstrap_admin_password = "$(openssl rand -base64 18)"   # min. 12 karakter
 
 # A nyilvános domain
 # domain_name = "parcelapi.example.hu"
+
+# Telepítendő repó és verzió
+# repository_url = "https://github.com/SkultetiBalint/ParcelAPIs.git"
+# repository_ref = "v1.0.0"
 
 # Környezet
 environment      = "prod"

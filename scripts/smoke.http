@@ -1,49 +1,51 @@
-### ParcelAPI smoke teszt — VS Code REST Client / IntelliJ HTTP Client formátum
-### Futtatás: nyisd meg ezt a fájlt VS Code-ban a "REST Client" plugin-nel,
-### vagy az IntelliJ HTTP Client-jével, és kattints a "Send Request"-re minden blokk fölött.
+### ParcelAPI – kézi API-próbák (VS Code REST Client / IntelliJ HTTP Client)
+### Előfeltétel: docker compose up (demó profil), felület: http://localhost:8080
 
-@base_url = http://localhost:8081
-@gateway_url = http://localhost:8082
+@base = http://localhost:8080/gateway-api/v1
 
-### 1. Backend health endpoint (Actuator)
-GET {{base_url}}/actuator/health
+### Publikus statisztika
+GET {{base}}/public/stats/active-apm-count
 
-### 2. OpenAPI / Swagger dokumentum
-GET {{base_url}}/v3/api-docs
+### Bejelentkezés (admin, demó profil)
+# @name adminLogin
+POST {{base}}/auth/login
+Content-Type: application/json
 
-### 3. Gateway login (sikeres) — token mentése a 4. lépéshez
-# @name login
-POST {{gateway_url}}/gateway-api/auth/login
+{"username": "admin", "password": "Admin123!"}
+
+### Dashboard
+GET {{base}}/dashboard/summary
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### Csomagok
+GET {{base}}/parcels
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+### Új csomag (a csomagszámot változtasd meg ismételt futtatásnál)
+POST {{base}}/parcels
+Authorization: Bearer {{adminLogin.response.body.token}}
 Content-Type: application/json
 
 {
-  "username": "apiuser",
-  "password": "apipass"
+  "parcelNumber": "PCL-HTTP001",
+  "senderEmail": "bela.kovacs@example.hu",
+  "receiverEmail": "anna.nagy@example.hu",
+  "targetApmId": 1,
+  "weight": 1.25,
+  "sizeCategory": "SMALL"
 }
 
-### 4. Dashboard összegzés (hitelesített)
-GET {{gateway_url}}/gateway-api/dashboard/summary
-Authorization: Bearer {{login.response.body.token}}
-
-### 5. Validációs hiba — üres login
-POST {{gateway_url}}/gateway-api/auth/login
+### Bejelentkezés ügyfélként
+# @name clientLogin
+POST {{base}}/auth/login
 Content-Type: application/json
 
-{
-  "username": "",
-  "password": ""
-}
+{"username": "anna", "password": "Client123!"}
 
-### 6. Csomagok listázása (hitelesített)
-GET {{gateway_url}}/gateway-api/parcels
-Authorization: Bearer {{login.response.body.token}}
+### Ügyfél: saját csomagok
+GET {{base}}/parcels
+Authorization: Bearer {{clientLogin.response.body.token}}
 
-### 7. Hibás pickup kód (400 Bad Request várt)
-PATCH {{gateway_url}}/gateway-api/parcels/1/pickup
-Content-Type: application/json
-Authorization: Bearer {{login.response.body.token}}
-
-{
-  "pickupCode": "WRONG999",
-  "performedBy": "smoke-test"
-}
+### Ügyfél: ügyféllista (403 várt)
+GET {{base}}/clients
+Authorization: Bearer {{clientLogin.response.body.token}}

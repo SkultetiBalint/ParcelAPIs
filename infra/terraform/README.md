@@ -1,8 +1,8 @@
 # Terraform — ParcelAPI infrastruktúra
 
 Ez a könyvtár a teljes deployhoz szükséges Hetzner Cloud erőforrásokat
-provisionálja. A háttér-döntéseket az [ADR-0004](../../docs/architecture/adr/0004-deployment-target.md)
-és [ADR-0005](../../docs/architecture/adr/0005-iac-terraform-strategy.md) dokumentálja.
+provisionálja. A háttér-döntéseket az [ADR-0004](../../docs/02_architecture/adr/0004-deployment-target.md)
+és [ADR-0005](../../docs/02_architecture/adr/0005-iac-terraform-strategy.md) dokumentálja.
 
 ## Előfeltételek
 

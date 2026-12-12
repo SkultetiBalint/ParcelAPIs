@@ -1,0 +1,32 @@
+flowchart TB
+    start(["Belépési pont: /"]) --> auth{"Érvényes<br/>munkamenet?"}
+    auth -- nem --> S01["S01 Bejelentkezés<br/>/login"]
+    S01 -. "hibás jelszó / túl sok próbálkozás:<br/>hibaüzenet, jelszó törölve" .-> S01
+    S01 -- "sikeres belépés" --> role{"Szerepkör"}
+    auth -- igen --> role
+
+    role -- "ADMIN, OPERATOR" --> S03["S03 Áttekintés<br/>/dashboard"]
+    role -- "CLIENT" --> S06["S06 Csomagjaim + átvételi kód<br/>/parcels"]
+
+    S03 -- "legutóbbi csomag" --> S04["S04 Csomagkezelés<br/>/parcels?select=id"]
+    S03 --> S07["S07 Automaták<br/>/apms"]
+    S03 --> S08["S08 Ügyfelek<br/>/clients"]
+    S03 --> S09["S09 Értesítések<br/>/notifications"]
+    S03 -. "csak ADMIN" .-> S10["S10 Felhasználói fiókok<br/>/users"]
+
+    S04 -- "Kiszállítás automatába" --> S05[["S05 Kiszállítás<br/>(modális ablak)"]]
+    S05 -- "siker: Átvehető,<br/>átvételi kód generálva" --> S04
+    S05 -. "megtelt automata (2003):<br/>az ablak nyitva marad" .-> S05
+    S04 <--> S04m[["Új csomag · Szerkesztés<br/>Átvétel · Törlés (modális)"]]
+    S09 -- "Csomag megnyitása" --> S04
+    S06 <-- "Csomag megnyitása" --> S09
+
+    S02["S02 Alkalmazáskeret: oldalsáv, mobilon hamburger menü.<br/>Minden belső oldalról (S03–S10) elérhető."]
+    S02 -. "Kijelentkezés, illetve 401 (lejárt vagy visszavont token)<br/>→ bejelentkezés, utána vissza a returnUrl-re" .-> S01
+
+    classDef modal fill:#fff7ed,stroke:#c2410c,color:#1f2433
+    classDef page fill:#eff8ff,stroke:#1a61d2,color:#1f2433
+    classDef note fill:#f6f7f9,stroke:#65718b,color:#1f2433,stroke-dasharray:4 3
+    class S01,S03,S04,S06,S07,S08,S09,S10 page
+    class S05,S04m modal
+    class S02 note

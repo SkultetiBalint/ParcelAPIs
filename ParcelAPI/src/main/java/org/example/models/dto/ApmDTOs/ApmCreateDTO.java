@@ -26,7 +26,7 @@ public class ApmCreateDTO {
     private String name;
 
     @NotBlank(message = "A cím kötelező")
-    @Size(min = 4, max = 250, message = "A cím 4-250 karakter között lehet")
+    @Size(min = 4, max = 255, message = "A cím 4-255 karakter között lehet")
     private String address;
 
     @NotBlank(message = "Az irányítószám kötelező")

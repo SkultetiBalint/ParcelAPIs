@@ -4,7 +4,6 @@ import { ToastContainerComponent } from './shared/toast-container.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [RouterOutlet, ToastContainerComponent],
   template: `
     <router-outlet />

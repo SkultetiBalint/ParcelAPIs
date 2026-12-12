@@ -14,9 +14,13 @@ variable "ssh_public_key" {
 }
 
 variable "admin_ip_cidr" {
-  description = "Az admin SSH-elérés engedélyezett IP cím vagy CIDR. Production-ben szűkítsd!"
+  description = "Az SSH-elérés engedélyezett IP címe CIDR formában (pl. 203.0.113.10/32). Kötelező megadni."
   type        = string
-  default     = "0.0.0.0/0"
+
+  validation {
+    condition     = can(cidrhost(var.admin_ip_cidr, 0)) && var.admin_ip_cidr != "0.0.0.0/0"
+    error_message = "Adj meg érvényes, szűk CIDR-t (pl. a saját IP-d /32-vel); a 0.0.0.0/0 nem engedélyezett."
+  }
 }
 
 variable "db_password" {
@@ -26,7 +30,7 @@ variable "db_password" {
 }
 
 variable "jwt_secret" {
-  description = "JWT aláíró kulcs, minimum 32 byte hosszúságú string."
+  description = "JWT aláíró kulcs, legalább 32 karakter (pl. openssl rand -base64 48)."
   type        = string
   sensitive   = true
 
@@ -36,11 +40,33 @@ variable "jwt_secret" {
   }
 }
 
-variable "admin_password" {
-  description = "Az ADMIN demo felhasználó jelszava."
+variable "bootstrap_admin_username" {
+  description = "Az első adminisztrátor felhasználóneve (csak üres adatbázisnál jön létre)."
+  type        = string
+  default     = "admin"
+}
+
+variable "bootstrap_admin_password" {
+  description = "Az első adminisztrátor jelszava. Nincs alapértéke; legalább 12 karakter."
   type        = string
   sensitive   = true
-  default     = "adminpass"
+
+  validation {
+    condition     = length(var.bootstrap_admin_password) >= 12
+    error_message = "Az admin jelszó legalább 12 karakter legyen."
+  }
+}
+
+variable "repository_url" {
+  description = "A telepítendő git repó."
+  type        = string
+  default     = "https://github.com/SkultetiBalint/ParcelAPIs.git"
+}
+
+variable "repository_ref" {
+  description = "A telepítendő ág vagy tag (élesben ajánlott egy kiadási tag, pl. v1.0.0)."
+  type        = string
+  default     = "main"
 }
 
 variable "domain_name" {

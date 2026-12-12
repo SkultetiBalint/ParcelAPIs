@@ -1,1 +1,169 @@
-<!-- Az automaták oldal sablonja inline templateként az apms-page.component.ts fájlban található. -->
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Hálózat</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">Csomagautomaták</h1>
+    <p class="text-ink-600 mt-1.5 text-sm">Az automaták állapota és kihasználtsága.</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">
+      <svg [appIcon]="icons.Refresh" [size]="16"></svg> Frissítés
+    </button>
+    @if (auth.isAdmin()) {
+      <button type="button" class="btn-primary" (click)="openCreate()">
+        <svg [appIcon]="icons.Plus" [size]="16"></svg> Új automata
+      </button>
+    }
+  </div>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <app-stat-card label="Összesen" [value]="apms().length" tone="brand" [icon]="icons.Boxes" />
+  <app-stat-card label="Aktív" [value]="activeCount()" tone="success" [icon]="icons.Check" />
+  <app-stat-card label="Közel telített" [value]="nearlyFullCount()" sublabel="legalább 80%" tone="warning" [icon]="icons.Warning" />
+  <app-stat-card label="Telített" [value]="fullCount()" tone="danger" [icon]="icons.Warning" />
+</div>
+
+<div class="card mb-6 p-4">
+  <label for="apm-search" class="sr-only">Keresés kód, név vagy város szerint</label>
+  <div class="relative">
+    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden="true">
+      <svg [appIcon]="icons.Search" [size]="16"></svg>
+    </span>
+    <input id="apm-search" type="search" class="form-input pl-10" placeholder="Kód, név, város…"
+           [value]="search()" (input)="search.set($any($event.target).value)" />
+  </div>
+</div>
+
+<ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="apm-list" [attr.aria-busy]="loading()">
+  @for (apm of filtered(); track apm.id) {
+    <li class="card overflow-hidden">
+      <div class="p-5 pb-3 flex items-start gap-3">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0"
+             [class]="apm.active ? 'bg-brand-50 text-brand-600' : 'bg-ink-100 text-ink-500'">
+          <svg [appIcon]="icons.Boxes" [size]="22"></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <h2 class="text-base font-semibold text-ink-900 truncate">{{ apm.name }}</h2>
+            <span [class]="apm.active ? 'badge-success' : 'badge-neutral'">{{ apm.active ? 'Aktív' : 'Inaktív' }}</span>
+          </div>
+          <p class="text-xs text-ink-600 font-mono">{{ apm.apmCode }}</p>
+          <p class="text-xs text-ink-600 mt-1">{{ apm.zipcode }} {{ apm.city }}, {{ apm.address }}</p>
+        </div>
+      </div>
+      <div class="px-5 pb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-ink-700">Kihasználtság</span>
+          <span class="text-sm font-bold" [class]="utilClass(apm, 'text')">{{ percent(apm) | number: '1.0-1' }}%</span>
+        </div>
+        <div class="h-2 rounded-full bg-ink-100 overflow-hidden" role="progressbar" [attr.aria-valuenow]="apm.currentLoad"
+             aria-valuemin="0" [attr.aria-valuemax]="apm.capacity" [attr.aria-label]="apm.name + ' kihasználtsága'">
+          <div class="h-full rounded-full transition-all duration-500" [class]="utilClass(apm, 'bg')" [style.width.%]="percent(apm)"></div>
+        </div>
+        <p class="text-xs text-ink-600 mt-2">{{ apm.currentLoad }} / {{ apm.capacity }} hely foglalt</p>
+
+        @if (auth.isAdmin()) {
+          <div class="mt-4 pt-3 border-t border-ink-100 flex justify-end">
+            @if (apm.active) {
+              <button type="button" class="btn-ghost btn-sm !text-warning-800" [disabled]="busy() || apm.currentLoad > 0"
+                      [title]="apm.currentLoad > 0 ? 'Csak üres automata inaktiválható' : 'Inaktiválás'"
+                      (click)="toggleActive(apm)">
+                <svg [appIcon]="icons.PowerOff" [size]="13"></svg> Inaktiválás
+              </button>
+            } @else {
+              <button type="button" class="btn-ghost btn-sm !text-success-700" [disabled]="busy()" (click)="toggleActive(apm)">
+                <svg [appIcon]="icons.Power" [size]="13"></svg> Aktiválás
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </li>
+  } @empty {
+    @if (!loading()) {
+      <li class="card md:col-span-2 xl:col-span-3">
+        <app-empty-state [title]="search() ? 'Nincs találat' : 'Még nincs automata'" [icon]="icons.Boxes" />
+      </li>
+    } @else {
+      @for (i of [1, 2, 3]; track i) {
+        <li class="card p-5" aria-hidden="true"><div class="skeleton h-4 w-40 mb-3"></div><div class="skeleton h-3 w-24 mb-4"></div><div class="skeleton h-2 w-full"></div></li>
+      }
+    }
+  }
+</ul>
+
+@if (createOpen()) {
+  <app-modal title="Új automata" subtitle="Az új automata üresen és aktív állapotban jön létre." (closed)="createOpen.set(false)">
+    <form class="p-6 space-y-4" [formGroup]="form" (ngSubmit)="create()" novalidate>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="apmCode" class="form-label">Automata kód</label>
+          <input id="apmCode" class="form-input font-mono uppercase" placeholder="APM-BP04" formControlName="apmCode"
+                 [class.error]="invalid('apmCode')"
+                 [attr.aria-invalid]="invalid('apmCode')" [attr.aria-describedby]="invalid('apmCode') ? 'apmCode-error' : null" />
+          @if (invalid('apmCode')) {
+            <p id="apmCode-error" class="form-error">{{ fieldErrors()['apmCode'] ?? 'Formátum: APM- előtag, utána 2–20 nagybetű vagy szám.' }}</p>
+          }
+        </div>
+        <div>
+          <label for="apmName" class="form-label">Név</label>
+          <input id="apmName" class="form-input" formControlName="name" [class.error]="invalid('name')"
+                 [attr.aria-invalid]="invalid('name')" [attr.aria-describedby]="invalid('name') ? 'apmName-error' : null" />
+          @if (invalid('name')) {
+            <p id="apmName-error" class="form-error">{{ fieldErrors()['name'] ?? 'A név 2–200 karakter.' }}</p>
+          }
+        </div>
+      </div>
+      <div>
+        <label for="apmAddress" class="form-label">Cím</label>
+        <input id="apmAddress" class="form-input" formControlName="address" [class.error]="invalid('address')"
+               [attr.aria-invalid]="invalid('address')" [attr.aria-describedby]="invalid('address') ? 'apmAddress-error' : null" />
+        @if (invalid('address')) {
+          <p id="apmAddress-error" class="form-error">{{ fieldErrors()['address'] ?? 'A cím 4–255 karakter.' }}</p>
+        }
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label for="apmZip" class="form-label">Irányítószám</label>
+          <input id="apmZip" class="form-input" inputmode="numeric" formControlName="zipcode" [class.error]="invalid('zipcode')"
+                 [attr.aria-invalid]="invalid('zipcode')" [attr.aria-describedby]="invalid('zipcode') ? 'apmZip-error' : null" />
+          @if (invalid('zipcode')) {
+            <p id="apmZip-error" class="form-error">{{ fieldErrors()['zipcode'] ?? '4–10 számjegy.' }}</p>
+          }
+        </div>
+        <div class="col-span-2">
+          <label for="apmCity" class="form-label">Város</label>
+          <input id="apmCity" class="form-input" formControlName="city" [class.error]="invalid('city')"
+                 [attr.aria-invalid]="invalid('city')" [attr.aria-describedby]="invalid('city') ? 'apmCity-error' : null" />
+          @if (invalid('city')) {
+            <p id="apmCity-error" class="form-error">{{ fieldErrors()['city'] ?? 'A város 2–120 karakter.' }}</p>
+          }
+        </div>
+      </div>
+      @if (isBudapest()) {
+        <div>
+          <label for="district" class="form-label">Kerület (kitölti az irányítószámot)</label>
+          <select id="district" class="form-select" (change)="selectDistrict($any($event.target).value)">
+            <option value="">– Válassz kerületet –</option>
+            @for (district of districts; track district.zipcode) {
+              <option [value]="district.zipcode">{{ district.label }}</option>
+            }
+          </select>
+        </div>
+      }
+      <div>
+        <label for="apmCapacity" class="form-label">Kapacitás (rekesz)</label>
+        <input id="apmCapacity" type="number" min="1" max="1000" class="form-input" formControlName="capacity"
+               [class.error]="invalid('capacity')"
+               [attr.aria-invalid]="invalid('capacity')" [attr.aria-describedby]="invalid('capacity') ? 'apmCapacity-error' : null" />
+        @if (invalid('capacity')) {
+          <p id="apmCapacity-error" class="form-error">{{ fieldErrors()['capacity'] ?? '1 és 1000 közötti egész szám.' }}</p>
+        }
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" class="btn-secondary" (click)="createOpen.set(false)">Mégse</button>
+        <button type="submit" class="btn-primary" [disabled]="busy()">Létrehozás</button>
+      </div>
+    </form>
+  </app-modal>
+}

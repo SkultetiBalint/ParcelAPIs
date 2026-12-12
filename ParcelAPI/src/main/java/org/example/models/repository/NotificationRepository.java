@@ -11,7 +11,5 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     List<Notification> findAllByClientIdOrderByCreatedAtDesc(Long clientId);
 
-    List<Notification> findAllByClientIdAndReadFalseOrderByCreatedAtDesc(Long clientId);
-
     long countByReadFalse();
 }

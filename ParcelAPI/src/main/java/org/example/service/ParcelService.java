@@ -1,20 +1,24 @@
 package org.example.service;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.config.ParcelProperties;
 import org.example.exception.BadRequestException;
+import org.example.exception.ConflictException;
 import org.example.exception.NotFoundException;
 import org.example.mapper.ParcelMapper;
 import org.example.models.dto.ParcelDTOs.ParcelCreateDTO;
 import org.example.models.dto.ParcelDTOs.ParcelDeliverToApmDTO;
 import org.example.models.dto.ParcelDTOs.ParcelPickupDTO;
 import org.example.models.dto.ParcelDTOs.ParcelResponseDTO;
+import org.example.models.dto.ParcelDTOs.ParcelStatusChangeDTO;
 import org.example.models.dto.ParcelDTOs.ParcelUpdateDTO;
+import org.example.models.dto.ParcelDTOs.PickupCodeResponseDTO;
+import org.example.models.dto.TrackingDTOs.TrackingResponseDTO;
 import org.example.models.entity.Apm;
 import org.example.models.entity.Client;
 import org.example.models.entity.Parcel;
 import org.example.models.enums.AuditActionEnum;
-import org.example.models.enums.ClientRoleEnum;
 import org.example.models.enums.ClientStatusEnum;
 import org.example.models.enums.NotificationTypeEnum;
 import org.example.models.enums.OwnStatusCodeEnum;
@@ -23,17 +27,37 @@ import org.example.models.enums.TrackingEventTypeEnum;
 import org.example.models.repository.ApmRepository;
 import org.example.models.repository.ClientRepository;
 import org.example.models.repository.ParcelRepository;
+import org.example.security.AppUserPrincipal;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
+import java.util.Locale;
+import java.util.Set;
 
+/**
+ * A csomag-életciklus üzleti logikája.
+ *
+ * <p>Adathozzáférés: ADMIN és OPERATOR minden csomagot lát; CLIENT csak azokat,
+ * amelyeknek feladója vagy címzettje. Más csomagjára a válasz 404, így annak
+ * létezése sem derül ki.</p>
+ *
+ * <p>Minden módosító művelet: státuszellenőrzés ({@link ParcelStatusEnum#canTransitionTo}),
+ * nyomkövetési esemény, értesítés és audit bejegyzés a bejelentkezett felhasználó nevével.</p>
+ */
 @Slf4j
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class ParcelService {
+
+    private static final Set<ParcelStatusEnum> MANUAL_TRANSPORT_STATUSES =
+            Set.of(ParcelStatusEnum.IN_TRANSIT, ParcelStatusEnum.AT_DEPOT);
+    private static final Set<ParcelStatusEnum> EDITABLE_STATUSES =
+            Set.of(ParcelStatusEnum.REGISTERED, ParcelStatusEnum.IN_TRANSIT, ParcelStatusEnum.AT_DEPOT);
 
     private final ParcelRepository parcelRepository;
     private final ClientRepository clientRepository;
@@ -42,321 +66,299 @@ public class ParcelService {
     private final TrackingService trackingService;
     private final NotificationService notificationService;
     private final AuditLogService auditLogService;
+    private final ParcelExpiryService parcelExpiryService;
+    private final PickupCodeGenerator pickupCodeGenerator;
+    private final ParcelProperties parcelProperties;
+    private final Clock clock;
 
-    public List<ParcelResponseDTO> getAllParcels() {
-        List<Parcel> parcels = parcelRepository.findAllByDeletedFalse();
-        autoExpireOverdueParcels(parcels);
-        return parcels.stream()
-                .map(parcelMapper::toDTO)
-                .toList();
+    // ------------------------------------------------------------------
+    //  Lekérdezések
+    // ------------------------------------------------------------------
+
+    @Transactional(readOnly = true)
+    public List<ParcelResponseDTO> getParcels(AppUserPrincipal actor) {
+        List<Parcel> parcels = actor.isClient()
+                ? parcelRepository.findAllForClient(actor.getClientId())
+                : parcelRepository.findAllByDeletedFalseOrderByCreatedAtDesc();
+        return parcels.stream().map(parcelMapper::toDTO).toList();
     }
 
-    public ParcelResponseDTO getParcelById(Long id) {
+    @Transactional(readOnly = true)
+    public ParcelResponseDTO getParcel(Long id, AppUserPrincipal actor) {
+        return parcelMapper.toDTO(getVisibleParcel(id, actor));
+    }
+
+    @Transactional(readOnly = true)
+    public List<TrackingResponseDTO> getTrackings(Long id, boolean descending, AppUserPrincipal actor) {
+        Parcel parcel = getVisibleParcel(id, actor);
+        return trackingService.getForParcel(parcel.getId(), descending);
+    }
+
+    /** Az átvételi kód csak a címzett ügyfélnek, átvehető állapotban adható ki. */
+    @Transactional(readOnly = true)
+    public PickupCodeResponseDTO getPickupCode(Long id, AppUserPrincipal actor) {
         Parcel parcel = getActiveParcel(id);
-        autoExpireOverdueParcels(List.of(parcel));
+        if (!parcel.isReceiver(actor.getClientId())) {
+            throw parcelNotFound();
+        }
+        if (parcel.getCurrentStatus() != ParcelStatusEnum.READY_FOR_PICKUP) {
+            throw new BadRequestException(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
+                    "A csomag jelenleg nem vehető át, ezért nincs érvényes átvételi kódja.");
+        }
+        Apm apm = parcel.getTargetApm();
+        return PickupCodeResponseDTO.builder()
+                .parcelId(parcel.getId())
+                .parcelNumber(parcel.getParcelNumber())
+                .pickupCode(parcel.getPickupCode())
+                .pickupDeadline(parcel.getPickupDeadline())
+                .apmCode(apm.getApmCode())
+                .apmName(apm.getName())
+                .apmAddress(apm.getAddress() + ", " + apm.getCity())
+                .build();
+    }
+
+    // ------------------------------------------------------------------
+    //  Létrehozás és módosítás (ADMIN, OPERATOR)
+    // ------------------------------------------------------------------
+
+    @Transactional
+    public ParcelResponseDTO createParcel(ParcelCreateDTO dto, AppUserPrincipal actor) {
+        String senderEmail = normalizeEmail(dto.getSenderEmail());
+        String receiverEmail = normalizeEmail(dto.getReceiverEmail());
+        if (senderEmail.equals(receiverEmail)) {
+            throw new BadRequestException(OwnStatusCodeEnum.BAD_REQUEST,
+                    "A feladó és a címzett nem lehet ugyanaz.");
+        }
+        if (parcelRepository.existsByParcelNumber(dto.getParcelNumber())) {
+            throw new ConflictException(OwnStatusCodeEnum.CONFLICT,
+                    "Ez a csomagszám már foglalt: " + dto.getParcelNumber());
+        }
+
+        Client sender = getActiveClientByEmail(senderEmail, "feladó");
+        Client receiver = getActiveClientByEmail(receiverEmail, "címzett");
+        Apm targetApm = getActiveApm(dto.getTargetApmId());
+
+        Parcel parcel = new Parcel();
+        parcel.setParcelNumber(dto.getParcelNumber());
+        parcel.setSender(sender);
+        parcel.setReceiver(receiver);
+        parcel.setTargetApm(targetApm);
+        parcel.setWeight(dto.getWeight());
+        parcel.setSizeCategory(dto.getSizeCategory());
+        parcel.setCurrentStatus(ParcelStatusEnum.REGISTERED);
+        Parcel saved = parcelRepository.save(parcel);
+
+        trackingService.record(saved, TrackingEventTypeEnum.PARCEL_CREATED,
+                "Csomag rögzítve, cél automata: " + targetApm.getApmCode(), actor.getUsername(), targetApm);
+        notificationService.createNotification(receiver, saved, NotificationTypeEnum.PARCEL_CREATED,
+                "Csomagod érkezik",
+                "A(z) " + saved.getParcelNumber() + " csomagot rögzítették, cél automata: "
+                        + targetApm.getName() + ".");
+        auditLogService.log(AuditLogService.ENTITY_PARCEL, saved.getId(), AuditActionEnum.CREATE,
+                actor.getUsername(), "Csomag rögzítve, cél automata: " + targetApm.getApmCode());
+
+        return parcelMapper.toDTO(saved);
+    }
+
+    @Transactional
+    public ParcelResponseDTO updateParcel(Long id, ParcelUpdateDTO dto, AppUserPrincipal actor) {
+        Parcel parcel = getActiveParcel(id);
+        if (!EDITABLE_STATUSES.contains(parcel.getCurrentStatus())) {
+            throw new BadRequestException(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
+                    "A csomag adatai kiszállítás után már nem módosíthatók.");
+        }
+        if (dto.getTargetApmId() != null) {
+            parcel.setTargetApm(getActiveApm(dto.getTargetApmId()));
+        }
+        if (dto.getWeight() != null) {
+            parcel.setWeight(dto.getWeight());
+        }
+        if (dto.getSizeCategory() != null) {
+            parcel.setSizeCategory(dto.getSizeCategory());
+        }
+        trackingService.record(parcel, TrackingEventTypeEnum.PARCEL_UPDATED, "Csomag adatai módosítva",
+                actor.getUsername(), parcel.getTargetApm());
+        auditLogService.log(AuditLogService.ENTITY_PARCEL, parcel.getId(), AuditActionEnum.UPDATE,
+                actor.getUsername(), "Csomag adatai módosítva");
+        return parcelMapper.toDTO(parcel);
+    }
+
+    /** Szállítási állapot rögzítése: IN_TRANSIT vagy AT_DEPOT. */
+    @Transactional
+    public ParcelResponseDTO changeTransportStatus(Long id, ParcelStatusChangeDTO dto, AppUserPrincipal actor) {
+        ParcelStatusEnum target = dto.getStatus();
+        if (!MANUAL_TRANSPORT_STATUSES.contains(target)) {
+            throw new BadRequestException(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
+                    "Ezen a végponton csak IN_TRANSIT vagy AT_DEPOT állapot rögzíthető.");
+        }
+        Parcel parcel = getActiveParcel(id);
+        ensureTransition(parcel, target);
+        parcel.setCurrentStatus(target);
+
+        boolean inTransit = target == ParcelStatusEnum.IN_TRANSIT;
+        String description = inTransit ? "A csomag úton van" : "A csomag a telephelyre érkezett";
+        trackingService.record(parcel, inTransit ? TrackingEventTypeEnum.IN_TRANSIT : TrackingEventTypeEnum.AT_DEPOT,
+                description, actor.getUsername(), null);
+        notificationService.createNotification(parcel.getReceiver(), parcel, NotificationTypeEnum.STATUS_CHANGED,
+                "Csomagod állapota változott", "A(z) " + parcel.getParcelNumber() + ": " + description + ".");
+        auditLogService.log(AuditLogService.ENTITY_PARCEL, parcel.getId(), AuditActionEnum.STATUS_CHANGE,
+                actor.getUsername(), "Új állapot: " + target);
         return parcelMapper.toDTO(parcel);
     }
 
     /**
-     * Lazy "auto-expire" mechanizmus: az olvasáskor átállítja a lejárt
-     * READY_FOR_PICKUP csomagokat EXPIRED státuszra, és felszabadítja a
-     * helyet az automatában. A művelet minden lejárt csomaghoz tracking
-     * eseményt és audit naplót is rögzít.
+     * Kiszállítás automatába: helyfoglalás, átvételi kód és határidő generálása.
+     * A párhuzamos foglalást az Apm @Version mezője (optimista zár) akadályozza meg.
      */
     @Transactional
-    protected void autoExpireOverdueParcels(List<Parcel> parcels) {
-        LocalDateTime now = LocalDateTime.now();
-        for (Parcel parcel : parcels) {
-            if (parcel.getCurrentStatus() != ParcelStatusEnum.READY_FOR_PICKUP) continue;
-            if (parcel.getPickupDeadline() == null) continue;
-            if (!now.isAfter(parcel.getPickupDeadline())) continue;
-
-            parcel.setCurrentStatus(ParcelStatusEnum.EXPIRED);
-            Apm apm = parcel.getTargetApm();
-            if (apm != null && apm.getCurrentLoad() != null && apm.getCurrentLoad() > 0) {
-                apm.setCurrentLoad(apm.getCurrentLoad() - 1);
-            }
-            parcelRepository.save(parcel);
-
-            try {
-                trackingService.createSystemTracking(
-                        parcel,
-                        TrackingEventTypeEnum.EXPIRED,
-                        "A csomag átvételi határideje lejárt",
-                        "system",
-                        apm
-                );
-                auditLogService.log(
-                        "PARCEL",
-                        parcel.getId(),
-                        AuditActionEnum.STATUS_CHANGE,
-                        "system",
-                        "Auto-expire: pickup deadline lejárt"
-                );
-            } catch (Exception ex) {
-                log.warn("Auto-expire: tracking/audit írása sikertelen parcel {}: {}",
-                        parcel.getId(), ex.getMessage());
-            }
-        }
-    }
-
-    @Transactional
-    public ParcelResponseDTO createParcel(ParcelCreateDTO dto) {
-        validateSenderReceiver(dto.getSenderEmail(), dto.getReceiverEmail());
-
-        parcelRepository.findByParcelNumberAndDeletedFalse(dto.getParcelNumber())
-                .ifPresent(existing -> {
-                    throw new BadRequestException(
-                            OwnStatusCodeEnum.BAD_REQUEST,
-                            "Parcel number already exists: " + dto.getParcelNumber()
-                    );
-                });
-
-        Client sender = getActiveClientByEmail(dto.getSenderEmail(), "sender");
-        Client receiver = getActiveClientByEmail(dto.getReceiverEmail(), "receiver");
-        Apm targetApm = getActiveApm(dto.getTargetApmId());
-
-        Parcel parcel = parcelMapper.toEntity(dto);
-        parcel.setSender(sender);
-        parcel.setReceiver(receiver);
-        parcel.setTargetApm(targetApm);
-        parcel.setCurrentStatus(ParcelStatusEnum.REGISTERED);
-        parcel.setDeleted(false);
-
-        Parcel saved = parcelRepository.save(parcel);
-
-        trackingService.createSystemTracking(
-                saved,
-                TrackingEventTypeEnum.PARCEL_CREATED,
-                "Parcel registered for target APM " + targetApm.getApmCode(),
-                "system",
-                targetApm
-        );
-
-        notificationService.createNotification(
-                receiver,
-                saved,
-                NotificationTypeEnum.PARCEL_CREATED,
-                "Parcel registered",
-                "Parcel " + saved.getParcelNumber() + " was registered for APM " + targetApm.getName() + "."
-        );
-
-        auditLogService.log(
-                "PARCEL",
-                saved.getId(),
-                AuditActionEnum.CREATE,
-                sender.getEmail(),
-                "Parcel created for receiver " + receiver.getEmail() + " and target APM " + targetApm.getApmCode()
-        );
-
-        return parcelMapper.toDTO(saved);
-    }
-
-    @Transactional
-    public ParcelResponseDTO updateParcel(ParcelUpdateDTO dto) {
-        Parcel parcel = getActiveParcel(dto.getId());
-
-        parcelMapper.updateEntity(dto, parcel);
-
-        if (dto.getSenderEmail() != null) {
-            parcel.setSender(getActiveClientByEmail(dto.getSenderEmail(), "sender"));
-        }
-
-        if (dto.getReceiverEmail() != null) {
-            parcel.setReceiver(getActiveClientByEmail(dto.getReceiverEmail(), "receiver"));
-        }
-
-        if (dto.getTargetApmId() != null) {
-            parcel.setTargetApm(getActiveApm(dto.getTargetApmId()));
-        }
-
-        validateSenderReceiver(parcel.getSender().getEmail(), parcel.getReceiver().getEmail());
-
-        Parcel saved = parcelRepository.save(parcel);
-        auditLogService.log("PARCEL", saved.getId(), AuditActionEnum.UPDATE, "system", "Parcel metadata updated");
-
-        return parcelMapper.toDTO(saved);
-    }
-
-    @Transactional
-    public ParcelResponseDTO deliverParcelToApm(Long id, ParcelDeliverToApmDTO dto) {
+    public ParcelResponseDTO deliverParcelToApm(Long id, ParcelDeliverToApmDTO dto, AppUserPrincipal actor) {
         Parcel parcel = getActiveParcel(id);
+        ensureTransition(parcel, ParcelStatusEnum.READY_FOR_PICKUP);
         Apm apm = getActiveApm(dto.getApmId());
-
-        if (parcel.getCurrentStatus() == ParcelStatusEnum.PICKED_UP
-                || parcel.getCurrentStatus() == ParcelStatusEnum.EXPIRED
-                || parcel.getCurrentStatus() == ParcelStatusEnum.RETURNED) {
-            throw new BadRequestException(
-                    OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
-                    "Parcel cannot be delivered to APM from status " + parcel.getCurrentStatus()
-            );
+        if (!apm.hasFreeSlot()) {
+            throw new BadRequestException(OwnStatusCodeEnum.APM_CAPACITY_FULL,
+                    "Az automata megtelt: " + apm.getApmCode() + ". Válassz másik automatát.");
         }
 
-        if (apm.getCurrentLoad() >= apm.getCapacity()) {
-            throw new BadRequestException(
-                    OwnStatusCodeEnum.APM_CAPACITY_FULL,
-                    "APM capacity is full for " + apm.getApmCode()
-            );
-        }
-
+        LocalDateTime now = LocalDateTime.now(clock);
         parcel.setTargetApm(apm);
-        parcel.setDeliveredToApmAt(LocalDateTime.now());
-        parcel.setPickupDeadline(parcel.getDeliveredToApmAt().plusDays(3));
-        parcel.setPickupCode(generatePickupCode());
+        parcel.setDeliveredToApmAt(now);
+        parcel.setPickupDeadline(now.plus(parcelProperties.pickupWindow()));
+        parcel.setPickupCode(pickupCodeGenerator.generate());
         parcel.setCurrentStatus(ParcelStatusEnum.READY_FOR_PICKUP);
+        apm.occupySlot();
 
-        apm.setCurrentLoad(apm.getCurrentLoad() + 1);
-
-        Parcel saved = parcelRepository.save(parcel);
-
-        trackingService.createSystemTracking(
-                saved,
-                TrackingEventTypeEnum.READY_FOR_PICKUP,
-                "Parcel delivered to APM " + apm.getApmCode() + " and is ready for pickup",
-                dto.getPerformedBy(),
-                apm
-        );
-
-        notificationService.createNotification(
-                saved.getReceiver(),
-                saved,
-                NotificationTypeEnum.PARCEL_READY_FOR_PICKUP,
-                "Parcel ready for pickup",
-                "Parcel " + saved.getParcelNumber()
-                        + " arrived to APM " + apm.getName()
-                        + ". Pickup code: " + saved.getPickupCode()
-        );
-
-        auditLogService.log(
-                "PARCEL",
-                saved.getId(),
-                AuditActionEnum.DELIVER_TO_APM,
-                dto.getPerformedBy(),
-                "Parcel delivered to APM " + apm.getApmCode()
-        );
-
-        return parcelMapper.toDTO(saved);
+        trackingService.record(parcel, TrackingEventTypeEnum.READY_FOR_PICKUP,
+                "A csomag bekerült a(z) " + apm.getApmCode() + " automatába, átvehető", actor.getUsername(), apm);
+        notificationService.createNotification(parcel.getReceiver(), parcel,
+                NotificationTypeEnum.PARCEL_READY_FOR_PICKUP, "A csomagod átvehető",
+                "A(z) " + parcel.getParcelNumber() + " csomag megérkezett a(z) " + apm.getName()
+                        + " automatába (" + apm.getAddress() + "). Átvételi kód: " + parcel.getPickupCode()
+                        + ". Határidő: " + parcel.getPickupDeadline().toLocalDate() + ".");
+        auditLogService.log(AuditLogService.ENTITY_PARCEL, parcel.getId(), AuditActionEnum.DELIVER_TO_APM,
+                actor.getUsername(), "Kiszállítva: " + apm.getApmCode());
+        return parcelMapper.toDTO(parcel);
     }
 
+    /**
+     * Átvétel kóddal. A címzett ügyfél (CLIENT) saját csomagjánál, illetve
+     * ADMIN/OPERATOR a címzett nevében rögzítheti. Lejárt határidőnél a csomag
+     * külön tranzakcióban EXPIRED állapotba kerül, majd a kérés 400-zal zárul.
+     */
     @Transactional
-    public ParcelResponseDTO pickupParcel(Long id, ParcelPickupDTO dto) {
+    public ParcelResponseDTO pickupParcel(Long id, ParcelPickupDTO dto, AppUserPrincipal actor) {
         Parcel parcel = getActiveParcel(id);
-
+        if (actor.isClient() && !parcel.isReceiver(actor.getClientId())) {
+            throw parcelNotFound();
+        }
         if (parcel.getCurrentStatus() != ParcelStatusEnum.READY_FOR_PICKUP) {
-            throw new BadRequestException(
-                    OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
-                    "Parcel is not ready for pickup"
-            );
+            throw new BadRequestException(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
+                    "A csomag nem vehető át ebben az állapotban: " + parcel.getCurrentStatus() + ".");
+        }
+        if (LocalDateTime.now(clock).isAfter(parcel.getPickupDeadline())) {
+            parcelExpiryService.expireIfOverdue(parcel.getId());
+            throw new BadRequestException(OwnStatusCodeEnum.PICKUP_DEADLINE_EXPIRED,
+                    "Az átvételi határidő lejárt, a csomag már nem vehető át.");
+        }
+        if (!codesMatch(parcel.getPickupCode(), dto.getPickupCode())) {
+            log.info("Hibás átvételi kód (parcelId={}, user={})", parcel.getId(), actor.getUsername());
+            throw new BadRequestException(OwnStatusCodeEnum.INVALID_PICKUP_CODE, "Hibás átvételi kód.");
         }
 
-        if (parcel.getPickupDeadline() != null && LocalDateTime.now().isAfter(parcel.getPickupDeadline())) {
-            parcel.setCurrentStatus(ParcelStatusEnum.EXPIRED);
-            parcelRepository.save(parcel);
-            throw new BadRequestException(
-                    OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
-                    "Pickup deadline already expired"
-            );
-        }
-
-        if (parcel.getPickupCode() == null || !parcel.getPickupCode().equals(dto.getPickupCode())) {
-            throw new BadRequestException(
-                    OwnStatusCodeEnum.INVALID_PICKUP_CODE,
-                    "Invalid pickup code"
-            );
-        }
-
-        parcel.setPickedUpAt(LocalDateTime.now());
+        Apm apm = parcel.getTargetApm();
+        parcel.setPickedUpAt(LocalDateTime.now(clock));
         parcel.setCurrentStatus(ParcelStatusEnum.PICKED_UP);
+        apm.releaseSlot();
 
-        if (parcel.getTargetApm() != null && parcel.getTargetApm().getCurrentLoad() > 0) {
-            parcel.getTargetApm().setCurrentLoad(parcel.getTargetApm().getCurrentLoad() - 1);
-        }
-
-        Parcel saved = parcelRepository.save(parcel);
-
-        trackingService.createSystemTracking(
-                saved,
-                TrackingEventTypeEnum.PICKED_UP,
-                "Parcel picked up from APM",
-                dto.getPerformedBy(),
-                saved.getTargetApm()
-        );
-
-        notificationService.createNotification(
-                saved.getSender(),
-                saved,
-                NotificationTypeEnum.PICKUP_CONFIRMED,
-                "Parcel picked up",
-                "Parcel " + saved.getParcelNumber() + " was picked up by the receiver."
-        );
-
-        auditLogService.log(
-                "PARCEL",
-                saved.getId(),
-                AuditActionEnum.PICKUP,
-                dto.getPerformedBy(),
-                "Parcel picked up using pickup code"
-        );
-
-        return parcelMapper.toDTO(saved);
+        trackingService.record(parcel, TrackingEventTypeEnum.PICKED_UP, "A címzett átvette a csomagot",
+                actor.getUsername(), apm);
+        notificationService.createNotification(parcel.getSender(), parcel, NotificationTypeEnum.PICKUP_CONFIRMED,
+                "A csomagot átvették", "A(z) " + parcel.getParcelNumber() + " csomagot a címzett átvette.");
+        auditLogService.log(AuditLogService.ENTITY_PARCEL, parcel.getId(), AuditActionEnum.PICKUP,
+                actor.getUsername(), "Átvétel átvételi kóddal");
+        return parcelMapper.toDTO(parcel);
     }
 
+    /** Lejárt csomag visszaküldése a feladónak (EXPIRED -> RETURNED). */
     @Transactional
-    public void deleteParcel(Long id) {
+    public ParcelResponseDTO returnToSender(Long id, AppUserPrincipal actor) {
         Parcel parcel = getActiveParcel(id);
+        ensureTransition(parcel, ParcelStatusEnum.RETURNED);
+        parcel.setCurrentStatus(ParcelStatusEnum.RETURNED);
+
+        trackingService.record(parcel, TrackingEventTypeEnum.RETURNED, "A csomag visszakerült a feladóhoz",
+                actor.getUsername(), null);
+        notificationService.createNotification(parcel.getSender(), parcel, NotificationTypeEnum.PARCEL_RETURNED,
+                "Csomagod visszaérkezett",
+                "A(z) " + parcel.getParcelNumber() + " csomagot nem vették át, visszakerült hozzád.");
+        auditLogService.log(AuditLogService.ENTITY_PARCEL, parcel.getId(), AuditActionEnum.RETURN,
+                actor.getUsername(), "Visszaküldve a feladónak");
+        return parcelMapper.toDTO(parcel);
+    }
+
+    /** Tévesen rögzített csomag logikai törlése; csak REGISTERED állapotban (ADMIN). */
+    @Transactional
+    public void deleteParcel(Long id, AppUserPrincipal actor) {
+        Parcel parcel = getActiveParcel(id);
+        if (parcel.getCurrentStatus() != ParcelStatusEnum.REGISTERED) {
+            throw new BadRequestException(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
+                    "Csak még el nem indított (REGISTERED) csomag törölhető.");
+        }
         parcel.setDeleted(true);
-        parcelRepository.save(parcel);
-        auditLogService.log("PARCEL", parcel.getId(), AuditActionEnum.DELETE, "system", "Parcel soft-deleted");
+        auditLogService.log(AuditLogService.ENTITY_PARCEL, parcel.getId(), AuditActionEnum.DELETE,
+                actor.getUsername(), "Csomag logikailag törölve");
     }
 
-    public List<ParcelResponseDTO> getParcelsBySenderEmail(String email) {
-        return parcelRepository.findAllBySenderEmailAndDeletedFalse(email)
-                .stream()
-                .map(parcelMapper::toDTO)
-                .toList();
-    }
+    // ------------------------------------------------------------------
+    //  Segédmetódusok
+    // ------------------------------------------------------------------
 
-    public List<ParcelResponseDTO> getParcelsByReceiverEmail(String email) {
-        return parcelRepository.findAllByReceiverEmailAndDeletedFalse(email)
-                .stream()
-                .map(parcelMapper::toDTO)
-                .toList();
+    private Parcel getVisibleParcel(Long id, AppUserPrincipal actor) {
+        Parcel parcel = getActiveParcel(id);
+        if (actor.isClient() && !parcel.involvesClient(actor.getClientId())) {
+            throw parcelNotFound();
+        }
+        return parcel;
     }
 
     private Parcel getActiveParcel(Long id) {
-        return parcelRepository.findByIdAndDeletedFalse(id)
-                .orElseThrow(() -> new NotFoundException(
-                        OwnStatusCodeEnum.PARCEL_NOT_FOUND,
-                        "Active parcel not found: " + id
-                ));
+        return parcelRepository.findByIdAndDeletedFalse(id).orElseThrow(this::parcelNotFound);
+    }
+
+    private NotFoundException parcelNotFound() {
+        return new NotFoundException(OwnStatusCodeEnum.PARCEL_NOT_FOUND, "A csomag nem található.");
+    }
+
+    private void ensureTransition(Parcel parcel, ParcelStatusEnum target) {
+        if (!parcel.getCurrentStatus().canTransitionTo(target)) {
+            throw new BadRequestException(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION,
+                    "Nem megengedett állapotváltás: " + parcel.getCurrentStatus() + " -> " + target + ".");
+        }
     }
 
     private Client getActiveClientByEmail(String email, String side) {
         return clientRepository.findByEmailAndStatus(email, ClientStatusEnum.ACTIVE)
-                .orElseThrow(() -> new NotFoundException(
-                        OwnStatusCodeEnum.CLIENT_NOT_FOUND,
-                        "Active " + side + " not found: " + email
-                ));
+                .orElseThrow(() -> new NotFoundException(OwnStatusCodeEnum.CLIENT_NOT_FOUND,
+                        "Nincs aktív ügyfél ezzel az e-mail címmel (" + side + ")."));
     }
 
     private Apm getActiveApm(Long id) {
         return apmRepository.findByIdAndActiveTrue(id)
-                .orElseThrow(() -> new NotFoundException(
-                        OwnStatusCodeEnum.APM_NOT_FOUND,
-                        "Active APM not found: " + id
-                ));
+                .orElseThrow(() -> new NotFoundException(OwnStatusCodeEnum.APM_NOT_FOUND,
+                        "Az automata nem található vagy inaktív."));
     }
 
-    private void validateSenderReceiver(String senderEmail, String receiverEmail) {
-        if (senderEmail.equals(receiverEmail)) {
-            throw new BadRequestException(
-                    OwnStatusCodeEnum.BAD_REQUEST,
-                    "Sender and receiver cannot be the same"
-            );
+    private static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Időzítés-független összehasonlítás, kis- és nagybetűtől függetlenül. */
+    private static boolean codesMatch(String expected, String provided) {
+        if (expected == null || provided == null) {
+            return false;
         }
-    }
-
-    private String generatePickupCode() {
-        return UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
+        byte[] a = expected.getBytes(StandardCharsets.UTF_8);
+        byte[] b = provided.trim().toUpperCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
+        return MessageDigest.isEqual(a, b);
     }
 }

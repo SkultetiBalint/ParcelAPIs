@@ -1,0 +1,60 @@
+name: Rendszerteszt és biztonsági ellenőrzés
+
+# A teljes rendszer felépítése konténerekből (docker compose), füstteszt a
+# web → gateway → backend → adatbázis láncon, majd sérülékenység-vizsgálat (Trivy).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'   # hetente: új sérülékenységek a változatlan kódban is
+
+permissions:
+  contents: read
+
+concurrency:
+  group: system-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose-smoke:
+    name: docker compose + füstteszt
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: .env előállítása (egyszer használatos, véletlen titkokkal)
+        run: |
+          cp .env.example .env
+          sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
+          sed -i "s|^SECURITY_JWT_SECRET=.*|SECURITY_JWT_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s|^SPRING_PROFILES_ACTIVE=.*|SPRING_PROFILES_ACTIVE=demo|" .env
+      - name: Képek építése és indítás
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Füstteszt
+        run: ./scripts/smoke.sh http://localhost:8080
+      - name: Naplók hiba esetén
+        if: failure()
+        run: docker compose logs --no-color --tail=300
+      - name: Leállítás
+        if: always()
+        run: docker compose down -v
+
+  security-scan:
+    name: Trivy – függőségek, konfiguráció, titkok
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repó vizsgálata (függőségek, Dockerfile/compose/Terraform, titkok)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+          trivyignores: .trivyignore

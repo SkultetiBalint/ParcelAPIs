@@ -1,54 +1,7 @@
-# Java build output
-/target/
-*.class
-
-# IDE and editor files
+target/
 .idea/
 .vscode/
-*.swp
-*.swo
-
-# Build and distribution directories
-build/
-dist/
-out/
-debug/
-
-# Test directories and files
-test/
-tests/
-*_test.go
-
-# Version control directories and files
-.git/
-.gitignore
-.svn/
-.hg/
-
-# Environment and secret files
-.env*
-*.env
-*.pem
-*.key
-*.crt
-config.local.*
-*.local.yml
-
-# Documentation and markdown files
-docs/
-*.md
-README*
-
-# Docker-related files
-Dockerfile*
-docker-compose*
-
-# Temporary and local files
-tmp/
-temp/
-*.tmp
-.local/
-local/
-
-# Miscellaneous
+*.iml
 *.log
+.env
+.env.*

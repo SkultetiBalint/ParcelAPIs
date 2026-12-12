@@ -1,73 +1,79 @@
 #!/usr/bin/env bash
 # =====================================================================
-#  ParcelAPI smoke teszt — egyszerű bash / curl változat
-#  Használat: ./scripts/smoke.sh [base_url] [gateway_url]
-#  Pl.:       ./scripts/smoke.sh http://localhost:8081 http://localhost:8082
-#  CI-ben:    ./scripts/smoke.sh "$APP_URL" "$GATEWAY_URL"
+#  ParcelAPI füstteszt a TELJES, futó rendszeren (web → gateway → backend → DB).
+#  Használat: ./scripts/smoke.sh [alap_url]
+#    helyben (docker compose up):  ./scripts/smoke.sh http://localhost:8080
+#    élesben:                      ./scripts/smoke.sh https://parcelapi.example.hu
+#  A demó profil fiókjait használja (SMOKE_ADMIN_* / SMOKE_CLIENT_* felülírja).
+#  Kilépési kód: 0 = minden ellenőrzés sikeres, 1 = legalább egy hibás.
 # =====================================================================
-set -euo pipefail
+set -uo pipefail
 
-BASE_URL="${1:-http://localhost:8081}"
-GATEWAY_URL="${2:-http://localhost:8082}"
+BASE_URL="${1:-http://localhost:8080}"
+API="$BASE_URL/gateway-api/v1"
+ADMIN_USER="${SMOKE_ADMIN_USER:-admin}"
+ADMIN_PASSWORD="${SMOKE_ADMIN_PASSWORD:-Admin123!}"
+CLIENT_USER="${SMOKE_CLIENT_USER:-anna}"
+CLIENT_PASSWORD="${SMOKE_CLIENT_PASSWORD:-Client123!}"
 
 PASS=0
 FAIL=0
 
-assert_status() {
-  local label="$1"
-  local expected="$2"
-  local actual="$3"
+check() {
+  local label="$1" expected="$2" actual="$3"
   if [[ "$actual" == "$expected" ]]; then
     echo "  ✓ $label (HTTP $actual)"
     PASS=$((PASS + 1))
   else
-    echo "  ✗ $label — várt: $expected, kapott: $actual"
+    echo "  ✗ $label – várt: $expected, kapott: $actual"
     FAIL=$((FAIL + 1))
   fi
 }
 
-echo "── ParcelAPI smoke teszt ──"
-echo "Backend:  $BASE_URL"
-echo "Gateway:  $GATEWAY_URL"
-echo
+status() { curl -s -o /dev/null -w "%{http_code}" "$@" || echo "000"; }
 
-# 1) Backend health
-status=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/actuator/health" || echo "000")
-assert_status "Backend /actuator/health" 200 "$status"
+# A böngésző minden POST kéréshez Origin fejlécet küld; a füstteszt is így tesz, hogy a gateway
+# CORS-beállításának hibája (403 a saját originről) itt is kiderüljön.
+login() {
+  curl -s -X POST "$API/auth/login" -H "Content-Type: application/json" -H "Origin: $BASE_URL" \
+    -d "{\"username\":\"$1\",\"password\":\"$2\"}" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p'
+}
 
-# 2) OpenAPI dokumentum
-status=$(curl -s -o /dev/null -w "%{http_code}" "$BASE_URL/v3/api-docs" || echo "000")
-assert_status "Backend /v3/api-docs" 200 "$status"
+echo "── ParcelAPI füstteszt: $BASE_URL ──"
 
-# 3) Gateway login + token kinyerés
-login_response=$(curl -s -X POST "$GATEWAY_URL/gateway-api/auth/login" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"apiuser","password":"apipass"}' || echo '{}')
+check "Felület (index.html)" 200 "$(status "$BASE_URL/")"
+check "SPA útvonal közvetlen megnyitása" 200 "$(status "$BASE_URL/parcels")"
+check "Publikus statisztika" 200 "$(status "$API/public/stats/active-apm-count")"
+check "Token nélkül védett végpont" 401 "$(status "$API/parcels")"
+check "Hibás bejelentkezés" 401 "$(status -X POST "$API/auth/login" -H 'Content-Type: application/json' -H "Origin: $BASE_URL" -d '{"username":"admin","password":"rossz-jelszo"}')"
+check "Hiányos bejelentkezési adat" 400 "$(status -X POST "$API/auth/login" -H 'Content-Type: application/json' -H "Origin: $BASE_URL" -d '{"username":""}')"
 
-token=$(echo "$login_response" | grep -o '"token":"[^"]*"' | cut -d'"' -f4 || echo "")
-if [[ -n "$token" ]]; then
-  echo "  ✓ Gateway login sikeres (token kinyerve)"
+ADMIN_TOKEN="$(login "$ADMIN_USER" "$ADMIN_PASSWORD")"
+if [[ -n "$ADMIN_TOKEN" ]]; then
+  echo "  ✓ Admin bejelentkezés (token)"
   PASS=$((PASS + 1))
+  check "Dashboard (admin)" 200 "$(status -H "Authorization: Bearer $ADMIN_TOKEN" "$API/dashboard/summary")"
+  check "Csomaglista (admin)" 200 "$(status -H "Authorization: Bearer $ADMIN_TOKEN" "$API/parcels")"
+  check "Nem létező csomag" 404 "$(status -H "Authorization: Bearer $ADMIN_TOKEN" "$API/parcels/999999999")"
+  check "Validációs hiba (érvénytelen csomag)" 400 "$(status -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H 'Content-Type: application/json' -d '{"parcelNumber":"x"}' "$API/parcels")"
 else
-  echo "  ✗ Gateway login nem adott vissza tokent"
+  echo "  ✗ Admin bejelentkezés nem adott tokent"
   FAIL=$((FAIL + 1))
 fi
 
-# 4) Hitelesített dashboard
-if [[ -n "$token" ]]; then
-  status=$(curl -s -o /dev/null -w "%{http_code}" \
-    -H "Authorization: Bearer $token" \
-    "$GATEWAY_URL/gateway-api/dashboard/summary" || echo "000")
-  assert_status "Hitelesített dashboard endpoint" 200 "$status"
+CLIENT_TOKEN="$(login "$CLIENT_USER" "$CLIENT_PASSWORD")"
+if [[ -n "$CLIENT_TOKEN" ]]; then
+  echo "  ✓ Ügyfél bejelentkezés (token)"
+  PASS=$((PASS + 1))
+  check "Ügyfél: saját csomagok" 200 "$(status -H "Authorization: Bearer $CLIENT_TOKEN" "$API/parcels")"
+  check "Ügyfél: ügyféllista tiltott" 403 "$(status -H "Authorization: Bearer $CLIENT_TOKEN" "$API/clients")"
+else
+  echo "  ✗ Ügyfél bejelentkezés nem adott tokent"
+  FAIL=$((FAIL + 1))
 fi
 
-# 5) Validációs hiba (400 várt)
-status=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-  "$GATEWAY_URL/gateway-api/auth/login" \
-  -H "Content-Type: application/json" \
-  -d '{"username":"","password":""}' || echo "000")
-assert_status "Validációs hiba (400 várt)" 400 "$status"
+check "Belső végpont kívülről nem érhető el" 404 "$(status "$BASE_URL/gateway-api/actuator/env")"
 
 echo
-echo "Eredmény: $PASS sikeres, $FAIL sikertelen"
-[[ $FAIL -eq 0 ]] && exit 0 || exit 1
+echo "Eredmény: $PASS sikeres, $FAIL hibás"
+[[ "$FAIL" -eq 0 ]]

@@ -1,1 +1,474 @@
-<!-- A csomagok oldal sablonja inline templateként a parcels-page.component.ts fájlban található. -->
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Csomagok</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">{{ auth.isClient() ? 'Csomagjaim' : 'Csomagkezelés' }}</h1>
+    <p class="text-ink-600 mt-1.5 text-sm">
+      @if (auth.isClient()) {
+        Az általad feladott és a neked címzett csomagok, átvételi kóddal.
+      } @else {
+        Csomagok rögzítése, szállítási állapot, kiszállítás automatába, átvétel és visszaküldés.
+      }
+    </p>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">
+      <svg [appIcon]="icons.Refresh" [size]="16"></svg>
+      <span>Frissítés</span>
+    </button>
+    @if (auth.isStaff()) {
+      <button type="button" class="btn-primary" (click)="open('create')" data-testid="new-parcel">
+        <svg [appIcon]="icons.Plus" [size]="16"></svg>
+        Új csomag
+      </button>
+    }
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Lista -->
+  <section class="lg:col-span-5 xl:col-span-4" aria-labelledby="parcel-list-title">
+    <h2 id="parcel-list-title" class="sr-only">Csomaglista</h2>
+    <div class="card overflow-hidden">
+      <div class="p-4 border-b border-ink-100 space-y-3">
+        <div class="relative">
+          <label for="parcel-search" class="sr-only">Keresés csomagszám, név vagy e-mail szerint</label>
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden="true">
+            <svg [appIcon]="icons.Search" [size]="16"></svg>
+          </span>
+          <input id="parcel-search" type="search" class="form-input pl-10" placeholder="Csomagszám, név, e-mail…"
+                 [value]="search()" (input)="search.set($any($event.target).value)" />
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Szűrés állapot szerint">
+          <button type="button" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors"
+                  [class]="statusFilter() === 'ALL' ? 'bg-brand-700 text-white' : 'bg-ink-100 text-ink-700 hover:bg-ink-200'"
+                  [attr.aria-pressed]="statusFilter() === 'ALL'" (click)="statusFilter.set('ALL')">
+            Mind ({{ parcels().length }})
+          </button>
+          @for (status of statuses; track status) {
+            @if (countByStatus()[status]) {
+              <button type="button" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors"
+                      [class]="statusFilter() === status ? 'bg-brand-700 text-white' : 'bg-ink-100 text-ink-700 hover:bg-ink-200'"
+                      [attr.aria-pressed]="statusFilter() === status" (click)="statusFilter.set(status)">
+                {{ statusLabel[status] }} ({{ countByStatus()[status] }})
+              </button>
+            }
+          }
+        </div>
+      </div>
+
+      <ul class="max-h-[60vh] lg:max-h-[calc(100vh-22rem)] overflow-y-auto" data-testid="parcel-list" [attr.aria-busy]="loading()">
+        @for (parcel of filtered(); track parcel.id) {
+          <li>
+            <button type="button" class="w-full text-left p-4 border-b border-ink-100 transition-colors hover:bg-ink-50"
+                    [class.bg-brand-50]="parcel.id === selectedId()" [attr.aria-current]="parcel.id === selectedId() ? 'true' : null"
+                    (click)="choose(parcel.id)">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-sm font-semibold text-ink-900 font-mono truncate">{{ parcel.parcelNumber }}</span>
+                <app-status-badge [status]="parcel.currentStatus" />
+              </div>
+              <p class="text-xs text-ink-600 mt-1 truncate">{{ parcel.senderName }} → {{ parcel.receiverName }}</p>
+              <p class="text-[11px] text-ink-600 mt-1">{{ parcel.createdAt | utcDate }}</p>
+            </button>
+          </li>
+        } @empty {
+          @if (!loading()) {
+            <li>
+              <app-empty-state title="Nincs találat"
+                               [description]="parcels().length ? 'Nincs a szűrésnek megfelelő csomag.' : 'Még nincs csomag.'"
+                               [icon]="icons.Package" />
+            </li>
+          } @else {
+            @for (i of [1, 2, 3, 4]; track i) {
+              <li class="p-4 border-b border-ink-100" aria-hidden="true"><div class="skeleton h-4 w-32 mb-2"></div><div class="skeleton h-3 w-48"></div></li>
+            }
+          }
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Részletek -->
+  <section class="lg:col-span-7 xl:col-span-8" aria-live="polite">
+    @if (selected(); as parcel) {
+      <article class="card mb-6" data-testid="parcel-details">
+        <div class="card-header">
+          <div class="min-w-0">
+            <h2 class="font-mono text-base font-semibold text-ink-900 truncate">{{ parcel.parcelNumber }}</h2>
+            <p class="text-xs text-ink-600 mt-0.5">Rögzítve: {{ parcel.createdAt | utcDate }}</p>
+          </div>
+          <app-status-badge [status]="parcel.currentStatus" />
+        </div>
+        <dl class="card-body grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <dt class="text-xs text-ink-600">Feladó</dt>
+            <dd class="text-sm font-medium text-ink-900">
+              {{ parcel.senderName }}
+              @if (auth.isClient() && parcel.senderId === auth.clientId()) { <span class="badge-neutral ml-1">Te</span> }
+            </dd>
+            <dd class="text-xs text-ink-600 truncate">{{ parcel.senderEmail }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-600">Címzett</dt>
+            <dd class="text-sm font-medium text-ink-900">
+              {{ parcel.receiverName }}
+              @if (isReceiver()) { <span class="badge-neutral ml-1">Te</span> }
+            </dd>
+            <dd class="text-xs text-ink-600 truncate">{{ parcel.receiverEmail }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-600">Cél automata</dt>
+            <dd class="text-sm font-medium text-ink-900">{{ parcel.targetApmName }}</dd>
+            <dd class="text-xs text-ink-600 font-mono">{{ parcel.targetApmCode }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-ink-600">Súly és méret</dt>
+            <dd class="text-sm font-medium text-ink-900">
+              {{ parcel.weight | number: '1.2-2' }} kg • {{ sizeLabel[parcel.sizeCategory] }}
+            </dd>
+          </div>
+          @if (parcel.deliveredToApmAt) {
+            <div>
+              <dt class="text-xs text-ink-600">Automatába került</dt>
+              <dd class="text-sm font-medium text-ink-900">{{ parcel.deliveredToApmAt | utcDate }}</dd>
+            </div>
+          }
+          @if (parcel.pickupDeadline && parcel.currentStatus === 'READY_FOR_PICKUP') {
+            <div>
+              <dt class="text-xs text-ink-600">Átvételi határidő</dt>
+              <dd class="text-sm font-semibold text-ink-900">{{ parcel.pickupDeadline | utcDate }}</dd>
+            </div>
+          }
+          @if (parcel.pickedUpAt) {
+            <div>
+              <dt class="text-xs text-ink-600">Átvéve</dt>
+              <dd class="text-sm font-medium text-ink-900">{{ parcel.pickedUpAt | utcDate }}</dd>
+            </div>
+          }
+        </dl>
+
+        <!-- Ügyfél: átvételi kód -->
+        @if (isReceiver() && parcel.currentStatus === 'READY_FOR_PICKUP') {
+          <div class="px-6 pb-6">
+            @if (pickupInfo(); as info) {
+              <div class="p-4 rounded-2xl bg-success-50 border border-success-100" data-testid="pickup-code-box">
+                <p class="text-xs font-semibold uppercase tracking-wider text-success-700">Átvételi kód</p>
+                <div class="flex items-center justify-between gap-3 mt-1">
+                  <p class="text-3xl font-bold font-mono tracking-widest text-ink-900" data-testid="pickup-code">{{ info.pickupCode }}</p>
+                  <button type="button" class="btn-secondary !p-2.5" (click)="copy(info.pickupCode)" aria-label="Átvételi kód másolása">
+                    <svg [appIcon]="icons.Copy" [size]="16"></svg>
+                  </button>
+                </div>
+                <p class="text-sm text-ink-700 mt-2">{{ info.apmName }} ({{ info.apmCode }}) – {{ info.apmAddress }}</p>
+                <p class="text-sm text-ink-700">Átvehető eddig: <strong>{{ info.pickupDeadline | utcDate }}</strong></p>
+              </div>
+              <button type="button" class="btn-accent mt-3" (click)="open('pickup')">
+                <svg [appIcon]="icons.PackageCheck" [size]="16"></svg>
+                Átvétel az automatánál
+              </button>
+            } @else {
+              <button type="button" class="btn-primary" (click)="showPickupCode(parcel)" data-testid="show-pickup-code">
+                <svg [appIcon]="icons.Ticket" [size]="16"></svg>
+                Átvételi kód megjelenítése
+              </button>
+            }
+          </div>
+        }
+
+        <!-- Munkatárs: az aktuális állapotban megengedett műveletek -->
+        @if (auth.isStaff()) {
+          <div class="px-6 pb-6">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-600 mb-3">Műveletek</h3>
+            <div class="flex flex-wrap gap-2" data-testid="parcel-actions">
+              @if (can(parcel, 'IN_TRANSIT')) {
+                <button type="button" class="btn-secondary" [disabled]="busy()" (click)="changeStatus(parcel, 'IN_TRANSIT')">
+                  <svg [appIcon]="icons.Truck" [size]="16"></svg> Úton van
+                </button>
+              }
+              @if (can(parcel, 'AT_DEPOT')) {
+                <button type="button" class="btn-secondary" [disabled]="busy()" (click)="changeStatus(parcel, 'AT_DEPOT')">
+                  <svg [appIcon]="icons.Warehouse" [size]="16"></svg> Telephelyre érkezett
+                </button>
+              }
+              @if (can(parcel, 'READY_FOR_PICKUP')) {
+                <button type="button" class="btn-primary" [disabled]="busy()" (click)="open('deliver')">
+                  <svg [appIcon]="icons.Boxes" [size]="16"></svg> Kiszállítás automatába
+                </button>
+              }
+              @if (can(parcel, 'PICKED_UP')) {
+                <button type="button" class="btn-accent" [disabled]="busy()" (click)="open('pickup')">
+                  <svg [appIcon]="icons.PackageCheck" [size]="16"></svg> Átvétel rögzítése
+                </button>
+              }
+              @if (can(parcel, 'RETURNED')) {
+                <button type="button" class="btn-secondary" [disabled]="busy()" (click)="returnToSender(parcel)">
+                  <svg [appIcon]="icons.Undo" [size]="16"></svg> Visszaküldés a feladónak
+                </button>
+              }
+              @if (canEdit(parcel)) {
+                <button type="button" class="btn-ghost" [disabled]="busy()" (click)="open('edit')">
+                  <svg [appIcon]="icons.Edit" [size]="16"></svg> Szerkesztés
+                </button>
+              }
+              @if (canDelete(parcel)) {
+                <button type="button" class="btn-ghost !text-danger-700" [disabled]="busy()" (click)="open('delete')">
+                  <svg [appIcon]="icons.Trash" [size]="16"></svg> Törlés
+                </button>
+              }
+              @if (isClosed(parcel)) {
+                <p class="text-sm text-ink-600">A csomag életciklusa lezárult, további művelet nem végezhető.</p>
+              }
+            </div>
+          </div>
+        }
+      </article>
+
+      <div class="grid grid-cols-1 gap-6" [class]="auth.isStaff() ? 'md:grid-cols-2' : ''">
+        <section class="card" aria-labelledby="tracking-title">
+          <div class="card-header">
+            <div class="flex items-center gap-2">
+              <svg [appIcon]="icons.History" [size]="18" class="text-brand-600"></svg>
+              <h2 id="tracking-title" class="text-sm font-semibold text-ink-900">A csomag útja</h2>
+            </div>
+            <span class="badge-neutral">{{ trackings().length }}</span>
+          </div>
+          <div class="card-body">
+            <ol class="relative border-l-2 border-ink-100 ml-2 space-y-4" data-testid="tracking-list">
+              @for (event of trackings(); track event.id; let first = $first) {
+                <li class="ml-5 relative">
+                  <span class="absolute -left-[1.6rem] top-1 w-3 h-3 rounded-full ring-4 ring-white"
+                        [class]="first ? 'bg-brand-500' : 'bg-ink-300'" aria-hidden="true"></span>
+                  <p class="text-sm font-semibold text-ink-900">{{ eventLabel[event.eventType] ?? event.eventType }}</p>
+                  <p class="text-xs text-ink-700 mt-0.5">{{ event.eventDescription }}</p>
+                  <p class="text-[11px] text-ink-600 mt-1">{{ event.eventDate | utcDate }} • {{ event.createdBy }}</p>
+                </li>
+              } @empty {
+                <li class="ml-5 text-sm text-ink-600">Még nincs esemény.</li>
+              }
+            </ol>
+          </div>
+        </section>
+
+        @if (auth.isStaff()) {
+          <section class="card" aria-labelledby="audit-title">
+            <div class="card-header">
+              <div class="flex items-center gap-2">
+                <svg [appIcon]="icons.Scroll" [size]="18" class="text-brand-600"></svg>
+                <h2 id="audit-title" class="text-sm font-semibold text-ink-900">Auditnapló</h2>
+              </div>
+              <span class="badge-neutral">{{ auditLogs().length }}</span>
+            </div>
+            <ul class="card-body space-y-3">
+              @for (log of auditLogs(); track log.id) {
+                <li class="flex items-start gap-3 p-3 rounded-xl bg-ink-50">
+                  <span class="badge-info text-[10px]">{{ actionLabel[log.action] ?? log.action }}</span>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-sm text-ink-800">{{ log.details }}</p>
+                    <p class="text-[11px] text-ink-600 mt-1">{{ log.createdAt | utcDate }} • {{ log.performedBy }}</p>
+                  </div>
+                </li>
+              } @empty {
+                <li class="text-sm text-ink-600">Nincs bejegyzés.</li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    } @else if (!loading()) {
+      <div class="card">
+        <app-empty-state title="Válassz egy csomagot"
+                         description="A listában kiválasztott csomag részletei és műveletei itt jelennek meg."
+                         [icon]="icons.Package" />
+      </div>
+    }
+  </section>
+</div>
+
+<!-- ======================= Modális ablakok ======================= -->
+
+@switch (modal()) {
+  @case ('create') {
+    <app-modal title="Új csomag rögzítése" subtitle="A feladó és a címzett aktív ügyfél kell legyen." (closed)="closeModal()">
+      <form class="p-6 space-y-4" [formGroup]="createForm" (ngSubmit)="createParcel()" novalidate>
+        <div>
+          <label for="parcelNumber" class="form-label">Csomagszám</label>
+          <input id="parcelNumber" class="form-input font-mono uppercase" placeholder="PCL-ABC123" formControlName="parcelNumber"
+                 [class.error]="fieldInvalid('create', 'parcelNumber')" aria-describedby="parcelNumber-hint" />
+          <p id="parcelNumber-hint" [class]="fieldInvalid('create', 'parcelNumber') ? 'form-error' : 'form-hint'">
+            {{ fieldErrors()['parcelNumber'] ?? 'Formátum: PCL- előtag, utána 3–30 nagybetű, szám vagy kötőjel.' }}
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="senderEmail" class="form-label">Feladó</label>
+            <select id="senderEmail" class="form-select" formControlName="senderEmail" [class.error]="fieldInvalid('create', 'senderEmail')"
+                   [attr.aria-invalid]="fieldInvalid('create', 'senderEmail')" [attr.aria-describedby]="fieldInvalid('create', 'senderEmail') ? 'senderEmail-error' : null">
+              <option value="">– Válassz ügyfelet –</option>
+              @for (client of clients(); track client.id) {
+                <option [value]="client.email">{{ client.clientName }} ({{ client.email }})</option>
+              }
+            </select>
+            @if (fieldInvalid('create', 'senderEmail')) {
+              <p id="senderEmail-error" class="form-error">{{ fieldErrors()['senderEmail'] ?? 'Válaszd ki a feladót.' }}</p>
+            }
+          </div>
+          <div>
+            <label for="receiverEmail" class="form-label">Címzett</label>
+            <select id="receiverEmail" class="form-select" formControlName="receiverEmail" [class.error]="fieldInvalid('create', 'receiverEmail')"
+                   [attr.aria-invalid]="fieldInvalid('create', 'receiverEmail')" [attr.aria-describedby]="fieldInvalid('create', 'receiverEmail') ? 'receiverEmail-error' : null">
+              <option value="">– Válassz ügyfelet –</option>
+              @for (client of clients(); track client.id) {
+                <option [value]="client.email">{{ client.clientName }} ({{ client.email }})</option>
+              }
+            </select>
+            @if (fieldInvalid('create', 'receiverEmail')) {
+              <p id="receiverEmail-error" class="form-error">{{ fieldErrors()['receiverEmail'] ?? 'Válaszd ki a címzettet.' }}</p>
+            }
+          </div>
+        </div>
+        <div>
+          <label for="targetApmId" class="form-label">Cél automata</label>
+          <select id="targetApmId" class="form-select" formControlName="targetApmId" [class.error]="fieldInvalid('create', 'targetApmId')"
+                 [attr.aria-invalid]="fieldInvalid('create', 'targetApmId')" [attr.aria-describedby]="fieldInvalid('create', 'targetApmId') ? 'targetApmId-error' : null">
+            <option [ngValue]="0">– Válassz automatát –</option>
+            @for (apm of activeApms(); track apm.id) {
+              <option [ngValue]="apm.id">{{ apm.apmCode }} – {{ apm.name }}, {{ apm.city }}</option>
+            }
+          </select>
+          @if (fieldInvalid('create', 'targetApmId')) {
+            <p id="targetApmId-error" class="form-error">{{ fieldErrors()['targetApmId'] ?? 'Válassz cél automatát.' }}</p>
+          }
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="weight" class="form-label">Súly (kg)</label>
+            <input id="weight" type="number" step="0.01" min="0.01" max="50" class="form-input" formControlName="weight"
+                   [class.error]="fieldInvalid('create', 'weight')" aria-describedby="weight-hint" />
+            <p id="weight-hint" [class]="fieldInvalid('create', 'weight') ? 'form-error' : 'form-hint'">
+              {{ fieldErrors()['weight'] ?? '0,01 és 50 kg között, legfeljebb két tizedesjegy.' }}
+            </p>
+          </div>
+          <div>
+            <label for="sizeCategory" class="form-label">Méret</label>
+            <select id="sizeCategory" class="form-select" formControlName="sizeCategory">
+              @for (size of sizes; track size) {
+                <option [value]="size">{{ sizeLabel[size] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 justify-end pt-2">
+          <button type="button" class="btn-secondary" (click)="closeModal()">Mégse</button>
+          <button type="submit" class="btn-primary" [disabled]="busy()">Rögzítés</button>
+        </div>
+      </form>
+    </app-modal>
+  }
+
+  @case ('edit') {
+    @if (selected(); as parcel) {
+      <app-modal [title]="'Csomag módosítása: ' + parcel.parcelNumber" subtitle="Feladó, címzett és csomagszám nem módosítható."
+                 (closed)="closeModal()">
+        <form class="p-6 space-y-4" [formGroup]="editForm" (ngSubmit)="updateParcel(parcel)" novalidate>
+          <div>
+            <label for="editApm" class="form-label">Cél automata</label>
+            <select id="editApm" class="form-select" formControlName="targetApmId">
+              @for (apm of activeApms(); track apm.id) {
+                <option [ngValue]="apm.id">{{ apm.apmCode }} – {{ apm.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="editWeight" class="form-label">Súly (kg)</label>
+              <input id="editWeight" type="number" step="0.01" min="0.01" max="50" class="form-input" formControlName="weight"
+                     [class.error]="fieldInvalid('edit', 'weight')"
+                     [attr.aria-invalid]="fieldInvalid('edit', 'weight')" [attr.aria-describedby]="fieldInvalid('edit', 'weight') ? 'editWeight-error' : null" />
+              @if (fieldInvalid('edit', 'weight')) {
+                <p id="editWeight-error" class="form-error">{{ fieldErrors()['weight'] ?? '0,01 és 50 kg között.' }}</p>
+              }
+            </div>
+            <div>
+              <label for="editSize" class="form-label">Méret</label>
+              <select id="editSize" class="form-select" formControlName="sizeCategory">
+                @for (size of sizes; track size) {
+                  <option [value]="size">{{ sizeLabel[size] }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 justify-end pt-2">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Mégse</button>
+            <button type="submit" class="btn-primary" [disabled]="busy()">Mentés</button>
+          </div>
+        </form>
+      </app-modal>
+    }
+  }
+
+  @case ('deliver') {
+    @if (selected(); as parcel) {
+      <app-modal [title]="'Kiszállítás automatába: ' + parcel.parcelNumber"
+                 subtitle="Az automata egy helyet lefoglal, a címzett átvételi kódot kap." (closed)="closeModal()">
+        <form class="p-6 space-y-4" [formGroup]="deliverForm" (ngSubmit)="deliver(parcel)" novalidate>
+          <div>
+            <label for="deliverApm" class="form-label">Automata</label>
+            <select id="deliverApm" class="form-select" formControlName="apmId" [class.error]="fieldInvalid('deliver', 'apmId')"
+                   [attr.aria-invalid]="fieldInvalid('deliver', 'apmId')" [attr.aria-describedby]="fieldInvalid('deliver', 'apmId') ? 'deliverApm-error' : null">
+              <option [ngValue]="0">– Válassz automatát –</option>
+              @for (apm of activeApms(); track apm.id) {
+                <option [ngValue]="apm.id" [disabled]="apm.currentLoad >= apm.capacity">
+                  {{ apm.apmCode }} – {{ apm.name }} ({{ apm.currentLoad }}/{{ apm.capacity }}{{ apm.currentLoad >= apm.capacity ? ', tele' : '' }})
+                </option>
+              }
+            </select>
+            @if (fieldInvalid('deliver', 'apmId')) {
+              <p id="deliverApm-error" class="form-error">Válassz automatát.</p>
+            }
+          </div>
+          <div class="flex items-center gap-2 justify-end pt-2">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Mégse</button>
+            <button type="submit" class="btn-primary" [disabled]="busy()">Kiszállítás</button>
+          </div>
+        </form>
+      </app-modal>
+    }
+  }
+
+  @case ('pickup') {
+    @if (selected(); as parcel) {
+      <app-modal [title]="'Átvétel: ' + parcel.parcelNumber" subtitle="Add meg a címzett átvételi kódját." (closed)="closeModal()">
+        <form class="p-6 space-y-4" [formGroup]="pickupForm" (ngSubmit)="pickup(parcel)" novalidate>
+          <div>
+            <label for="pickupCode" class="form-label">Átvételi kód</label>
+            <input id="pickupCode" class="form-input font-mono uppercase tracking-widest" maxlength="16" autocomplete="off"
+                   formControlName="pickupCode" [class.error]="fieldInvalid('pickup', 'pickupCode')"
+                   [attr.aria-invalid]="fieldInvalid('pickup', 'pickupCode')" [attr.aria-describedby]="fieldInvalid('pickup', 'pickupCode') ? 'pickupCode-error' : null" />
+            @if (fieldInvalid('pickup', 'pickupCode')) {
+              <p id="pickupCode-error" class="form-error">Az átvételi kód 4–16 betű vagy szám.</p>
+            }
+          </div>
+          <div class="flex items-center gap-2 justify-end pt-2">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Mégse</button>
+            <button type="submit" class="btn-accent" [disabled]="busy()">Átvétel megerősítése</button>
+          </div>
+        </form>
+      </app-modal>
+    }
+  }
+
+  @case ('delete') {
+    @if (selected(); as parcel) {
+      <app-modal [title]="'Csomag törlése: ' + parcel.parcelNumber" (closed)="closeModal()">
+        <div class="p-6 space-y-4">
+          <p class="text-sm text-ink-800">
+            A csomag logikailag törlődik (az auditnaplóban megmarad). Csak még el nem indított csomag törölhető.
+          </p>
+          <div class="flex items-center gap-2 justify-end">
+            <button type="button" class="btn-secondary" (click)="closeModal()">Mégse</button>
+            <button type="button" class="btn-danger" [disabled]="busy()" (click)="deleteParcel(parcel)">Törlés</button>
+          </div>
+        </div>
+      </app-modal>
+    }
+  }
+}

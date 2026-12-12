@@ -1,0 +1,187 @@
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Ügyfelek</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">Ügyfél-nyilvántartás</h1>
+    <p class="text-ink-600 mt-1.5 text-sm">Feladók és címzettek kezelése.</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">
+      <svg [appIcon]="icons.Refresh" [size]="16"></svg> Frissítés
+    </button>
+    <button type="button" class="btn-primary" (click)="openCreate()">
+      <svg [appIcon]="icons.UserPlus" [size]="16"></svg> Új ügyfél
+    </button>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+  <app-stat-card label="Aktív ügyfelek" [value]="clients().length" tone="brand" [icon]="icons.Users" />
+
+  <section class="card p-5" aria-labelledby="top-senders-title">
+    <h2 id="top-senders-title" class="text-xs font-medium uppercase tracking-wider text-ink-600">Legtöbbet feladók</h2>
+    <ol class="mt-3 space-y-1.5 text-sm">
+      @for (sender of topSenders(); track sender.clientName; let i = $index) {
+        <li class="flex justify-between gap-2">
+          <span class="text-ink-800 truncate">{{ i + 1 }}. {{ sender.clientName }}</span>
+          <span class="font-semibold text-ink-900">{{ sender.parcelCount }} db</span>
+        </li>
+      } @empty {
+        <li class="text-ink-600">Még nincs feladott csomag.</li>
+      }
+    </ol>
+  </section>
+
+  <section class="card p-5" aria-labelledby="inactive-title">
+    <h2 id="inactive-title" class="text-xs font-medium uppercase tracking-wider text-ink-600">
+      Egy hónapja nem adtak fel csomagot ({{ inactiveSenders().length }})
+    </h2>
+    <ul class="mt-3 space-y-1 text-sm max-h-28 overflow-y-auto">
+      @for (email of inactiveSenders(); track email) {
+        <li class="text-ink-800 truncate">{{ email }}</li>
+      } @empty {
+        <li class="text-ink-600">Mindenki adott fel csomagot az elmúlt hónapban.</li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="card mb-6 p-4">
+  <label for="client-search" class="sr-only">Keresés név, e-mail vagy város szerint</label>
+  <div class="relative">
+    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden="true">
+      <svg [appIcon]="icons.Search" [size]="16"></svg>
+    </span>
+    <input id="client-search" type="search" class="form-input pl-10" placeholder="Név, e-mail, város…"
+           [value]="search()" (input)="search.set($any($event.target).value)" />
+  </div>
+</div>
+
+<ul class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-testid="client-list" [attr.aria-busy]="loading()">
+  @for (client of filtered(); track client.id) {
+    <li class="card p-5">
+      <div class="flex items-start gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-bold flex-shrink-0"
+             aria-hidden="true">
+          {{ initials(client.clientName) }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 class="text-base font-semibold text-ink-900 truncate">{{ client.clientName }}</h2>
+          <p class="text-sm text-ink-700 truncate">{{ client.email }}</p>
+        </div>
+      </div>
+      <dl class="mt-4 space-y-1.5 text-sm text-ink-700">
+        <div class="flex items-center gap-2">
+          <dt class="sr-only">Telefon</dt>
+          <svg [appIcon]="icons.Phone" [size]="13" class="text-ink-500 flex-shrink-0"></svg>
+          <dd>{{ client.phone }}</dd>
+        </div>
+        <div class="flex items-center gap-2">
+          <dt class="sr-only">Cím</dt>
+          <svg [appIcon]="icons.Pin" [size]="13" class="text-ink-500 flex-shrink-0"></svg>
+          <dd class="truncate">{{ client.zipcode }} {{ client.city }}, {{ client.address }}</dd>
+        </div>
+      </dl>
+      <div class="mt-4 pt-3 border-t border-ink-100 flex justify-end gap-2">
+        <button type="button" class="btn-ghost btn-sm" (click)="openEdit(client)"
+                [attr.aria-label]="client.clientName + ' adatainak szerkesztése'">
+          <svg [appIcon]="icons.Edit" [size]="13"></svg> Szerkesztés
+        </button>
+        @if (auth.isAdmin()) {
+          <button type="button" class="btn-ghost btn-sm !text-danger-700" (click)="deactivating.set(client)"
+                  [attr.aria-label]="client.clientName + ' inaktiválása'">
+            <svg [appIcon]="icons.UserX" [size]="13"></svg> Inaktiválás
+          </button>
+        }
+      </div>
+    </li>
+  } @empty {
+    @if (!loading()) {
+      <li class="card md:col-span-2 xl:col-span-3">
+        <app-empty-state [title]="search() ? 'Nincs találat' : 'Még nincs ügyfél'" [icon]="icons.Users" />
+      </li>
+    } @else {
+      @for (i of [1, 2, 3]; track i) {
+        <li class="card p-5" aria-hidden="true"><div class="skeleton h-4 w-36 mb-2"></div><div class="skeleton h-3 w-48 mb-4"></div><div class="skeleton h-3 w-32"></div></li>
+      }
+    }
+  }
+</ul>
+
+@if (editing(); as target) {
+  <app-modal [title]="isNew() ? 'Új ügyfél' : 'Ügyfél szerkesztése'"
+             [subtitle]="isNew() ? 'Az e-mail cím később nem módosítható.' : 'Az e-mail cím nem módosítható, mert a csomagok erre hivatkoznak.'"
+             (closed)="editing.set(null)">
+    <form class="p-6 space-y-4" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <div>
+        <label for="clientName" class="form-label">Név</label>
+        <input id="clientName" class="form-input" formControlName="clientName" [class.error]="invalid('clientName')"
+               [attr.aria-invalid]="invalid('clientName')" [attr.aria-describedby]="invalid('clientName') ? 'clientName-error' : null" />
+        @if (invalid('clientName')) {
+          <p id="clientName-error" class="form-error">{{ fieldErrors()['clientName'] ?? 'A név 2–200 karakter.' }}</p>
+        }
+      </div>
+      <div>
+        <label for="clientEmail" class="form-label">E-mail</label>
+        <input id="clientEmail" type="email" class="form-input" formControlName="email" [class.error]="invalid('email')"
+               [attr.aria-invalid]="invalid('email')" [attr.aria-describedby]="invalid('email') ? 'clientEmail-error' : null" />
+        @if (invalid('email')) {
+          <p id="clientEmail-error" class="form-error">{{ fieldErrors()['email'] ?? 'Adj meg érvényes e-mail címet.' }}</p>
+        }
+      </div>
+      <div>
+        <label for="clientPhone" class="form-label">Telefonszám</label>
+        <input id="clientPhone" type="tel" class="form-input" placeholder="+36301234567" formControlName="phone"
+               [class.error]="invalid('phone')"
+               [attr.aria-invalid]="invalid('phone')" [attr.aria-describedby]="invalid('phone') ? 'clientPhone-error' : null" />
+        @if (invalid('phone')) {
+          <p id="clientPhone-error" class="form-error">{{ fieldErrors()['phone'] ?? '9–15 számjegy, opcionálisan + előjellel.' }}</p>
+        }
+      </div>
+      <div>
+        <label for="clientAddress" class="form-label">Cím</label>
+        <input id="clientAddress" class="form-input" formControlName="address" [class.error]="invalid('address')"
+               [attr.aria-invalid]="invalid('address')" [attr.aria-describedby]="invalid('address') ? 'clientAddress-error' : null" />
+        @if (invalid('address')) {
+          <p id="clientAddress-error" class="form-error">{{ fieldErrors()['address'] ?? 'A cím 4–255 karakter.' }}</p>
+        }
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div>
+          <label for="clientZip" class="form-label">Irányítószám</label>
+          <input id="clientZip" class="form-input" inputmode="numeric" formControlName="zipcode" [class.error]="invalid('zipcode')"
+                 [attr.aria-invalid]="invalid('zipcode')" [attr.aria-describedby]="invalid('zipcode') ? 'clientZip-error' : null" />
+          @if (invalid('zipcode')) {
+            <p id="clientZip-error" class="form-error">{{ fieldErrors()['zipcode'] ?? '4–10 számjegy.' }}</p>
+          }
+        </div>
+        <div class="col-span-2">
+          <label for="clientCity" class="form-label">Város</label>
+          <input id="clientCity" class="form-input" formControlName="city" [class.error]="invalid('city')"
+                 [attr.aria-invalid]="invalid('city')" [attr.aria-describedby]="invalid('city') ? 'clientCity-error' : null" />
+          @if (invalid('city')) {
+            <p id="clientCity-error" class="form-error">{{ fieldErrors()['city'] ?? 'A város 2–120 karakter.' }}</p>
+          }
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" class="btn-secondary" (click)="editing.set(null)">Mégse</button>
+        <button type="submit" class="btn-primary" [disabled]="busy()">{{ target === 'new' ? 'Létrehozás' : 'Mentés' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}
+
+@if (deactivating(); as client) {
+  <app-modal [title]="'Ügyfél inaktiválása: ' + client.clientName" (closed)="deactivating.set(null)">
+    <div class="p-6 space-y-4">
+      <p class="text-sm text-ink-800">
+        Az ügyfél nem lesz választható új csomaghoz, és a bejelentkezési fiókja is letiltásra kerül.
+        A korábbi csomagjai és azok előzményei megmaradnak.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" class="btn-secondary" (click)="deactivating.set(null)">Mégse</button>
+        <button type="button" class="btn-danger" [disabled]="busy()" (click)="deactivate(client)">Inaktiválás</button>
+      </div>
+    </div>
+  </app-modal>
+}

@@ -1,0 +1,15 @@
+flowchart TB
+    user["👤 Felhasználó (böngésző)"]
+
+    subgraph host["Docker host (helyben: compose; élesben: Hetzner VM)"]
+        direction TB
+        web["<b>web</b> – Caddy 2 + Angular 22 SPA<br/><i>statikus felület, TLS, biztonsági fejlécek,<br/>/gateway-api/* továbbítása</i><br/>:80/:443 (egyetlen kívülről elérhető konténer)"]
+        gateway["<b>gateway</b> – Spring Boot 3.5 (ParcelAPIGateway)<br/><i>egyetlen API-belépési pont: /gateway-api/v1/** → /api/v1/**,<br/>kérés-azonosító, időkorlát, méretkorlát, CORS</i><br/>:8082 (belső)"]
+        api["<b>parcel-api</b> – Spring Boot 3.5 (ParcelAPI)<br/><i>REST API, JWT hitelesítés + szerepkörök (AUTH BOUNDARY),<br/>üzleti szabályok, állapotgép, ütemezett lejárat</i><br/>:8081 (belső)"]
+        db[("<b>db</b> – PostgreSQL 16<br/><i>ügyfelek, fiókok, automaták, csomagok,<br/>nyomkövetés, értesítések, audit (Flyway séma)</i>")]
+    end
+
+    user -->|"HTTPS (JSON/REST, Bearer JWT)"| web
+    web -->|"HTTP, belső hálózat"| gateway
+    gateway -->|"HTTP, belső hálózat<br/>X-Request-Id, X-Forwarded-For"| api
+    api -->|"JDBC (TCP 5432)"| db

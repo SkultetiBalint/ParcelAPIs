@@ -1,1 +1,3 @@
-/* A stílusokat Tailwind utility osztályok adják az inline templateben. */
+:host {
+  display: block;
+}

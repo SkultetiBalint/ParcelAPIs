@@ -1,6 +1,64 @@
 // =====================================================================
-//  API válaszmodellek — backend ParcelAPI / Gateway szerződéssel egyezik.
+//  API modellek – a ParcelAPI /api/v1 szerződésével egyeznek
+//  (docs/03_design/api.md). Minden időpont ISO-8601 UTC ("...Z") szöveg.
 // =====================================================================
+
+export type UserRole = 'ADMIN' | 'OPERATOR' | 'CLIENT';
+
+export type ParcelStatus =
+  | 'REGISTERED'
+  | 'IN_TRANSIT'
+  | 'AT_DEPOT'
+  | 'READY_FOR_PICKUP'
+  | 'PICKED_UP'
+  | 'EXPIRED'
+  | 'RETURNED';
+
+export type ParcelSize = 'SMALL' | 'MEDIUM' | 'LARGE';
+
+// ---- Hitelesítés -------------------------------------------------------
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  tokenType: string;
+  expiresAt: string;
+  username: string;
+  role: UserRole;
+  clientId: number | null;
+}
+
+export interface CurrentUser {
+  username: string;
+  role: UserRole;
+  clientId: number | null;
+  clientName: string | null;
+}
+
+// ---- Felhasználói fiókok (ADMIN) ------------------------------------------
+
+export interface UserResponse {
+  id: number;
+  username: string;
+  role: UserRole;
+  clientId: number | null;
+  clientName: string | null;
+  enabled: boolean;
+  createdAt: string;
+}
+
+export interface UserCreateRequest {
+  username: string;
+  password: string;
+  role: UserRole;
+  clientId: number | null;
+}
+
+// ---- Ügyfelek ---------------------------------------------------------------
 
 export interface ClientResponse {
   id: number;
@@ -10,11 +68,28 @@ export interface ClientResponse {
   city: string;
   phone: string;
   email: string;
-  status: string;
-  role: string;
+  status: 'ACTIVE' | 'INACTIVE';
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ClientCreateRequest {
+  clientName: string;
+  address: string;
+  zipcode: string;
+  city: string;
+  phone: string;
+  email: string;
+}
+
+export type ClientUpdateRequest = Partial<Omit<ClientCreateRequest, 'email'>>;
+
+export interface TopSender {
+  clientName: string;
+  parcelCount: number;
+}
+
+// ---- Automaták ---------------------------------------------------------------
 
 export interface ApmResponse {
   id: number;
@@ -28,17 +103,32 @@ export interface ApmResponse {
   active: boolean;
 }
 
+export interface ApmCreateRequest {
+  apmCode: string;
+  name: string;
+  address: string;
+  zipcode: string;
+  city: string;
+  capacity: number;
+}
+
+// ---- Csomagok -----------------------------------------------------------------
+
 export interface ParcelResponse {
   id: number;
   parcelNumber: string;
+  senderId: number;
   senderEmail: string;
+  senderName: string;
+  receiverId: number;
   receiverEmail: string;
-  targetApmId: number | null;
-  targetApmCode: string | null;
-  currentStatus: string;
+  receiverName: string;
+  targetApmId: number;
+  targetApmCode: string;
+  targetApmName: string;
+  currentStatus: ParcelStatus;
   weight: number;
-  sizeCategory: string;
-  pickupCode: string | null;
+  sizeCategory: ParcelSize;
   pickupDeadline: string | null;
   deliveredToApmAt: string | null;
   pickedUpAt: string | null;
@@ -46,30 +136,40 @@ export interface ParcelResponse {
   updatedAt: string;
 }
 
+export interface ParcelCreateRequest {
+  parcelNumber: string;
+  senderEmail: string;
+  receiverEmail: string;
+  targetApmId: number;
+  weight: number;
+  sizeCategory: ParcelSize;
+}
+
+export interface ParcelUpdateRequest {
+  targetApmId?: number | null;
+  weight?: number | null;
+  sizeCategory?: ParcelSize | null;
+}
+
+export interface PickupCodeResponse {
+  parcelId: number;
+  parcelNumber: string;
+  pickupCode: string;
+  pickupDeadline: string;
+  apmCode: string;
+  apmName: string;
+  apmAddress: string;
+}
+
 export interface TrackingResponse {
   id: number;
   parcelId: number;
   apmId: number | null;
-  eventName: string | null;
+  apmCode: string | null;
   eventType: string;
   eventDescription: string;
   createdBy: string;
   eventDate: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface NotificationResponse {
-  id: number;
-  clientId: number;
-  parcelId: number | null;
-  channel: string;
-  type: string;
-  title: string;
-  message: string;
-  read: boolean;
-  sentAt: string | null;
-  createdAt: string;
 }
 
 export interface AuditLogResponse {
@@ -82,72 +182,22 @@ export interface AuditLogResponse {
   createdAt: string;
 }
 
-// =====================================================================
-//  Request DTO-k
-// =====================================================================
+// ---- Értesítések -------------------------------------------------------------------
 
-export interface ParcelCreateRequest {
-  parcelNumber: string;
-  senderEmail: string;
-  receiverEmail: string;
-  targetApmId: number | null;
-  weight: number | null;
-  sizeCategory: string;
-}
-
-export interface ParcelDeliverRequest {
-  apmId: number | null;
-  performedBy: string;
-}
-
-export interface ParcelPickupRequest {
-  pickupCode: string;
-  performedBy: string;
-}
-
-export interface LoginRequest {
-  username: string;
-  password: string;
-}
-
-export interface LoginResponse {
-  token: string;
-  username: string;
-  role: string;
-}
-
-export interface ApmCreateRequest {
-  apmCode: string;
-  name: string;
-  address: string;
-  zipcode: string;
-  city: string;
-  capacity: number | null;
-}
-
-export interface ClientCreateRequest {
-  clientName: string;
-  address: string;
-  zipcode: string;
-  city: string;
-  phone: string;
-  email: string;
-  role?: string | null;
-}
-
-export interface ClientUpdateRequest {
+export interface NotificationResponse {
   id: number;
-  clientName?: string | null;
-  address?: string | null;
-  zipcode?: string | null;
-  city?: string | null;
-  phone?: string | null;
-  role?: string | null;
+  clientId: number;
+  parcelId: number | null;
+  channel: 'IN_APP' | 'EMAIL' | 'SMS';
+  type: string;
+  title: string;
+  message: string;
+  read: boolean;
+  sentAt: string | null;
+  createdAt: string;
 }
 
-// =====================================================================
-//  Dashboard
-// =====================================================================
+// ---- Dashboard -------------------------------------------------------------------------
 
 export interface DailyCount {
   date: string;
@@ -170,8 +220,8 @@ export interface RecentParcel {
   senderEmail: string;
   receiverEmail: string;
   targetApmCode: string | null;
-  currentStatus: string;
-  sizeCategory: string;
+  currentStatus: ParcelStatus;
+  sizeCategory: ParcelSize;
   createdAt: string;
 }
 
@@ -192,13 +242,10 @@ export interface DashboardSummary {
   recentParcels: RecentParcel[];
 }
 
-// =====================================================================
-//  Hibaválasz
-// =====================================================================
+// ---- Hibaválasz (ParcelAPI és gateway közös szerkezete) -------------------------------------
 
 export interface FieldError {
   field: string;
-  rejectedValue: unknown;
   message: string;
 }
 
@@ -208,56 +255,81 @@ export interface ApiErrorResponse {
   message: string;
   timestamp?: string;
   path?: string;
+  requestId?: string;
   fieldErrors?: FieldError[];
 }
 
-// =====================================================================
-//  UI segéd típusok
-// =====================================================================
+// ---- Megjelenítési segédtáblák --------------------------------------------------------------
 
-export type ParcelStatus =
-  | 'REGISTERED'
-  | 'IN_TRANSIT'
-  | 'AT_DEPOT'
-  | 'DELIVERED_TO_APM'
-  | 'READY_FOR_PICKUP'
-  | 'PICKED_UP'
-  | 'EXPIRED'
-  | 'RETURNED';
+export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'accent';
 
-export type ParcelSize = 'SMALL' | 'MEDIUM' | 'LARGE';
-
-/** Csomagstátusz → magyar címke + szín. */
-export const PARCEL_STATUS_LABEL: Record<string, string> = {
-  REGISTERED: 'Regisztrálva',
+export const PARCEL_STATUS_LABEL: Record<ParcelStatus, string> = {
+  REGISTERED: 'Rögzítve',
   IN_TRANSIT: 'Úton',
   AT_DEPOT: 'Telephelyen',
-  DELIVERED_TO_APM: 'Automatában',
   READY_FOR_PICKUP: 'Átvehető',
   PICKED_UP: 'Átvéve',
   EXPIRED: 'Lejárt',
   RETURNED: 'Visszaküldve',
 };
 
-export const PARCEL_STATUS_TONE: Record<string, 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'accent'> = {
+export const PARCEL_STATUS_TONE: Record<ParcelStatus, Tone> = {
   REGISTERED: 'neutral',
   IN_TRANSIT: 'info',
-  AT_DEPOT: 'info',
-  DELIVERED_TO_APM: 'accent',
+  AT_DEPOT: 'accent',
   READY_FOR_PICKUP: 'success',
   PICKED_UP: 'success',
   EXPIRED: 'danger',
   RETURNED: 'warning',
 };
 
-export const PARCEL_SIZE_LABEL: Record<string, string> = {
+export const PARCEL_SIZE_LABEL: Record<ParcelSize, string> = {
   SMALL: 'Kicsi',
   MEDIUM: 'Közepes',
   LARGE: 'Nagy',
 };
 
-export const ROLE_LABEL: Record<string, string> = {
+export const ROLE_LABEL: Record<UserRole, string> = {
   ADMIN: 'Adminisztrátor',
   OPERATOR: 'Operátor',
   CLIENT: 'Ügyfél',
 };
+
+export const TRACKING_EVENT_LABEL: Record<string, string> = {
+  PARCEL_CREATED: 'Rögzítve',
+  PARCEL_UPDATED: 'Adatok módosítva',
+  IN_TRANSIT: 'Úton',
+  AT_DEPOT: 'Telephelyre érkezett',
+  READY_FOR_PICKUP: 'Automatába került',
+  PICKED_UP: 'Átvéve',
+  EXPIRED: 'Átvételi határidő lejárt',
+  RETURNED: 'Visszaküldve a feladónak',
+};
+
+export const AUDIT_ACTION_LABEL: Record<string, string> = {
+  CREATE: 'Létrehozás',
+  UPDATE: 'Módosítás',
+  STATUS_CHANGE: 'Állapotváltás',
+  DELIVER_TO_APM: 'Kiszállítás',
+  PICKUP: 'Átvétel',
+  EXPIRE: 'Lejárat',
+  RETURN: 'Visszaküldés',
+  DELETE: 'Törlés',
+  ACTIVATE: 'Aktiválás',
+  DEACTIVATE: 'Inaktiválás',
+};
+
+/** Az állapotgép (ParcelStatusEnum) tükre: mely állapotból hova lehet lépni. */
+export const PARCEL_TRANSITIONS: Record<ParcelStatus, ParcelStatus[]> = {
+  REGISTERED: ['IN_TRANSIT', 'AT_DEPOT', 'READY_FOR_PICKUP'],
+  IN_TRANSIT: ['AT_DEPOT', 'READY_FOR_PICKUP'],
+  AT_DEPOT: ['READY_FOR_PICKUP'],
+  READY_FOR_PICKUP: ['PICKED_UP', 'EXPIRED'],
+  PICKED_UP: [],
+  EXPIRED: ['RETURNED'],
+  RETURNED: [],
+};
+
+export function canTransition(from: ParcelStatus, to: ParcelStatus): boolean {
+  return PARCEL_TRANSITIONS[from].includes(to);
+}

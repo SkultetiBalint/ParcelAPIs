@@ -1,1 +1,118 @@
-<!-- A login oldal sablonja inline templateként a login-page.component.ts fájlban található. -->
+<div class="min-h-screen w-full flex items-stretch">
+  <div class="hidden lg:flex flex-col justify-between w-2/5 xl:w-1/2 p-12 relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-ink-900"
+       aria-hidden="true">
+    <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-brand-400/30 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-accent-400/20 blur-3xl"></div>
+
+    <div class="relative z-10 flex items-center gap-3 text-white">
+      <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center">
+        <svg [appIcon]="icons.Boxes" [size]="24"></svg>
+      </div>
+      <span class="text-xl font-bold">ParcelAPI</span>
+    </div>
+
+    <div class="relative z-10 text-white">
+      <p class="text-4xl xl:text-5xl font-bold leading-tight mb-4">
+        Csomagautomaták<br />
+        <span class="text-accent-200">egyetlen felületen.</span>
+      </p>
+      <p class="text-brand-50 text-lg leading-relaxed max-w-lg">
+        Csomagok rögzítése, nyomon követése és átadása; automaták, ügyfelek és értesítések kezelése.
+      </p>
+      <div class="grid grid-cols-3 gap-4 mt-12 max-w-md">
+        <div class="text-center">
+          <p class="text-3xl font-bold">3</p>
+          <p class="text-xs text-brand-100 mt-1">szerepkör</p>
+        </div>
+        <div class="text-center">
+          <p class="text-3xl font-bold">7</p>
+          <p class="text-xs text-brand-100 mt-1">csomagállapot</p>
+        </div>
+        <div class="text-center">
+          <p class="text-3xl font-bold" data-testid="active-apm-count">{{ activeApmCount() ?? '–' }}</p>
+          <p class="text-xs text-brand-100 mt-1">aktív automata</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="relative z-10 text-brand-100 text-sm">ParcelAPI – szakdolgozati projekt</p>
+  </div>
+
+  <main class="flex-1 flex items-center justify-center p-6 sm:p-10">
+    <div class="w-full max-w-md animate-fade-in">
+      <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">Bejelentkezés</h1>
+      <p class="text-ink-600 mt-2">Add meg a felhasználóneved és a jelszavad.</p>
+
+      @if (reason() === 'expired') {
+        <div class="mt-6 p-3 rounded-xl bg-warning-50 text-warning-800 text-sm flex gap-2" role="status">
+          <svg [appIcon]="icons.Clock" [size]="16" class="mt-0.5 flex-shrink-0"></svg>
+          A munkamenet lejárt, jelentkezz be újra.
+        </div>
+      }
+
+      @if (errorMessage(); as message) {
+        <div class="mt-6 p-3 rounded-xl bg-danger-50 text-danger-700 text-sm flex gap-2" role="alert"
+             data-testid="login-error">
+          <svg [appIcon]="icons.Alert" [size]="16" class="mt-0.5 flex-shrink-0"></svg>
+          {{ message }}
+        </div>
+      }
+
+      <form class="mt-8 space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div>
+          <label for="username" class="form-label">Felhasználónév</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden="true">
+              <svg [appIcon]="icons.User" [size]="16"></svg>
+            </span>
+            <input id="username" type="text" autocomplete="username" class="form-input pl-10"
+                   formControlName="username" [class.error]="invalid('username')"
+                   [attr.aria-invalid]="invalid('username')"
+                   [attr.aria-describedby]="invalid('username') ? 'username-error' : null" />
+          </div>
+          @if (invalid('username')) {
+            <p id="username-error" class="form-error">A felhasználónév megadása kötelező.</p>
+          }
+        </div>
+
+        <div>
+          <label for="password" class="form-label">Jelszó</label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-500" aria-hidden="true">
+              <svg [appIcon]="icons.Key" [size]="16"></svg>
+            </span>
+            <input #passwordInput id="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password"
+                   class="form-input pl-10 pr-11" formControlName="password" [class.error]="invalid('password')"
+                   [attr.aria-invalid]="invalid('password')"
+                   [attr.aria-describedby]="invalid('password') ? 'password-error' : null" />
+            <button type="button"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-500 hover:text-ink-800 transition-colors"
+                    (click)="showPassword.set(!showPassword())"
+                    [attr.aria-label]="showPassword() ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'"
+                    [attr.aria-pressed]="showPassword()">
+              <svg [appIcon]="showPassword() ? icons.EyeOff : icons.Eye" [size]="16"></svg>
+            </button>
+          </div>
+          @if (invalid('password')) {
+            <p id="password-error" class="form-error">A jelszó megadása kötelező.</p>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary w-full !py-3 !text-base" [disabled]="submitting()">
+          @if (submitting()) {
+            <span class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"
+                  aria-hidden="true"></span>
+            Belépés…
+          } @else {
+            Belépés
+            <svg [appIcon]="icons.ArrowRight" [size]="18"></svg>
+          }
+        </button>
+      </form>
+
+      <p class="mt-8 text-xs text-ink-600">
+        Fiókot az adminisztrátor hoz létre. Elfelejtett jelszó esetén fordulj hozzá.
+      </p>
+    </div>
+  </main>
+</div>

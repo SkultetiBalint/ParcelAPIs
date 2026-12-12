@@ -11,17 +11,19 @@ import java.util.Optional;
 @Repository
 public interface ApmRepository extends JpaRepository<Apm, Long> {
 
-    Optional<Apm> findByApmCode(String apmCode);
+    boolean existsByApmCode(String apmCode);
 
     Optional<Apm> findByIdAndActiveTrue(Long id);
 
     long countByActiveTrue();
 
     @Query("""
-        SELECT COUNT(a) FROM Apm a
-        WHERE a.active = true AND a.currentLoad >= a.capacity
-    """)
+            SELECT COUNT(a) FROM Apm a
+            WHERE a.active = true AND a.currentLoad >= a.capacity
+            """)
     long countFullActive();
 
     List<Apm> findAllByActiveTrue();
+
+    List<Apm> findAllByOrderByApmCodeAsc();
 }

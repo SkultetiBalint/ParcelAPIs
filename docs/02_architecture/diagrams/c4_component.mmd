@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph api["parcel-api (org.example)"]
+        direction TB
+        filters["web.RequestIdFilter<br/>security.JwtAuthenticationFilter<br/><i>kérés-azonosító, token → felhasználó</i>"]
+        sec["config.SecurityConfig<br/><i>URL- és @PreAuthorize szerepkörszabályok,<br/>JSON 401/403</i>"]
+        ctrl["controller.*Controller<br/><i>REST végpontok /api/v1, DTO validáció, OpenAPI</i>"]
+        svc["service.*Service<br/><i>üzleti szabályok: ParcelService (állapotgép, kapacitás,<br/>átvételi kód), ParcelExpiryService, AuthService, UserService …</i>"]
+        job["service.ParcelExpiryJob<br/><i>ütemezett lejárat (percenként)</i>"]
+        repo["models.repository.*<br/><i>Spring Data JPA, @Version optimista zár</i>"]
+        err["exception.GlobalExceptionHandler<br/>web.ErrorResponses<br/><i>egységes hibaválasz, belső részlet nélkül</i>"]
+        mig["db/migration (Flyway)<br/><i>V1 séma; db/seed demó adatok (demo/test profil)</i>"]
+    end
+    db[("PostgreSQL")]
+
+    filters --> sec --> ctrl --> svc --> repo --> db
+    job --> svc
+    ctrl -. "kivétel" .-> err
+    sec -. "401/403" .-> err
+    mig --> db

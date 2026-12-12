@@ -1,3 +1,15 @@
+/* Saját tárolású betűkészlet (nincs külső CDN-hívás). A latin-ext a magyar ő/ű betűkhöz kell. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-ext-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-ext-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-ext-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-ext-700.css';
+@import '@fontsource/inter/latin-800.css';
+@import '@fontsource/inter/latin-ext-800.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -34,11 +46,20 @@
     background: rgba(101, 113, 139, 0.45);
   }
 
-  /* fókusz indikátor */
+  /* Fókusz indikátor: valódi outline, hogy nagy kontrasztú (Windows) módban is látszódjon */
   :focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(59, 149, 243, 0.35);
-    border-radius: 0.5rem;
+    outline: 2px solid theme('colors.brand.600');
+    outline-offset: 2px;
+  }
+
+  /* Csökkentett mozgás kérése esetén nincs animáció */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -60,11 +81,11 @@
   /* Buttons */
   .btn {
     @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium
-           transition-all duration-150 focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed
+           transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed
            whitespace-nowrap;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-soft hover:bg-brand-700 active:scale-[0.98];
+    @apply btn bg-brand-700 text-white shadow-soft hover:bg-brand-800 active:scale-[0.98];
   }
   .btn-secondary {
     @apply btn bg-white text-ink-700 border border-ink-200 hover:bg-ink-50 hover:border-ink-300 active:scale-[0.98];
@@ -76,7 +97,7 @@
     @apply btn bg-danger-600 text-white hover:bg-danger-700 active:scale-[0.98];
   }
   .btn-accent {
-    @apply btn bg-accent-500 text-white hover:bg-accent-600 active:scale-[0.98];
+    @apply btn bg-accent-700 text-white hover:bg-accent-800 active:scale-[0.98];
   }
   .btn-sm {
     @apply px-3 py-1.5 text-xs;
@@ -93,10 +114,10 @@
   .form-select,
   .form-textarea {
     @apply w-full px-3.5 py-2.5 rounded-xl border border-ink-200 bg-white
-           text-sm text-ink-900 placeholder-ink-400
+           text-sm text-ink-900 placeholder-ink-500
            shadow-sm transition-all duration-150
-           focus:border-brand-500 focus:ring-2 focus:ring-brand-200 focus:outline-none
-           disabled:bg-ink-50 disabled:text-ink-400;
+           focus:border-brand-500 focus:ring-2 focus:ring-brand-200
+           disabled:bg-ink-50 disabled:text-ink-500;
   }
   .form-input.error,
   .form-select.error,
@@ -158,7 +179,37 @@
   }
 
   /* Linkek */
+  /* A link nem csak színnel különül el a szövegtől (WCAG 1.4.1, axe: link-in-text-block). */
   .link {
-    @apply text-brand-600 hover:text-brand-700 hover:underline transition-colors;
+    @apply text-brand-700 hover:text-brand-800 underline decoration-brand-300 underline-offset-2 hover:decoration-brand-700 transition-colors;
+  }
+
+  /* Csak képernyőolvasónak szóló szöveg és "ugrás a tartalomra" link */
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200]
+           focus:px-4 focus:py-2 focus:rounded-xl focus:bg-white focus:text-brand-700 focus:shadow-elevated;
+  }
+
+  /* Táblázat */
+  .table {
+    @apply w-full text-sm text-left;
+  }
+  .table th {
+    @apply px-4 py-3 text-xs font-semibold uppercase tracking-wider text-ink-600 bg-ink-50 border-b border-ink-100;
+  }
+  .table td {
+    @apply px-4 py-3 border-b border-ink-100 text-ink-800 align-middle;
+  }
+
+  /* Modális ablak */
+  .modal-backdrop {
+    @apply fixed inset-0 bg-ink-900/50 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center
+           p-0 sm:p-6 animate-fade-in;
+  }
+  .modal-panel {
+    @apply bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl shadow-elevated max-h-[90vh] overflow-y-auto;
+  }
+  .modal-panel.modal-wide {
+    @apply sm:max-w-2xl;
   }
 }

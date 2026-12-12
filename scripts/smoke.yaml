@@ -1,58 +1,52 @@
 # =====================================================================
-#  ParcelAPI smoke teszt — élesedés-ellenőrzés
-#  Futtatás: használhat akármilyen YAML-alapú HTTP runner-t
-#  (pl. https://github.com/getluis/luis, vagy egyszerű bash + curl).
-#  Egy bash változat: scripts/smoke.sh
+#  ParcelAPI füstteszt – deklaratív leírás (ugyanazok a lépések, mint a smoke.sh-ban).
+#  A futtatható változat: scripts/smoke.sh (CI: .github/workflows/system-ci.yml)
 # =====================================================================
 
-base_url: "http://localhost:8081"
-gateway_url: "http://localhost:8082"
+base_url: "http://localhost:8080"
+api: "{{ base_url }}/gateway-api/v1"
 timeout_seconds: 10
 
 steps:
-  - name: "Backend health (Actuator)"
+  - name: "Felület (index.html)"
     method: GET
-    url: "{{ base_url }}/actuator/health"
+    url: "{{ base_url }}/"
     expect_status: 200
-    expect_body_contains: "UP"
 
-  - name: "Backend OpenAPI dokumentáció elérhető"
+  - name: "Publikus statisztika"
     method: GET
-    url: "{{ base_url }}/v3/api-docs"
+    url: "{{ api }}/public/stats/active-apm-count"
     expect_status: 200
-    expect_header_contains:
-      Content-Type: "application/json"
+    expect_body_contains: "count"
 
-  - name: "Gateway login végpont válaszol"
+  - name: "Védett végpont token nélkül"
+    method: GET
+    url: "{{ api }}/parcels"
+    expect_status: 401
+
+  - name: "Admin bejelentkezés (demó profil)"
     method: POST
-    url: "{{ gateway_url }}/gateway-api/auth/login"
-    headers:
-      Content-Type: "application/json"
-    body: |
-      {"username":"apiuser","password":"apipass"}
+    url: "{{ api }}/auth/login"
+    headers: { Content-Type: application/json }
+    body: '{"username":"admin","password":"Admin123!"}'
     expect_status: 200
-    expect_body_contains: "token"
-    save:
-      jwt_token: "$.token"
+    capture: { token: "$.token" }
 
-  - name: "Hitelesített dashboard endpoint"
+  - name: "Dashboard"
     method: GET
-    url: "{{ gateway_url }}/gateway-api/dashboard/summary"
-    headers:
-      Authorization: "Bearer {{ jwt_token }}"
+    url: "{{ api }}/dashboard/summary"
+    headers: { Authorization: "Bearer {{ token }}" }
     expect_status: 200
-    expect_body_contains: "totalParcels"
 
-  - name: "Validációs hiba helyesen jön (400)"
+  - name: "Validációs hiba"
     method: POST
-    url: "{{ gateway_url }}/gateway-api/auth/login"
-    headers:
-      Content-Type: "application/json"
-    body: |
-      {"username":"","password":""}
+    url: "{{ api }}/parcels"
+    headers: { Authorization: "Bearer {{ token }}", Content-Type: application/json }
+    body: '{"parcelNumber":"x"}'
     expect_status: 400
     expect_body_contains: "fieldErrors"
 
-success_criteria:
-  total_steps: 5
-  must_pass: 5
+  - name: "Belső végpont kívülről nem érhető el"
+    method: GET
+    url: "{{ base_url }}/gateway-api/actuator/env"
+    expect_status: 404

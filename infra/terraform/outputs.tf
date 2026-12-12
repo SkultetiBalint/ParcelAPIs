@@ -8,7 +8,7 @@ output "server_ip" {
 }
 
 output "ssh_command" {
-  description = "Készen kapható SSH parancs a deploy-tal."
+  description = "SSH parancs az üzemeltetéshez (csak az admin_ip_cidr címről működik)."
   value       = "ssh root@${hcloud_server.app.ipv4_address}"
 }
 
@@ -18,6 +18,6 @@ output "app_url" {
 }
 
 output "smoke_endpoint" {
-  description = "Smoke teszt endpoint."
-  value       = "https://${var.domain_name}/actuator/health"
+  description = "Füstteszt végpont (publikus, bejelentkezés nélkül)."
+  value       = "https://${var.domain_name}/gateway-api/v1/public/stats/active-apm-count"
 }

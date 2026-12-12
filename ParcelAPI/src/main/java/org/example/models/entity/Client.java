@@ -1,6 +1,5 @@
 package org.example.models.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -9,69 +8,68 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.models.enums.ClientRoleEnum;
 import org.example.models.enums.ClientStatusEnum;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
+/**
+ * Ügyfél: csomag feladója vagy címzettje. A bejelentkezési fiók ({@link AppUser})
+ * ettől külön entitás; egy CLIENT szerepkörű fiók legfeljebb egy ügyfélhez tartozik.
+ */
 @Entity
 @Table(name = "clients")
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
-public class Client {
+public class Client implements Serializable {
+
+    // Hibernate igényli, mert a csomagok az e-mail (nem elsődleges kulcs) alapján hivatkoznak rá.
+    @Serial
+    private static final long serialVersionUID = 1L;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Size(min = 5, max = 200)
-    @Column(name = "client_name", nullable = false)
+    @Column(name = "client_name", nullable = false, length = 200)
     private String clientName;
 
+    @Column(length = 255)
     private String address;
+
+    @Column(length = 20)
     private String zipcode;
+
+    @Column(length = 120)
     private String city;
+
+    @Column(length = 30)
     private String phone;
 
-    @Column(unique = true, nullable = false, updatable = false)
+    /** Természetes kulcs: a csomagok erre hivatkoznak, ezért nem módosítható. */
+    @Column(unique = true, nullable = false, updatable = false, length = 255)
     private String email;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     private ClientStatusEnum status = ClientStatusEnum.ACTIVE;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private ClientRoleEnum role = ClientRoleEnum.CLIENT;
-
     @CreatedDate
-    @Column(name = "created_at", updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @LastModifiedDate
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "receiver")
-    private List<Parcel> receivedParcels = new ArrayList<>();
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "sender")
-    private List<Parcel> sentParcels = new ArrayList<>();
 }

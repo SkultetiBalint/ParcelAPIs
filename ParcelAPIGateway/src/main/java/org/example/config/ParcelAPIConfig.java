@@ -1,39 +1,30 @@
 package org.example.config;
 
-import feign.RequestInterceptor;
-import feign.Logger;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
+import java.net.http.HttpClient;
+
+/**
+ * HTTP kliens a ParcelAPI felé. A JDK beépített HttpClient-je minden metódust
+ * (a PATCH-et is) támogat, így nincs szükség külön HTTP könyvtárra.
+ */
 @Configuration
 public class ParcelAPIConfig {
 
-    /**
-     * Automatikusan továbbadja a bejövő request Authorization headerét
-     * a data-service felé (JWT/Bearer).
-     */
     @Bean
-    public RequestInterceptor authForwardingInterceptor() {
-        return template -> {
-            ServletRequestAttributes attrs =
-                    (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-
-            if (attrs == null) return;
-
-            String auth = attrs.getRequest().getHeader("Authorization");
-            if (auth != null && !auth.isBlank()) {
-                template.header("Authorization", auth);
-            }
-        };
-    }
-
-    /**
-     * Feign log szint (hasznos debughoz)
-     */
-    @Bean
-    Logger.Level feignLoggerLevel() {
-        return Logger.Level.BASIC;
+    public RestClient backendRestClient(RestClient.Builder builder, GatewayProperties properties) {
+        HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(properties.connectTimeout())
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
+        requestFactory.setReadTimeout(properties.readTimeout());
+        return builder
+                .requestFactory(requestFactory)
+                .build();
     }
 }

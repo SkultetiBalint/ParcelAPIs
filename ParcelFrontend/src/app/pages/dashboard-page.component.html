@@ -1,1 +1,184 @@
-<!-- A dashboard sablonját az inline template írja le. -->
+<div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-1.5">Áttekintés</p>
+    <h1 class="text-2xl sm:text-3xl font-bold text-ink-900">
+      Üdv, <span class="text-brand-700">{{ auth.username() }}</span>!
+    </h1>
+    <p class="text-ink-600 mt-1.5 text-sm sm:text-base">Forgalom, automaták és értesítések egy helyen.</p>
+  </div>
+  <button type="button" class="btn-secondary" (click)="refresh()" [disabled]="loading()">
+    <svg [appIcon]="icons.Refresh" [size]="16"></svg>
+    Frissítés
+  </button>
+</div>
+
+@if (errorMessage(); as message) {
+  <div class="card p-4 mb-6 border-l-4 border-l-danger-500 flex items-start gap-3" role="alert">
+    <svg [appIcon]="icons.Alert" [size]="18" class="text-danger-700 flex-shrink-0 mt-0.5"></svg>
+    <div class="flex-1">
+      <p class="text-sm font-semibold text-ink-900">Az áttekintés betöltése nem sikerült</p>
+      <p class="text-sm text-ink-700 mt-0.5">{{ message }}</p>
+    </div>
+    <button type="button" class="btn-secondary !py-1.5 flex-shrink-0" (click)="refresh()" [disabled]="loading()"
+            data-testid="retry">
+      <svg [appIcon]="icons.Refresh" [size]="14"></svg> Újrapróbálás
+    </button>
+  </div>
+}
+
+@if (loading() && !summary()) {
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6" aria-busy="true" aria-label="Betöltés">
+    @for (i of [1, 2, 3, 4]; track i) {
+      <div class="card p-5">
+        <div class="skeleton h-3 w-20 mb-3"></div>
+        <div class="skeleton h-8 w-16 mb-2"></div>
+        <div class="skeleton h-3 w-24"></div>
+      </div>
+    }
+  </div>
+}
+
+@if (summary(); as s) {
+  <h2 class="sr-only">Csomagok</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <app-stat-card label="Összes csomag" [value]="s.totalParcels" [sublabel]="s.parcelsCreatedToday + ' új ma'"
+                   tone="brand" [icon]="icons.Package" />
+    <app-stat-card label="Folyamatban" [value]="s.activeParcels" sublabel="Még nem lezárt csomag" tone="accent"
+                   [icon]="icons.Truck" />
+    <app-stat-card label="Átvehető" [value]="s.readyForPickup" sublabel="Automatában várakozik" tone="success"
+                   [icon]="icons.PackageCheck" />
+    <app-stat-card label="Lejárt" [value]="s.expiredParcels" sublabel="Visszaküldésre vár" tone="danger"
+                   [icon]="icons.Warning" />
+  </div>
+
+  <h2 class="sr-only">Hálózat és ügyfelek</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <app-stat-card label="Aktív automaták" [value]="s.activeApms" tone="brand" [icon]="icons.Boxes" />
+    <app-stat-card label="Telített automaták" [value]="s.fullApms" tone="warning" [icon]="icons.Warning" />
+    <app-stat-card label="Aktív ügyfelek" [value]="s.activeClients" tone="neutral" [icon]="icons.Users" />
+    <app-stat-card label="Olvasatlan értesítés" [value]="s.unreadNotifications" sublabel="Összes ügyfélnél"
+                   tone="accent" [icon]="icons.Bell" />
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    <section class="card lg:col-span-2" aria-labelledby="traffic-title">
+      <div class="card-header">
+        <div class="flex items-center gap-2">
+          <svg [appIcon]="icons.Trend" [size]="18" class="text-brand-600"></svg>
+          <h2 id="traffic-title" class="text-base font-semibold text-ink-900">Az elmúlt 14 nap forgalma</h2>
+        </div>
+        <span class="badge-info">{{ totalLast14() }} csomag</span>
+      </div>
+      <div class="p-6">
+        <div class="flex items-end gap-1.5 h-[200px]" role="img"
+             [attr.aria-label]="'Napi új csomagok az elmúlt 14 napban, összesen ' + totalLast14()">
+          @for (bar of chartBars(); track bar.date) {
+            <div class="flex-1 flex flex-col justify-end items-center gap-1.5 h-full" [title]="bar.label + ': ' + bar.count + ' csomag'">
+              <span class="text-[10px] text-ink-600">{{ bar.count || '' }}</span>
+              <div class="w-full rounded-t-lg bg-gradient-to-t from-brand-200 to-brand-500" [style.height.px]="bar.heightPx"></div>
+              <span class="text-[10px] text-ink-600 font-medium">{{ bar.label }}</span>
+            </div>
+          }
+        </div>
+        <!-- Ugyanez táblázatként, képernyőolvasóhoz -->
+        <table class="sr-only">
+          <caption>Napi új csomagok</caption>
+          <thead><tr><th scope="col">Nap</th><th scope="col">Csomag</th></tr></thead>
+          <tbody>
+            @for (bar of chartBars(); track bar.date) {
+              <tr><td>{{ bar.date }}</td><td>{{ bar.count }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="status-title">
+      <div class="card-header">
+        <h2 id="status-title" class="text-base font-semibold text-ink-900">Állapot szerinti megoszlás</h2>
+      </div>
+      <div class="card-body space-y-3">
+        @for (entry of statusEntries(); track entry.status) {
+          <div>
+            <div class="flex items-center justify-between text-sm mb-1.5">
+              <span class="flex items-center gap-2 text-ink-700">
+                <span class="dot" [class]="statusBg(entry.status)" aria-hidden="true"></span>
+                {{ statusLabel(entry.status) }}
+              </span>
+              <span class="font-semibold text-ink-900">{{ entry.count }}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-ink-100 overflow-hidden" aria-hidden="true">
+              <div class="h-full rounded-full" [class]="statusBg(entry.status)"
+                   [style.width.%]="percentOf(entry.count, s.totalParcels)"></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="text-sm text-ink-600 text-center py-6">Még nincs csomag.</p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <section class="card" aria-labelledby="apm-title">
+      <div class="card-header">
+        <div class="flex items-center gap-2">
+          <svg [appIcon]="icons.Boxes" [size]="18" class="text-brand-600"></svg>
+          <h2 id="apm-title" class="text-base font-semibold text-ink-900">Legjobban kihasznált automaták</h2>
+        </div>
+        <a routerLink="/apms" class="link text-xs">Összes automata</a>
+      </div>
+      <ul class="divide-y divide-ink-100">
+        @for (apm of s.topApmsByUtilization; track apm.apmId) {
+          <li class="px-6 py-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-ink-900 truncate">{{ apm.name }}</p>
+                <p class="text-xs text-ink-600 truncate"><span class="font-mono">{{ apm.apmCode }}</span> • {{ apm.city }}</p>
+              </div>
+              <span class="text-sm font-bold flex-shrink-0 ml-4" [class]="utilText(apm.utilizationPercent)">
+                {{ apm.utilizationPercent | number: '1.0-1' }}%
+              </span>
+            </div>
+            <div class="h-1.5 rounded-full bg-ink-100 overflow-hidden" aria-hidden="true">
+              <div class="h-full rounded-full" [class]="utilBg(apm.utilizationPercent)"
+                   [style.width.%]="apm.utilizationPercent"></div>
+            </div>
+            <p class="text-xs text-ink-600 mt-1.5">{{ apm.currentLoad }} / {{ apm.capacity }} hely foglalt</p>
+          </li>
+        } @empty {
+          <li><app-empty-state title="Nincs aktív automata" [icon]="icons.Boxes" /></li>
+        }
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="recent-title">
+      <div class="card-header">
+        <div class="flex items-center gap-2">
+          <svg [appIcon]="icons.Clock" [size]="18" class="text-brand-600"></svg>
+          <h2 id="recent-title" class="text-base font-semibold text-ink-900">Legutóbbi csomagok</h2>
+        </div>
+        <a routerLink="/parcels" class="link text-xs">Összes csomag</a>
+      </div>
+      <ul class="divide-y divide-ink-100">
+        @for (parcel of s.recentParcels; track parcel.id) {
+          <li>
+            <a [routerLink]="['/parcels']" [queryParams]="{ select: parcel.id }"
+               class="flex items-center gap-3 px-6 py-3 hover:bg-ink-50 transition-colors">
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-semibold text-ink-900 font-mono truncate">{{ parcel.parcelNumber }}</p>
+                <p class="text-xs text-ink-600 truncate">{{ parcel.senderEmail }} → {{ parcel.receiverEmail }}</p>
+              </div>
+              <div class="text-right flex-shrink-0">
+                <app-status-badge [status]="parcel.currentStatus" />
+                <p class="text-[11px] text-ink-600 mt-1">{{ parcel.createdAt | utcDate: 'MM.dd. HH:mm' }}</p>
+              </div>
+            </a>
+          </li>
+        } @empty {
+          <li><app-empty-state title="Még nincs csomag" [icon]="icons.Package" /></li>
+        }
+      </ul>
+    </section>
+  </div>
+}

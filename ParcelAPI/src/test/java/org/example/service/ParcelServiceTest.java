@@ -1,17 +1,23 @@
 package org.example.service;
 
+import org.example.config.ParcelProperties;
 import org.example.exception.BadRequestException;
+import org.example.exception.ConflictException;
 import org.example.exception.NotFoundException;
-import org.example.mapper.ParcelMapper;
+import org.example.mapper.ParcelMapperImpl;
 import org.example.models.dto.ParcelDTOs.ParcelCreateDTO;
 import org.example.models.dto.ParcelDTOs.ParcelDeliverToApmDTO;
 import org.example.models.dto.ParcelDTOs.ParcelPickupDTO;
 import org.example.models.dto.ParcelDTOs.ParcelResponseDTO;
+import org.example.models.dto.ParcelDTOs.ParcelStatusChangeDTO;
+import org.example.models.dto.ParcelDTOs.ParcelUpdateDTO;
+import org.example.models.dto.ParcelDTOs.PickupCodeResponseDTO;
 import org.example.models.entity.Apm;
-import org.example.models.entity.Client;
 import org.example.models.entity.Parcel;
-import org.example.models.enums.ClientRoleEnum;
+import org.example.models.enums.AuditActionEnum;
 import org.example.models.enums.ClientStatusEnum;
+import org.example.models.enums.NotificationTypeEnum;
+import org.example.models.enums.OwnStatusCodeEnum;
 import org.example.models.enums.ParcelSizeCategoryEnum;
 import org.example.models.enums.ParcelStatusEnum;
 import org.example.models.enums.TrackingEventTypeEnum;
@@ -19,306 +25,436 @@ import org.example.models.repository.ApmRepository;
 import org.example.models.repository.ClientRepository;
 import org.example.models.repository.ParcelRepository;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.example.support.TestFixtures.CLOCK;
+import static org.example.support.TestFixtures.OTHER_CLIENT_ID;
+import static org.example.support.TestFixtures.RECEIVER_ID;
+import static org.example.support.TestFixtures.SENDER_ID;
+import static org.example.support.TestFixtures.admin;
+import static org.example.support.TestFixtures.apm;
+import static org.example.support.TestFixtures.client;
+import static org.example.support.TestFixtures.clientUser;
+import static org.example.support.TestFixtures.operator;
+import static org.example.support.TestFixtures.parcel;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/**
- * A {@link ParcelService} fő üzleti logikájának egységtesztjei. A repository, mapper és segéd service-ek
- * mockoltak. A pozitív és hiba útvonalakat is fedjük (pl. APM tele, érvénytelen átvételi kód, lejárt határidő).
- */
 @ExtendWith(MockitoExtension.class)
 class ParcelServiceTest {
+
+    private static final Duration PICKUP_WINDOW = Duration.ofDays(3);
+    private static final LocalDateTime NOW = LocalDateTime.now(CLOCK);
 
     @Mock private ParcelRepository parcelRepository;
     @Mock private ClientRepository clientRepository;
     @Mock private ApmRepository apmRepository;
-    @Mock private ParcelMapper parcelMapper;
     @Mock private TrackingService trackingService;
     @Mock private NotificationService notificationService;
     @Mock private AuditLogService auditLogService;
+    @Mock private ParcelExpiryService parcelExpiryService;
+    @Mock private PickupCodeGenerator pickupCodeGenerator;
 
-    @InjectMocks private ParcelService parcelService;
-
-    private Client sender;
-    private Client receiver;
-    private Apm apm;
+    private ParcelService service;
 
     @BeforeEach
-    void setup() {
-        sender = new Client();
-        sender.setId(1L);
-        sender.setEmail("sender@example.com");
-        sender.setStatus(ClientStatusEnum.ACTIVE);
-        sender.setRole(ClientRoleEnum.CLIENT);
-
-        receiver = new Client();
-        receiver.setId(2L);
-        receiver.setEmail("receiver@example.com");
-        receiver.setStatus(ClientStatusEnum.ACTIVE);
-        receiver.setRole(ClientRoleEnum.CLIENT);
-
-        apm = new Apm();
-        apm.setId(10L);
-        apm.setApmCode("APM-BP01");
-        apm.setName("Budapest 1.");
-        apm.setCapacity(20);
-        apm.setCurrentLoad(0);
-        apm.setActive(true);
+    void setUp() {
+        service = new ParcelService(parcelRepository, clientRepository, apmRepository, new ParcelMapperImpl(),
+                trackingService, notificationService, auditLogService, parcelExpiryService, pickupCodeGenerator,
+                new ParcelProperties(PICKUP_WINDOW, 60_000), CLOCK);
     }
 
-    @Test
-    @DisplayName("createParcel: érvényes adatokkal sikeresen létrehoz egy csomagot")
-    void createParcel_success() {
-        ParcelCreateDTO dto = ParcelCreateDTO.builder()
-                .parcelNumber("PCL-ABC123")
-                .senderEmail(sender.getEmail())
-                .receiverEmail(receiver.getEmail())
-                .targetApmId(apm.getId())
-                .weight(new BigDecimal("1.50"))
-                .sizeCategory(ParcelSizeCategoryEnum.SMALL)
-                .build();
-
-        when(parcelRepository.findByParcelNumberAndDeletedFalse(dto.getParcelNumber()))
-                .thenReturn(Optional.empty());
-        when(clientRepository.findByEmailAndStatus(sender.getEmail(), ClientStatusEnum.ACTIVE))
-                .thenReturn(Optional.of(sender));
-        when(clientRepository.findByEmailAndStatus(receiver.getEmail(), ClientStatusEnum.ACTIVE))
-                .thenReturn(Optional.of(receiver));
-        when(apmRepository.findByIdAndActiveTrue(apm.getId())).thenReturn(Optional.of(apm));
-
-        Parcel entity = new Parcel();
-        when(parcelMapper.toEntity(dto)).thenReturn(entity);
-        when(parcelRepository.save(any(Parcel.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(parcelMapper.toDTO(any(Parcel.class)))
-                .thenReturn(ParcelResponseDTO.builder().parcelNumber(dto.getParcelNumber()).build());
-
-        ParcelResponseDTO result = parcelService.createParcel(dto);
-
-        assertThat(result).isNotNull();
-        assertThat(result.getParcelNumber()).isEqualTo("PCL-ABC123");
-        assertThat(entity.getCurrentStatus()).isEqualTo(ParcelStatusEnum.REGISTERED);
-        assertThat(entity.getSender()).isEqualTo(sender);
-        assertThat(entity.getReceiver()).isEqualTo(receiver);
-        assertThat(entity.getTargetApm()).isEqualTo(apm);
-
-        verify(trackingService).createSystemTracking(any(Parcel.class), eq(TrackingEventTypeEnum.PARCEL_CREATED),
-                anyString(), eq("system"), eq(apm));
-        verify(notificationService).createNotification(eq(receiver), any(Parcel.class), any(), anyString(), anyString());
-        verify(auditLogService).log(eq("PARCEL"), any(), any(), eq(sender.getEmail()), anyString());
+    private Parcel stored(ParcelStatusEnum status, Apm apm) {
+        Parcel parcel = parcel(10L, status, apm);
+        when(parcelRepository.findByIdAndDeletedFalse(10L)).thenReturn(Optional.of(parcel));
+        return parcel;
     }
 
-    @Test
-    @DisplayName("createParcel: ugyanaz a feladó és címzett — BadRequest")
-    void createParcel_sameSenderAndReceiver_throws() {
-        ParcelCreateDTO dto = ParcelCreateDTO.builder()
-                .parcelNumber("PCL-XX1")
-                .senderEmail("a@a.com")
-                .receiverEmail("a@a.com")
-                .targetApmId(apm.getId())
-                .weight(BigDecimal.ONE)
-                .sizeCategory(ParcelSizeCategoryEnum.SMALL)
-                .build();
-
-        assertThatThrownBy(() -> parcelService.createParcel(dto))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("Sender and receiver");
-
-        verify(parcelRepository, never()).save(any());
+    private Parcel readyParcel(Apm apm) {
+        Parcel parcel = stored(ParcelStatusEnum.READY_FOR_PICKUP, apm);
+        parcel.setPickupCode("K7M2Q9XA");
+        parcel.setDeliveredToApmAt(NOW.minusDays(1));
+        parcel.setPickupDeadline(NOW.plusDays(2));
+        return parcel;
     }
 
-    @Test
-    @DisplayName("createParcel: meglévő csomagszám — BadRequest")
-    void createParcel_duplicateParcelNumber_throws() {
-        ParcelCreateDTO dto = ParcelCreateDTO.builder()
-                .parcelNumber("PCL-DUP")
-                .senderEmail(sender.getEmail())
-                .receiverEmail(receiver.getEmail())
-                .targetApmId(apm.getId())
-                .weight(BigDecimal.ONE)
-                .sizeCategory(ParcelSizeCategoryEnum.SMALL)
-                .build();
+    @Nested
+    class CreateParcel {
 
-        when(parcelRepository.findByParcelNumberAndDeletedFalse("PCL-DUP"))
-                .thenReturn(Optional.of(new Parcel()));
+        private ParcelCreateDTO dto(String sender, String receiver) {
+            return ParcelCreateDTO.builder()
+                    .parcelNumber("PCL-NEW001")
+                    .senderEmail(sender)
+                    .receiverEmail(receiver)
+                    .targetApmId(5L)
+                    .weight(new BigDecimal("2.40"))
+                    .sizeCategory(ParcelSizeCategoryEnum.MEDIUM)
+                    .build();
+        }
 
-        assertThatThrownBy(() -> parcelService.createParcel(dto))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("already exists");
+        @Test
+        void createsRegisteredParcel_withTrackingNotificationAndAudit() {
+            Apm apm = apm(5L, 10, 0);
+            when(parcelRepository.existsByParcelNumber("PCL-NEW001")).thenReturn(false);
+            when(clientRepository.findByEmailAndStatus("sender@example.hu", ClientStatusEnum.ACTIVE))
+                    .thenReturn(Optional.of(client(SENDER_ID, "sender@example.hu")));
+            when(clientRepository.findByEmailAndStatus("receiver@example.hu", ClientStatusEnum.ACTIVE))
+                    .thenReturn(Optional.of(client(RECEIVER_ID, "receiver@example.hu")));
+            when(apmRepository.findByIdAndActiveTrue(5L)).thenReturn(Optional.of(apm));
+            when(parcelRepository.save(any(Parcel.class))).thenAnswer(inv -> {
+                Parcel p = inv.getArgument(0);
+                p.setId(77L);
+                return p;
+            });
+
+            ParcelResponseDTO result = service.createParcel(dto(" Sender@Example.hu ", "RECEIVER@example.hu"), operator());
+
+            assertThat(result.getId()).isEqualTo(77L);
+            assertThat(result.getCurrentStatus()).isEqualTo(ParcelStatusEnum.REGISTERED);
+            assertThat(result.getSenderEmail()).isEqualTo("sender@example.hu");
+            assertThat(result.getTargetApmCode()).isEqualTo(apm.getApmCode());
+            verify(trackingService).record(any(Parcel.class), eq(TrackingEventTypeEnum.PARCEL_CREATED),
+                    anyString(), eq("operator"), eq(apm));
+            verify(notificationService).createNotification(any(), any(), eq(NotificationTypeEnum.PARCEL_CREATED),
+                    anyString(), anyString());
+            verify(auditLogService).log(eq(AuditLogService.ENTITY_PARCEL), eq(77L), eq(AuditActionEnum.CREATE),
+                    eq("operator"), anyString());
+        }
+
+        @Test
+        void rejectsSameSenderAndReceiver() {
+            assertThatThrownBy(() -> service.createParcel(dto("a@example.hu", "A@example.hu"), admin()))
+                    .isInstanceOf(BadRequestException.class);
+            verifyNoInteractions(clientRepository);
+        }
+
+        @Test
+        void rejectsDuplicateParcelNumber() {
+            when(parcelRepository.existsByParcelNumber("PCL-NEW001")).thenReturn(true);
+
+            assertThatThrownBy(() -> service.createParcel(dto("a@example.hu", "b@example.hu"), admin()))
+                    .isInstanceOf(ConflictException.class);
+        }
+
+        @Test
+        void rejectsInactiveOrUnknownApm() {
+            when(parcelRepository.existsByParcelNumber(anyString())).thenReturn(false);
+            when(clientRepository.findByEmailAndStatus(anyString(), eq(ClientStatusEnum.ACTIVE)))
+                    .thenReturn(Optional.of(client(SENDER_ID, "a@example.hu")));
+            when(apmRepository.findByIdAndActiveTrue(5L)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.createParcel(dto("a@example.hu", "b@example.hu"), admin()))
+                    .isInstanceOf(NotFoundException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.APM_NOT_FOUND);
+        }
+
+        @Test
+        void rejectsUnknownReceiver() {
+            when(parcelRepository.existsByParcelNumber(anyString())).thenReturn(false);
+            when(clientRepository.findByEmailAndStatus("a@example.hu", ClientStatusEnum.ACTIVE))
+                    .thenReturn(Optional.of(client(SENDER_ID, "a@example.hu")));
+            when(clientRepository.findByEmailAndStatus("b@example.hu", ClientStatusEnum.ACTIVE))
+                    .thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.createParcel(dto("a@example.hu", "b@example.hu"), admin()))
+                    .isInstanceOf(NotFoundException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.CLIENT_NOT_FOUND);
+        }
     }
 
-    @Test
-    @DisplayName("deliverParcelToApm: sikeres átadás — pickup kód generálódik, kihasználtság nő")
-    void deliverParcelToApm_success() {
-        Parcel parcel = baseParcel();
-        parcel.setCurrentStatus(ParcelStatusEnum.REGISTERED);
+    @Nested
+    class Visibility {
 
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
-        when(apmRepository.findByIdAndActiveTrue(apm.getId())).thenReturn(Optional.of(apm));
-        when(parcelRepository.save(any(Parcel.class))).thenAnswer(inv -> inv.getArgument(0));
-        when(parcelMapper.toDTO(any())).thenReturn(ParcelResponseDTO.builder().build());
+        @Test
+        void clientSeesOnlyOwnParcelsInList() {
+            when(parcelRepository.findAllForClient(RECEIVER_ID)).thenReturn(List.of(parcel(1L,
+                    ParcelStatusEnum.REGISTERED, apm(1L, 5, 0))));
 
-        ParcelDeliverToApmDTO dto = new ParcelDeliverToApmDTO(apm.getId(), "operator");
-        parcelService.deliverParcelToApm(parcel.getId(), dto);
+            assertThat(service.getParcels(clientUser(RECEIVER_ID))).hasSize(1);
+            verify(parcelRepository, never()).findAllByDeletedFalseOrderByCreatedAtDesc();
+        }
 
-        assertThat(parcel.getCurrentStatus()).isEqualTo(ParcelStatusEnum.READY_FOR_PICKUP);
-        assertThat(parcel.getPickupCode()).isNotNull().hasSize(8);
-        assertThat(parcel.getPickupDeadline()).isAfter(LocalDateTime.now());
-        assertThat(apm.getCurrentLoad()).isEqualTo(1);
+        @Test
+        void staffSeesAllParcels() {
+            when(parcelRepository.findAllByDeletedFalseOrderByCreatedAtDesc()).thenReturn(List.of());
+
+            assertThat(service.getParcels(operator())).isEmpty();
+            verify(parcelRepository, never()).findAllForClient(any());
+        }
+
+        @Test
+        void foreignClientGetsNotFound() {
+            stored(ParcelStatusEnum.REGISTERED, apm(1L, 5, 0));
+
+            assertThatThrownBy(() -> service.getParcel(10L, clientUser(OTHER_CLIENT_ID)))
+                    .isInstanceOf(NotFoundException.class);
+        }
+
+        @Test
+        void senderAndReceiverCanSeeParcel() {
+            stored(ParcelStatusEnum.REGISTERED, apm(1L, 5, 0));
+
+            assertThat(service.getParcel(10L, clientUser(SENDER_ID)).getId()).isEqualTo(10L);
+            assertThat(service.getParcel(10L, clientUser(RECEIVER_ID)).getId()).isEqualTo(10L);
+        }
+
+        @Test
+        void responseNeverContainsPickupCode() {
+            readyParcel(apm(1L, 5, 1));
+
+            ParcelResponseDTO dto = service.getParcel(10L, admin());
+
+            assertThat(dto).hasNoNullFieldsOrPropertiesExcept("pickedUpAt", "createdAt", "updatedAt");
+            assertThat(dto.toString()).doesNotContain("K7M2Q9XA");
+        }
     }
 
-    @Test
-    @DisplayName("deliverParcelToApm: az APM tele — APM_CAPACITY_FULL")
-    void deliverParcelToApm_capacityFull_throws() {
-        Parcel parcel = baseParcel();
-        parcel.setCurrentStatus(ParcelStatusEnum.REGISTERED);
-        apm.setCurrentLoad(20);
+    @Nested
+    class PickupCode {
 
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
-        when(apmRepository.findByIdAndActiveTrue(apm.getId())).thenReturn(Optional.of(apm));
+        @Test
+        void receiverGetsCodeWhenReady() {
+            readyParcel(apm(1L, 5, 1));
 
-        ParcelDeliverToApmDTO dto = new ParcelDeliverToApmDTO(apm.getId(), "operator");
-        assertThatThrownBy(() -> parcelService.deliverParcelToApm(parcel.getId(), dto))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("capacity is full");
+            PickupCodeResponseDTO dto = service.getPickupCode(10L, clientUser(RECEIVER_ID));
 
-        assertThat(parcel.getCurrentStatus()).isEqualTo(ParcelStatusEnum.REGISTERED);
-        verify(parcelRepository, never()).save(any());
+            assertThat(dto.getPickupCode()).isEqualTo("K7M2Q9XA");
+            assertThat(dto.getApmCode()).isEqualTo("APM-T1");
+        }
+
+        @Test
+        void senderCannotGetCode() {
+            readyParcel(apm(1L, 5, 1));
+
+            assertThatThrownBy(() -> service.getPickupCode(10L, clientUser(SENDER_ID)))
+                    .isInstanceOf(NotFoundException.class);
+        }
+
+        @Test
+        void noCodeBeforeDelivery() {
+            stored(ParcelStatusEnum.IN_TRANSIT, apm(1L, 5, 0));
+
+            assertThatThrownBy(() -> service.getPickupCode(10L, clientUser(RECEIVER_ID)))
+                    .isInstanceOf(BadRequestException.class);
+        }
     }
 
-    @Test
-    @DisplayName("deliverParcelToApm: már átvett csomag — INVALID_STATUS_TRANSITION")
-    void deliverParcelToApm_alreadyPickedUp_throws() {
-        Parcel parcel = baseParcel();
-        parcel.setCurrentStatus(ParcelStatusEnum.PICKED_UP);
+    @Nested
+    class TransportStatus {
 
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
-        when(apmRepository.findByIdAndActiveTrue(apm.getId())).thenReturn(Optional.of(apm));
+        @Test
+        void registeredToInTransit() {
+            stored(ParcelStatusEnum.REGISTERED, apm(1L, 5, 0));
 
-        ParcelDeliverToApmDTO dto = new ParcelDeliverToApmDTO(apm.getId(), "operator");
-        assertThatThrownBy(() -> parcelService.deliverParcelToApm(parcel.getId(), dto))
-                .isInstanceOf(BadRequestException.class);
+            ParcelResponseDTO dto = service.changeTransportStatus(10L,
+                    new ParcelStatusChangeDTO(ParcelStatusEnum.IN_TRANSIT), operator());
+
+            assertThat(dto.getCurrentStatus()).isEqualTo(ParcelStatusEnum.IN_TRANSIT);
+            verify(trackingService).record(any(), eq(TrackingEventTypeEnum.IN_TRANSIT), anyString(),
+                    eq("operator"), isNull());
+            verify(auditLogService).log(anyString(), eq(10L), eq(AuditActionEnum.STATUS_CHANGE), eq("operator"),
+                    anyString());
+        }
+
+        @Test
+        void onlyTransportStatusesAllowedOnThisEndpoint() {
+            assertThatThrownBy(() -> service.changeTransportStatus(10L,
+                    new ParcelStatusChangeDTO(ParcelStatusEnum.PICKED_UP), operator()))
+                    .isInstanceOf(BadRequestException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION);
+            verifyNoInteractions(parcelRepository);
+        }
+
+        @Test
+        void backwardsTransitionRejected() {
+            stored(ParcelStatusEnum.AT_DEPOT, apm(1L, 5, 0));
+
+            assertThatThrownBy(() -> service.changeTransportStatus(10L,
+                    new ParcelStatusChangeDTO(ParcelStatusEnum.IN_TRANSIT), operator()))
+                    .isInstanceOf(BadRequestException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION);
+        }
     }
 
-    @Test
-    @DisplayName("pickupParcel: sikeres átvétel — státusz PICKED_UP, kihasználtság csökken")
-    void pickupParcel_success() {
-        Parcel parcel = baseParcel();
-        parcel.setCurrentStatus(ParcelStatusEnum.READY_FOR_PICKUP);
-        parcel.setPickupCode("ABCD1234");
-        parcel.setPickupDeadline(LocalDateTime.now().plusDays(1));
-        apm.setCurrentLoad(5);
+    @Nested
+    class DeliverToApm {
 
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
-        when(parcelRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-        when(parcelMapper.toDTO(any())).thenReturn(ParcelResponseDTO.builder().build());
+        @Test
+        void occupiesSlotGeneratesCodeAndDeadline() {
+            Parcel parcel = stored(ParcelStatusEnum.AT_DEPOT, apm(1L, 5, 0));
+            Apm target = apm(2L, 5, 4);
+            when(apmRepository.findByIdAndActiveTrue(2L)).thenReturn(Optional.of(target));
+            when(pickupCodeGenerator.generate()).thenReturn("ABCD2345");
 
-        ParcelPickupDTO dto = new ParcelPickupDTO("ABCD1234", "client");
-        parcelService.pickupParcel(parcel.getId(), dto);
+            ParcelResponseDTO dto = service.deliverParcelToApm(10L, new ParcelDeliverToApmDTO(2L), operator());
 
-        assertThat(parcel.getCurrentStatus()).isEqualTo(ParcelStatusEnum.PICKED_UP);
-        assertThat(parcel.getPickedUpAt()).isNotNull();
-        assertThat(apm.getCurrentLoad()).isEqualTo(4);
+            assertThat(dto.getCurrentStatus()).isEqualTo(ParcelStatusEnum.READY_FOR_PICKUP);
+            assertThat(dto.getTargetApmId()).isEqualTo(2L);
+            assertThat(target.getCurrentLoad()).isEqualTo(5);
+            assertThat(parcel.getPickupCode()).isEqualTo("ABCD2345");
+            assertThat(parcel.getDeliveredToApmAt()).isEqualTo(NOW);
+            assertThat(parcel.getPickupDeadline()).isEqualTo(NOW.plus(PICKUP_WINDOW));
+            verify(notificationService).createNotification(eq(parcel.getReceiver()), eq(parcel),
+                    eq(NotificationTypeEnum.PARCEL_READY_FOR_PICKUP), anyString(), anyString());
+        }
+
+        @Test
+        void fullApmRejected() {
+            stored(ParcelStatusEnum.AT_DEPOT, apm(1L, 5, 0));
+            when(apmRepository.findByIdAndActiveTrue(2L)).thenReturn(Optional.of(apm(2L, 3, 3)));
+
+            assertThatThrownBy(() -> service.deliverParcelToApm(10L, new ParcelDeliverToApmDTO(2L), operator()))
+                    .isInstanceOf(BadRequestException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.APM_CAPACITY_FULL);
+            verifyNoInteractions(pickupCodeGenerator);
+        }
+
+        @Test
+        void alreadyDeliveredParcelRejected() {
+            readyParcel(apm(1L, 5, 1));
+
+            assertThatThrownBy(() -> service.deliverParcelToApm(10L, new ParcelDeliverToApmDTO(1L), operator()))
+                    .isInstanceOf(BadRequestException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION);
+        }
     }
 
-    @Test
-    @DisplayName("pickupParcel: helytelen kód — INVALID_PICKUP_CODE")
-    void pickupParcel_wrongCode_throws() {
-        Parcel parcel = baseParcel();
-        parcel.setCurrentStatus(ParcelStatusEnum.READY_FOR_PICKUP);
-        parcel.setPickupCode("CORRECT");
-        parcel.setPickupDeadline(LocalDateTime.now().plusDays(1));
+    @Nested
+    class Pickup {
 
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
+        @Test
+        void receiverPicksUpWithCorrectCode_caseInsensitive() {
+            Apm apm = apm(1L, 5, 3);
+            Parcel parcel = readyParcel(apm);
 
-        ParcelPickupDTO dto = new ParcelPickupDTO("WRONG", "client");
-        assertThatThrownBy(() -> parcelService.pickupParcel(parcel.getId(), dto))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("Invalid pickup code");
+            ParcelResponseDTO dto = service.pickupParcel(10L, new ParcelPickupDTO("k7m2q9xa"),
+                    clientUser(RECEIVER_ID));
+
+            assertThat(dto.getCurrentStatus()).isEqualTo(ParcelStatusEnum.PICKED_UP);
+            assertThat(parcel.getPickedUpAt()).isEqualTo(NOW);
+            assertThat(apm.getCurrentLoad()).isEqualTo(2);
+            verify(notificationService).createNotification(eq(parcel.getSender()), eq(parcel),
+                    eq(NotificationTypeEnum.PICKUP_CONFIRMED), anyString(), anyString());
+            verify(auditLogService).log(anyString(), eq(10L), eq(AuditActionEnum.PICKUP), eq("client2"), anyString());
+        }
+
+        @Test
+        void wrongCodeRejected_andNothingChanges() {
+            Apm apm = apm(1L, 5, 3);
+            Parcel parcel = readyParcel(apm);
+
+            assertThatThrownBy(() -> service.pickupParcel(10L, new ParcelPickupDTO("WRONG123"), operator()))
+                    .isInstanceOf(BadRequestException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.INVALID_PICKUP_CODE);
+            assertThat(parcel.getCurrentStatus()).isEqualTo(ParcelStatusEnum.READY_FOR_PICKUP);
+            assertThat(apm.getCurrentLoad()).isEqualTo(3);
+        }
+
+        @Test
+        void senderCannotPickUp() {
+            readyParcel(apm(1L, 5, 1));
+
+            assertThatThrownBy(() -> service.pickupParcel(10L, new ParcelPickupDTO("K7M2Q9XA"),
+                    clientUser(SENDER_ID)))
+                    .isInstanceOf(NotFoundException.class);
+        }
+
+        @Test
+        void overdueParcelIsExpiredInSeparateTransaction() {
+            Parcel parcel = readyParcel(apm(1L, 5, 1));
+            parcel.setPickupDeadline(NOW.minusMinutes(1));
+
+            assertThatThrownBy(() -> service.pickupParcel(10L, new ParcelPickupDTO("K7M2Q9XA"),
+                    clientUser(RECEIVER_ID)))
+                    .isInstanceOf(BadRequestException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.PICKUP_DEADLINE_EXPIRED);
+            verify(parcelExpiryService).expireIfOverdue(10L);
+        }
+
+        @Test
+        void notReadyParcelRejected() {
+            stored(ParcelStatusEnum.IN_TRANSIT, apm(1L, 5, 0));
+
+            assertThatThrownBy(() -> service.pickupParcel(10L, new ParcelPickupDTO("K7M2Q9XA"), operator()))
+                    .isInstanceOf(BadRequestException.class)
+                    .extracting("errorCode").isEqualTo(OwnStatusCodeEnum.INVALID_STATUS_TRANSITION);
+        }
     }
 
-    @Test
-    @DisplayName("pickupParcel: lejárt határidő — átállítja EXPIRED-re és hibát dob")
-    void pickupParcel_expired_setsExpiredAndThrows() {
-        Parcel parcel = baseParcel();
-        parcel.setCurrentStatus(ParcelStatusEnum.READY_FOR_PICKUP);
-        parcel.setPickupCode("CODE");
-        parcel.setPickupDeadline(LocalDateTime.now().minusDays(1));
+    @Nested
+    class ReturnUpdateDelete {
 
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
-        when(parcelRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        @Test
+        void expiredParcelReturnedToSender() {
+            Parcel parcel = stored(ParcelStatusEnum.EXPIRED, apm(1L, 5, 0));
 
-        ParcelPickupDTO dto = new ParcelPickupDTO("CODE", "client");
-        assertThatThrownBy(() -> parcelService.pickupParcel(parcel.getId(), dto))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("expired");
+            assertThat(service.returnToSender(10L, operator()).getCurrentStatus())
+                    .isEqualTo(ParcelStatusEnum.RETURNED);
+            verify(notificationService).createNotification(eq(parcel.getSender()), eq(parcel),
+                    eq(NotificationTypeEnum.PARCEL_RETURNED), anyString(), anyString());
+        }
 
-        assertThat(parcel.getCurrentStatus()).isEqualTo(ParcelStatusEnum.EXPIRED);
-        verify(parcelRepository, times(1)).save(parcel);
-    }
+        @Test
+        void readyParcelCannotBeReturned() {
+            readyParcel(apm(1L, 5, 1));
 
-    @Test
-    @DisplayName("pickupParcel: nem READY_FOR_PICKUP státusz — INVALID_STATUS_TRANSITION")
-    void pickupParcel_wrongStatus_throws() {
-        Parcel parcel = baseParcel();
-        parcel.setCurrentStatus(ParcelStatusEnum.REGISTERED);
+            assertThatThrownBy(() -> service.returnToSender(10L, operator()))
+                    .isInstanceOf(BadRequestException.class);
+        }
 
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
+        @Test
+        void updateAllowedBeforeDelivery() {
+            Parcel parcel = stored(ParcelStatusEnum.REGISTERED, apm(1L, 5, 0));
+            ParcelUpdateDTO dto = ParcelUpdateDTO.builder().weight(new BigDecimal("4.00")).build();
 
-        ParcelPickupDTO dto = new ParcelPickupDTO("CODE", "client");
-        assertThatThrownBy(() -> parcelService.pickupParcel(parcel.getId(), dto))
-                .isInstanceOf(BadRequestException.class)
-                .hasMessageContaining("not ready");
-    }
+            service.updateParcel(10L, dto, operator());
 
-    @Test
-    @DisplayName("getParcelById: nem létező — NotFoundException")
-    void getParcelById_notFound() {
-        when(parcelRepository.findByIdAndDeletedFalse(anyLong())).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> parcelService.getParcelById(99L))
-                .isInstanceOf(NotFoundException.class);
-    }
+            assertThat(parcel.getWeight()).isEqualByComparingTo("4.00");
+            assertThat(parcel.getSizeCategory()).isEqualTo(ParcelSizeCategoryEnum.SMALL);
+        }
 
-    @Test
-    @DisplayName("deleteParcel: soft-delete — deleted=true, audit log írás")
-    void deleteParcel_softDeletes() {
-        Parcel parcel = baseParcel();
-        when(parcelRepository.findByIdAndDeletedFalse(parcel.getId())).thenReturn(Optional.of(parcel));
-        when(parcelRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        @Test
+        void updateRejectedAfterDelivery() {
+            readyParcel(apm(1L, 5, 1));
 
-        parcelService.deleteParcel(parcel.getId());
+            assertThatThrownBy(() -> service.updateParcel(10L, ParcelUpdateDTO.builder().build(), operator()))
+                    .isInstanceOf(BadRequestException.class);
+        }
 
-        assertThat(parcel.isDeleted()).isTrue();
-        verify(auditLogService).log(eq("PARCEL"), eq(parcel.getId()), any(), eq("system"), anyString());
-    }
+        @Test
+        void onlyRegisteredParcelCanBeDeleted() {
+            Parcel parcel = stored(ParcelStatusEnum.REGISTERED, apm(1L, 5, 0));
 
-    private Parcel baseParcel() {
-        Parcel p = new Parcel();
-        p.setId(100L);
-        p.setParcelNumber("PCL-TEST");
-        p.setSender(sender);
-        p.setReceiver(receiver);
-        p.setTargetApm(apm);
-        p.setSizeCategory(ParcelSizeCategoryEnum.SMALL);
-        p.setWeight(BigDecimal.ONE);
-        return p;
+            service.deleteParcel(10L, admin());
+
+            assertThat(parcel.isDeleted()).isTrue();
+            verify(auditLogService).log(anyString(), eq(10L), eq(AuditActionEnum.DELETE), eq("admin"), anyString());
+        }
+
+        @Test
+        void inTransitParcelCannotBeDeleted() {
+            Parcel parcel = stored(ParcelStatusEnum.IN_TRANSIT, apm(1L, 5, 0));
+
+            assertThatThrownBy(() -> service.deleteParcel(10L, admin())).isInstanceOf(BadRequestException.class);
+            assertThat(parcel.isDeleted()).isFalse();
+        }
     }
 }

@@ -1,0 +1,12 @@
+flowchart LR
+    dev["Fejlesztői gép<br/><i>docker compose up (demo profil)<br/>vagy mvnw / ng serve</i>"]
+    ci["GitHub Actions<br/><i>backend-ci, frontend-ci, system-ci (compose + füstteszt + Trivy), terraform</i>"]
+    subgraph prod["Hetzner Cloud – CPX11 VM (Ubuntu 24.04), Terraform"]
+        fw["Hetzner tűzfal + ufw<br/><i>80/443 mindenkinek, 22 csak admin IP</i>"]
+        compose["docker compose -f compose.yaml -f compose.prod.yaml<br/>web · gateway · parcel-api · db"]
+        backup["cron: scripts/backup-db.sh<br/><i>napi pg_dump, 14 nap</i>"]
+    end
+    dev -->|"git push"| ci
+    ci -->|"zöld main → git tag (vX.Y.Z)"| prod
+    fw --> compose
+    backup --> compose

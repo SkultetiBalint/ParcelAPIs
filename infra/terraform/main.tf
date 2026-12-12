@@ -14,7 +14,7 @@ resource "hcloud_ssh_key" "admin" {
 }
 
 # -----------------------------------------------------------------------------
-# Tűzfal — csak HTTP, HTTPS és SSH (admin IP-ről) engedélyezett
+# Tűzfal — csak HTTP, HTTPS (és HTTP/3) mindenkinek, SSH csak az admin IP-ről
 # -----------------------------------------------------------------------------
 resource "hcloud_firewall" "app_fw" {
   name = "parcelapi-firewall"
@@ -39,6 +39,13 @@ resource "hcloud_firewall" "app_fw" {
     port       = "443"
     source_ips = ["0.0.0.0/0", "::/0"]
   }
+
+  rule {
+    direction  = "in"
+    protocol   = "udp"
+    port       = "443"
+    source_ips = ["0.0.0.0/0", "::/0"]
+  }
 }
 
 # -----------------------------------------------------------------------------
@@ -47,17 +54,20 @@ resource "hcloud_firewall" "app_fw" {
 resource "hcloud_server" "app" {
   name        = "parcelapi-${var.environment}"
   server_type = var.server_type
-  image       = "ubuntu-22.04"
+  image       = "ubuntu-24.04"
   location    = var.hcloud_location
   ssh_keys    = [hcloud_ssh_key.admin.id]
 
   firewall_ids = [hcloud_firewall.app_fw.id]
 
   user_data = templatefile("${path.module}/cloud-init.yaml", {
-    db_password    = var.db_password
-    jwt_secret     = var.jwt_secret
-    admin_password = var.admin_password
-    domain_name    = var.domain_name
+    db_password              = var.db_password
+    jwt_secret               = var.jwt_secret
+    bootstrap_admin_username = var.bootstrap_admin_username
+    bootstrap_admin_password = var.bootstrap_admin_password
+    domain_name              = var.domain_name
+    repository_url           = var.repository_url
+    repository_ref           = var.repository_ref
   })
 
   labels = {

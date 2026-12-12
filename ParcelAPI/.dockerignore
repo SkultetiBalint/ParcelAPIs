@@ -1,77 +1,8 @@
-# Java build output
-/target/
-*.class
-
-# IDE and editor folders/files
+target/
 .idea/
 .vscode/
 *.iml
-*.swp
-*.swo
-
-# Build outputs (other languages/tools)
-dist/
-build/
-out/
-
-# Test sources (do not include in image)
-src/test/
-test/
-tests/
-
-# Logs and debug files
-logs/
 *.log
-
-# Version control
-.git/
-.gitignore
-.svn/
-.hg/
-
-# Environment and secrets
-.env*
-*.env
-*.pem
-*.key
-*.crt
-
-# Local/temporary files and folders
-tmp/
-temp/
-.local/
-local/
-*.tmp
-
-# Documentation
-README*
-*.md
-docs/
-
-# Docker and Compose files (except main DockerFile)
-Dockerfile*
-docker-compose*
-
-# Python cache (in case of scripts)
-__pycache__/
-*.pyc
-*.pyo
-.pytest_cache/
-.coverage
-
-# Node.js (in case of scripts)
-node_modules/
-npm-debug.log
-yarn-debug.log
-
-# Go (in case of scripts)
-/vendor/
-*.test
-.go-cache/
-
-# Exclude Maven wrapper jar and scripts from ignore (needed for build)
-!mvnw
-!mvnw.cmd
-
-# Exclude Maven wrapper directory (needed for build)
-!.mvn/
+logs/
+.env
+.env.*

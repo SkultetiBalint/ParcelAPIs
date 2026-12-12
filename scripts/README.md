@@ -1,47 +1,38 @@
-# Smoke teszt szkriptek
-
-A `deploy/target.yaml` smoke specifikáció megvalósításai különböző futtatókhoz:
+# Szkriptek
 
 | Fájl | Mire való |
 |---|---|
-| `smoke.yaml` | Deklaratív YAML smoke spec — bármilyen YAML-alapú HTTP runner futtathatja |
-| `smoke.http` | VS Code REST Client / IntelliJ HTTP Client formátum — interaktív futtatás |
-| `smoke.sh` | Egyszerű bash + curl változat — CI-ben és lokálisan is fut |
+| `smoke.sh` | Füstteszt a teljes, futó rendszeren (web → gateway → backend → adatbázis). CI-ben és élesítés után is fut. |
+| `smoke.yaml` | Ugyanezek a lépések deklaratív formában (dokumentáció, más futtatókhoz). |
+| `smoke.http` | Kézi API-próbák VS Code REST Client / IntelliJ HTTP Client eszközzel. |
+| `backup-db.sh` | Tömörített adatbázis-mentés a futó `db` konténerből, megőrzési idővel (élesben napi cron). |
 
-## Futtatás lokálisan
+## Füstteszt
 
 ```bash
-# A backend és gateway fusson (lásd deploy/target.yaml `serve` blokk)
-chmod +x scripts/smoke.sh
-./scripts/smoke.sh
+cp .env.example .env            # töltsd ki (demó profil)
+docker compose up -d --build
+./scripts/smoke.sh http://localhost:8080
 ```
 
-Várt kimenet (5/5 sikeres):
+Várt kimenet (részlet):
 
 ```
-── ParcelAPI smoke teszt ──
-Backend:  http://localhost:8081
-Gateway:  http://localhost:8082
-
-  ✓ Backend /actuator/health (HTTP 200)
-  ✓ Backend /v3/api-docs (HTTP 200)
-  ✓ Gateway login sikeres (token kinyerve)
-  ✓ Hitelesített dashboard endpoint (HTTP 200)
-  ✓ Validációs hiba (400 várt) (HTTP 400)
-
-Eredmény: 5 sikeres, 0 sikertelen
+── ParcelAPI füstteszt: http://localhost:8080 ──
+  ✓ Felület (index.html) (HTTP 200)
+  ✓ Publikus statisztika (HTTP 200)
+  ✓ Token nélkül védett végpont (HTTP 401)
+  ...
+Eredmény: 15 sikeres, 0 hibás
 ```
 
-## Futtatás CI-ben
+Élesben (demó fiókok nélkül) a bejelentkezési adatokat környezeti változóban kell
+megadni: `SMOKE_ADMIN_USER`, `SMOKE_ADMIN_PASSWORD`, `SMOKE_CLIENT_USER`, `SMOKE_CLIENT_PASSWORD`.
 
-A GitHub Actions workflow (`.github/workflows/ci.yml`) az alábbiakat csinálja:
-1. Felépíti a Docker compose-t (`docker compose -f docker-compose.prod.yaml up -d`)
-2. Vár 45 mp-et (lásd `target.yaml` `startup_grace_seconds`)
-3. Futtatja `./scripts/smoke.sh http://localhost:8081 http://localhost:8082`
-4. Ha bármi failel, a CI piros lesz
+## Mentés
 
-## Mérés (NFR-2)
+```bash
+./scripts/backup-db.sh /opt/parcelapi/backups 14
+```
 
-A `docs/spec/product_spec_v0.2.md` előírja, hogy a smoke pass arány **≥ 95%** legyen
-a CI utolsó 10 futása alatt. Ez a GitHub Actions UI-jából kiolvasható, vagy
-egy egyszerű SQL-szerű `gh run list --workflow=ci.yml --limit 10` paranccsal.
+Visszaállítás és a mentések ellenőrzése: `docs/05_security_ops/deploy_runbook.md`.

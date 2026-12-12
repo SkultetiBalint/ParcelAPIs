@@ -1,78 +1,68 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiErrorResponse } from '../models';
 
-/**
- * HTTP státusz kódhoz tartozó, felhasználónak szóló magyar fallback üzenet.
- * Soha nem használjuk a böngésző `statusText`-jét, mert XHR-en mindig "OK"-ot ad — nem informatív.
- */
-function statusFallback(status: number): string {
+/** HTTP státuszhoz tartozó magyar üzenet, ha a válasz nem az egységes hibaszerkezet. */
+export function statusFallback(status: number): string {
   switch (status) {
-    case 0:   return 'Nem sikerült elérni a szervert. Ellenőrizd a kapcsolatot.';
-    case 400: return 'Hibás kérés.';
-    case 401: return 'Hitelesítés szükséges. Jelentkezz be újra.';
-    case 403: return 'Nincs jogosultságod ehhez a művelethez.';
-    case 404: return 'A keresett rekord nem található.';
-    case 405: return 'A művelet nem támogatott.';
-    case 408: return 'Időtúllépés a kérésnél.';
-    case 409: return 'Ütközés — a rekord már létezik.';
-    case 415: return 'Nem támogatott adatformátum.';
-    case 422: return 'Érvénytelen adat.';
-    case 429: return 'Túl sok kérés rövid időn belül. Próbáld később.';
-    case 500: return 'Szerverhiba történt. Kérlek próbáld meg újra.';
-    case 502: return 'A szerver hibás választ adott (gateway).';
-    case 503: return 'A szolgáltatás átmenetileg nem elérhető.';
-    case 504: return 'Időtúllépés a szerver oldalán.';
-    default:  return status >= 500
-      ? `Szerverhiba (${status}).`
-      : status >= 400
-        ? `Hibás kérés (${status}).`
-        : `Ismeretlen hiba (${status}).`;
+    case 0:
+      return 'Nem sikerült elérni a szervert. Ellenőrizd a kapcsolatot.';
+    case 400:
+      return 'Hibás kérés.';
+    case 401:
+      return 'Lejárt a munkamenet. Jelentkezz be újra.';
+    case 403:
+      return 'Nincs jogosultságod ehhez a művelethez.';
+    case 404:
+      return 'A keresett adat nem található.';
+    case 409:
+      return 'A művelet ütközik a meglévő adatokkal.';
+    case 413:
+      return 'A kérés túl nagy.';
+    case 429:
+      return 'Túl sok kérés rövid időn belül. Próbáld újra később.';
+    case 502:
+    case 503:
+      return 'A szolgáltatás átmenetileg nem érhető el.';
+    case 504:
+      return 'A szolgáltatás nem válaszolt időben.';
+    default:
+      return status >= 500 ? 'Váratlan szerverhiba történt.' : `Hibás kérés (${status}).`;
   }
 }
 
-/**
- * Egységesen formázza a backendtől érkező hibát egy felhasználónak szóló üzenetté.
- * A backend ErrorResponseDTO struktúráját ismeri (httpStatusCode, ownStatusCode,
- * message, fieldErrors). Ha az érkező hiba nem ezen formátumú, státusz alapú magyar
- * fallbackot ad — soha nem mutatja a böngésző "OK" statusText-jét.
- */
-export function extractApiErrorMessage(err: unknown, fallback = 'Váratlan hiba történt'): string {
-  if (err instanceof HttpErrorResponse) {
-    const body = err.error as ApiErrorResponse | string | null;
-    if (body && typeof body === 'object') {
-      // mezőszintű hibák kibontása
-      if (body.fieldErrors && body.fieldErrors.length > 0) {
-        return body.fieldErrors.map((f) => f.message).join(' • ');
-      }
-      if (body.message) {
-        return body.message;
-      }
-    }
-    if (typeof body === 'string' && body.trim().length > 0) {
-      return body;
-    }
-    return statusFallback(err.status);
+function errorBody(err: unknown): ApiErrorResponse | null {
+  if (err instanceof HttpErrorResponse && err.error && typeof err.error === 'object') {
+    const body = err.error as Partial<ApiErrorResponse>;
+    return typeof body.message === 'string' ? (body as ApiErrorResponse) : null;
   }
-  if (err instanceof Error) {
-    return err.message || fallback;
+  return null;
+}
+
+/**
+ * Felhasználónak szóló üzenet egy API-hibából. Az egységes hibaszerkezet
+ * (ParcelAPI, gateway) üzenetét adja vissza, egyébként a státusz szerinti szöveget.
+ */
+export function extractApiErrorMessage(err: unknown, fallback = 'Váratlan hiba történt.'): string {
+  const body = errorBody(err);
+  if (body) {
+    return body.message;
+  }
+  if (err instanceof HttpErrorResponse) {
+    return statusFallback(err.status);
   }
   return fallback;
 }
 
-/**
- * Visszaadja a backend mezőszintű validációs hibáinak térképét (mező → üzenet).
- */
+/** A hibához tartozó kérésazonosító (ha van), hibabejelentéshez. */
+export function extractRequestId(err: unknown): string | null {
+  return errorBody(err)?.requestId ?? null;
+}
+
+/** Mezőszintű validációs hibák: mezőnév → üzenet. */
 export function extractFieldErrors(err: unknown): Record<string, string> {
-  if (!(err instanceof HttpErrorResponse)) {
-    return {};
+  const result: Record<string, string> = {};
+  for (const fieldError of errorBody(err)?.fieldErrors ?? []) {
+    result[fieldError.field] ??= fieldError.message;
   }
-  const body = err.error as ApiErrorResponse | null;
-  if (!body || !body.fieldErrors) {
-    return {};
-  }
-  const map: Record<string, string> = {};
-  for (const fe of body.fieldErrors) {
-    map[fe.field] = fe.message;
-  }
-  return map;
+  return result;
 }
