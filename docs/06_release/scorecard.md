@@ -11,7 +11,7 @@
 |---|---|---|---|
 | Futtathatóság: a quickstart alapján indul | Igen (helyben) | [README](../../README.md#gyorsindítás-kb-10-perc), `system-ci.yml` | a 15 perces próba szűz gépen még hátravan ([V-16](../07_ai/verification_log.md)) |
 | CI zöld a main ágon | Még nem | – | az első push után: link ide és a [test_report.md](../04_quality/test_report.md)-be |
-| Nincs titok a repóban | Igen (kézi audit) | `.env.example`, `.gitignore`, Trivy secret-scan a `system-ci.yml`-ben | a Trivy-futás eredménye a CI után kerül ide |
+| Nincs titok a repóban | Igen (kézi audit) | `.env.example`, `.gitignore`, Trivy secret-scan a `system-ci.yml`-ben | Trivy első futása (2026-12-12): titok 0 – [verification_log V-24](../07_ai/verification_log.md) |
 | Legalább 30 automata teszt | Igen | [test_report.md](../04_quality/test_report.md): 308 teszteset + 15 füstteszt-ellenőrzés | – |
 | AI átláthatóság | Igen | [07_ai](../07_ai/) | – |
 
@@ -92,7 +92,7 @@
 | 3 | Fenyegetésmodell 6+ tétellel, beépített mitigációkkal | 1 | 3 | [threat_model.md](../05_security_ops/threat_model.md) (11 tétel) |
 | 2 | Titokkezelés + scan-bizonyíték | 0,5 | 1 | `.env.example`; a Trivy-futás linkje hiányzik |
 | 2 | AuthN/AuthZ dokumentálva és tesztelve | 1 | 2 | [api.md](../03_design/api.md#jogosultsági-mátrix), `SecurityIT` (27 eset) |
-| 2 | Függőség-sérülékenység ellenőrzés + kezelési terv | 0,5 | 1 | Trivy, Dependabot beállítva; az első futás eredménye hiányzik |
+| 2 | Függőség-sérülékenység ellenőrzés + kezelési terv | 0,5 | 1 | Trivy, Dependabot beállítva; az első futás (2026-12-12) 6 HIGH függőség- és 1 Dockerfile-találatot adott, javítva (Spring Boot 3.5.16, pgjdbc 42.7.15, nem root web-konténer) – [V-24](../07_ai/verification_log.md); a zöld futás linkje hiányzik |
 | 1 | Privacy és licenc | 0,5 | 0,5 | [privacy_licensing.md](../05_security_ops/privacy_licensing.md) – a projekt saját licence még nincs kiválasztva |
 | | **Összesen** | | **7,5** | |
 

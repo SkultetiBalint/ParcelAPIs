@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.7</version>
+        <version>3.5.16</version>
         <relativePath/>
     </parent>
 
@@ -27,6 +27,9 @@
         <jacoco.version>0.8.13</jacoco.version>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
         <checkstyle.version>10.21.4</checkstyle.version>
+        <!-- A Spring Boot 3.5.16 a pgjdbc 42.7.11-et hozná; a CVE-2026-54291 (SCRAM-SHA-256-PLUS
+             visszaminősítés) javítása a 42.7.12-ben van, ezért felülírjuk (Trivy, 2026-12-12). -->
+        <postgresql.version>42.7.15</postgresql.version>
         <!-- Integrációs tesztek csak a verify fázisban futnak (failsafe), lásd docs/04_quality/test_strategy.md -->
         <skipITs>false</skipITs>
     </properties>
