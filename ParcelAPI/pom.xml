@@ -26,7 +26,7 @@
         <springdoc.version>2.8.9</springdoc.version>
         <jacoco.version>0.8.13</jacoco.version>
         <checkstyle-plugin.version>3.6.0</checkstyle-plugin.version>
-        <checkstyle.version>10.21.4</checkstyle.version>
+        <checkstyle.version>14.5.0</checkstyle.version>
         <!-- Integrációs tesztek csak a verify fázisban futnak (failsafe), lásd docs/04_quality/test_strategy.md -->
         <skipITs>false</skipITs>
     </properties>
