@@ -24,8 +24,7 @@ backups/
 # IDE / OS
 .idea/
 *.iml
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/
 .DS_Store
 Thumbs.db
 

@@ -27,13 +27,13 @@
 | T8 | Denial of service | nagy kéréstörzs, lassú backend, sok kérés | elérhetetlenség | közepes | méretkorlát 1 MB (Caddy, gateway 413), időkorlátok (gateway 2 s / 15 s), konténer-újraindítás, Docker naplóforgatás | volumetrikus támadás ellen nincs védelem (CDN/WAF nincs) | `GatewayProxyTest.tooLargeBody…`, `…slowBackend_is504` |
 | T9 | Repudiation | egy művelet végrehajtója nem bizonyítható | vita, visszaélés | alacsony | auditnapló minden módosító műveletről a **token szerinti** felhasználóval (a kliens nem adhatja meg); nyomkövetés `createdBy` | az admin közvetlen DB-hozzáféréssel módosíthat | `ParcelLifecycleIT` (audit és `createdBy` ellenőrzése) |
 | T10 | Spoofing | hamis `X-Forwarded-For` a bejelentkezési korlát megkerülésére | korlát kijátszása | közepes | a kliens IP-t a Tomcat RemoteIpValve határozza meg, csak belső proxytól fogad el fejlécet (`server.forward-headers-strategy=native`, `ClientIpResolver`) | – | `AuthIT` (IP szerinti korlát) |
-| T11 | Tampering | sérülékeny függőség | ismert támadás | közepes | Dependabot heti frissítés, Trivy (kritikus/magas → CI bukik), frissített főverziók (Spring Boot 3.5 – a 3.x utolsó ága, Angular 22); a Spring Boot 4.x-re váltás tervezett ([tech_debt.md](../02_architecture/tech_debt.md)) | 0-day | `system-ci.yml` |
+| T11 | Tampering | sérülékeny függőség | ismert támadás | közepes | Dependabot heti frissítés, Trivy (kritikus/magas → CI bukik), frissített főverziók (Spring Boot 3.5 – a 3.x utolsó ága, Angular 22); a Spring Boot 4.x-re váltás tervezett ([tech_debt.md](../02_architecture/tech_debt.md)) | 0-day | `system-ci.yml`; az első Trivy-futás 6 magas kockázatú találata javítva ([V-24](../07_ai/verification_log.md)) |
 
 ## Biztonsági alapkövetelmények a kódban
 
 | Követelmény | Megvalósítás |
 |---|---|
-| Nincs beégetett titok | `application.properties` csak környezeti változókra hivatkozik; JWT titok nélkül nem indul (`JwtProperties` `@NotBlank`, `JwtService` hossz-ellenőrzés) |
+| Nincs beégetett titok | `application.properties` csak környezeti változókra hivatkozik; JWT titok nélkül nem indul (`JwtProperties` `@NotBlank`, `JwtService` hossz-ellenőrzés). A README-ben szereplő demó fiókok jelszavai nyilvános tesztadatok: csak a `demo`/`dev` profil seed-migrációja (`db/seed`) hozza létre őket, a `prod` profil Flyway-útvonalán nincs seed. A tesztkonfiguráció kulcsa (`application-test.properties`) csak a tesztekhez való |
 | Bemenet-validáció | Bean Validation minden DTO-n; kliensoldalon azonos szabályok (Reactive Forms); DB CHECK megszorítások |
 | Hitelesítés és jogosultság | backend oldalon, két rétegben; a felület szűrése csak kényelmi |
 | Hibában nincs belső részlet | egységes hibakezelő (backend, gateway) |

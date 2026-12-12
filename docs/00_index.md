@@ -1,9 +1,8 @@
 # ParcelAPI – dokumentáció
 
 A dokumentáció a kóddal együtt, verziókezelve él (Docs-as-Code). Minden állítás mellett
-ott a bizonyíték helye (teszt, CI-futás, képernyőkép, mérés). Ahol a bizonyítékot csak a
-saját környezetben lehet előállítani, ott a szövegben **[IDE KELL ADAT]** jelölés áll –
-ezeket a leadás előtt ki kell tölteni.
+ott a bizonyíték helye (teszt, CI-futás, képernyőkép, mérés). Ami még hiányzik vagy nem
+készült el, az az adott dokumentum „Ismert hiányosságok” (vagy maradó kockázat) részében szerepel.
 
 | Szakasz | Dokumentum | Tartalom |
 |---|---|---|

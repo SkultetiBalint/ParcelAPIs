@@ -79,4 +79,5 @@ Mindegyik engedi a szakdolgozati és kereskedelmi felhasználást; a copyleft ko
 axe-core MPL) módosítás nélkül, külön egységként vannak használva. A frontend build a felhasznált
 csomagok licencszövegét a `3rdpartylicenses.txt` fájlba gyűjti.
 
-A projekt saját licence: [IDE KELL ADAT: válassz licencet (pl. MIT), és tedd a gyökérbe LICENSE néven].
+A projekt saját licence: még nincs nyílt forráskódú licenc (`LICENSE` fájl), így minden jog a szerzőé
+(ismert hiányosság; a felhasznált komponensek licencei ennek nem akadályai).

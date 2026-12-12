@@ -27,6 +27,6 @@ Demó fiókok (csak a `demo` profilban léteznek, élesben nincsenek):
 | 10 | 7:00 | Munkatárs ablak: a csomag **Auditnaplója** | ki, mit, mikor (a token szerinti felhasználó) | `operator` és `anna` bejegyzései |
 | 11 | 7:45 | Belépés `admin`-ként → Felhasználók: új OPERATOR fiók, majd **Letiltás** | fiókkezelés | „Fiók letiltva”; a letiltott fiókkal belépés: 401 |
 | 12 | 8:45 | Terminál: `docker compose stop parcel-api`, az Áttekintés oldalon Frissítés; majd `docker compose start parcel-api` | degradált működés | „A szolgáltatás átmenetileg nem érhető el…” (502) a hibadobozban; indítás után az **Újrapróbálás** gombbal helyreáll |
-| 13 | 9:30 | GitHub Actions: utolsó zöld futás | minőségkapuk | backend, frontend, rendszer, Terraform: zöld [IDE KELL ADAT: link] |
+| 13 | 9:30 | GitHub Actions: utolsó zöld futás | minőségkapuk | backend, frontend, rendszer + Trivy: zöld ([backend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [frontend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601), [rendszer](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48983287581)) |
 
 Tartalék: ha valami nem az elvárt módon viselkedik, a `requestId` a hibaüzenetben → `docker compose logs | grep <id>`.

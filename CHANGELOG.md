@@ -3,7 +3,10 @@
 A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlását, a verziózás a
 [szemantikus verziózást](https://semver.org/lang/hu/) követi.
 
-## [1.0.0] – [IDE KELL ADAT: kiadás dátuma]
+## [Unreleased] – a v1.0.0 kiadás tartalma
+
+A kiadáskor ez a fejléc `## [1.0.0] – ÉÉÉÉ-HH-NN` lesz, és a commit `v1.0.0` címkét kap
+([dor_dod.md](docs/process/dor_dod.md#ágkezelés-és-kiadás)).
 
 ### Hozzáadva
 - Bejelentkezési fiókok adatbázisban (BCrypt), első admin környezeti változókból; felhasználókezelés az admin felületen.
@@ -15,7 +18,9 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlás
 - Általános továbbító gateway időkorláttal, méretkorláttal, readiness-ellenőrzéssel.
 - Teljes rendszer egy `docker compose` paranccsal; Caddy reverse proxy automatikus HTTPS-sel; napi mentés.
 - Tesztek: backend unit + integráció (Testcontainers) + contract, gateway, frontend unit (Vitest) és E2E (Playwright + axe).
-- CI: backend, frontend, rendszerteszt + Trivy, Terraform; Dependabot.
+- CI: backend, frontend, rendszerteszt + Trivy, Terraform; terheléses mérés (k6) és mentés-visszaállítási próba
+  kézzel indítható munkafolyamatként; Dependabot.
+- `scripts/restore-db.sh`: visszaállítás mentésből, a próbája a CI-ban.
 - Dokumentáció a v1.2-es leadási csomag szerint (`docs/`), UX csomag (`docs/ux/`).
 - Felületi állapotok: betöltés közben helykitöltő (`aria-busy`), betöltési hibánál „Újrapróbálás” gomb; a képernyőképek reprodukálhatóan generálhatók (`npm run ux:screenshots`).
 - Akadálymentesség: hibás mezőn `aria-invalid` és a mezőhöz kötött hibaüzenet, aláhúzott linkek, a mobilmenü Esc-re zár; axe-vizsgálat minden oldalon.
@@ -26,10 +31,6 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlás
 - Egységes hibaobjektum `requestId`-vel, belső részlet és beküldött érték nélkül; időpontok UTC-ben (`Z`).
 - Az átvételi kód `SecureRandom`-mal készül, és nincs a csomaglistában.
 
-### Biztonság
-- Spring Boot 3.5.16 és PostgreSQL JDBC 42.7.15 a Trivy által jelzett magas kockázatú sérülékenységek miatt
-  (CVE-2026-22731, CVE-2026-22733, CVE-2026-42198, CVE-2026-54291); a web-konténer nem root felhasználóval fut.
-
 ### Eltávolítva
 - Beégetett felhasználók és jelszavak, demó jelszavak a bejelentkezési oldalról.
 - A gateway Feign-kliensei és duplikált DTO-i; a szerkeszthető nyomkövetési események (a nyomkövetés csak hozzáfűzhető).
@@ -38,6 +39,8 @@ A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlás
 ### Biztonság
 - IDOR (idegen csomag/értesítés) javítva; jogosultság URL- és metódusszinten; letiltott fiók tokenje azonnal érvénytelen.
 - CSP, HSTS és egyéb biztonsági fejlécek; SSH csak admin IP-ről (Terraform).
+- Spring Boot 3.5.16 és PostgreSQL JDBC 42.7.15 a Trivy által jelzett magas kockázatú sérülékenységek miatt
+  (CVE-2026-22731, CVE-2026-22733, CVE-2026-42198, CVE-2026-54291); a web-konténer nem root felhasználóval fut.
 
 ## [0.2.0] – 2026-05-04
 

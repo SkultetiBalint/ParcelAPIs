@@ -75,7 +75,8 @@ Részletek: [verification_log.md](../07_ai/verification_log.md).
 ## Ismert hiányosságok
 
 - A táblázat tesztszámai és lefedettségi értékei a fejlesztő gépén mért futásokból valók; a CI ugyanezeket
-  a készleteket futtatta zölden (fenti linkek). A CI-artifactok számainak átvétele: [IDE KELL ADAT].
+  a készleteket futtatta zölden (fenti linkek); a részletes jelentések a futások oldalán, artifactként
+  tölthetők le (14 napig).
 - Az E2E tesztek API-álszerverrel futnak; a valódi láncot csak a füstteszt ellenőrzi, felületi
   lépések nélkül.
 - Az akadálymentességi (axe) vizsgálat minden oldalt és a kiszállítás ablakát lefedi, de csak automatikusan;

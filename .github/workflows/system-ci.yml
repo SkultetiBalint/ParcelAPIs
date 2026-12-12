@@ -45,6 +45,19 @@ jobs:
         run: docker compose up -d --wait --wait-timeout 300
       - name: Füstteszt
         run: bash ./scripts/smoke.sh http://localhost:8080
+      # A dokumentáció bizonyítékai (README, observability.md) ebből a lépésből származnak: a futó
+      # konténerek állapota, a health-végpontok válasza és egy valódi naplóminta a füstteszt 404-es kéréséről.
+      - name: Bizonyíték a dokumentációhoz (állapot, health, naplóminta)
+        continue-on-error: true
+        run: |
+          esc() { sed -e 's/%/%25/g' -e 's/\r//g' | sed ':a;N;$!ba;s/\n/%0A/g'; }
+          echo "::notice title=compose ps::$(docker compose ps --format '{{.Service}}: {{.Status}}' | esc)"
+          echo "::notice title=readiness::$(docker compose exec -T web wget -qO- http://gateway:8082/actuator/health/readiness | esc)"
+          echo "::notice title=info::$(docker compose exec -T web wget -qO- http://parcel-api:8081/actuator/info | esc)"
+          rid=$(docker compose logs --no-log-prefix parcel-api | grep -m1 'Nem található' | grep -o '"requestId":"[^"]*"' | cut -d'"' -f4 || true)
+          if [ -n "$rid" ]; then
+            echo "::notice title=naplóminta ${rid}::$(docker compose logs --no-log-prefix gateway parcel-api | grep "$rid" | head -4 | esc)"
+          fi
       - name: Naplók hiba esetén
         if: failure()
         run: docker compose logs --no-color --tail=300

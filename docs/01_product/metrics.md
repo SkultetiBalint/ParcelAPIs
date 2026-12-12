@@ -19,8 +19,9 @@ FROM audit_logs
 WHERE entity_type = 'PARCEL' AND created_at >= now() - interval '7 days';
 ```
 
-Célérték a pilotban: ≥ 90%. Aktuális érték a demó adatokon nem értelmezhető (szintetikus adat);
-[IDE KELL ADAT: pilot vagy demó-hét mérése].
+Célérték a pilotban: ≥ 90%. Aktuális érték nincs: a rendszer nem volt éles használatban, a demó
+adatokon pedig a mutató nem értelmezhető (szintetikus adat). Ez ismert hiányosság; a lekérdezés a
+pilot első hetétől futtatható.
 
 ## Guardrail metrikák
 

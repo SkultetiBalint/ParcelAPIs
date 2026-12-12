@@ -12,9 +12,9 @@
 | Visszaélés elleni védelem (bejelentkezési korlát, méretkorlát) | Productization | [threat_model.md](../05_security_ops/threat_model.md) | `LoginRateLimiterTest`, `AuthIT.tooManyAttempts…`, `GatewayProxyTest.tooLargeBody…` | Done |
 | Egységes hibakezelés, érthető hibaüzenetek | Productization | [error_handling.md](../03_design/error_handling.md) | `GlobalExceptionHandlerTest`, `ContractIT.errorResponseHasStableShape`, `error.util.spec.ts` | Done |
 | Naplózás, kérés-azonosító, health és metrikák | Productization | [observability.md](../05_security_ops/observability.md) | `ActuatorIT`, `RequestIdFilterTest`, `GatewayBackendDownTest` | Done |
-| Sémamigráció és mentés | Productization | [data_model.md](../03_design/data_model.md), `scripts/backup-db.sh` | `FlywayMigrationIT` | Done (visszaállítási próba: [IDE KELL ADAT]) |
-| CI/CD minőségkapuk és reprodukálható telepítés | Productization | `.github/workflows/`, [deploy_runbook.md](../05_security_ops/deploy_runbook.md) | `system-ci.yml` (compose + füstteszt) | Done (CI-futás linkje: [IDE KELL ADAT]) |
-| Akadálymentesség (WCAG 2.1 AA alapok) | Productization | [ux/screens.md](../ux/screens.md) a11y oszlop | `e2e/app.spec.ts` (axe-core), ESLint template-a11y | Done (minden oldal és a kiszállítás ablak; valódi képernyőolvasós próba: [IDE KELL ADAT]) |
+| Sémamigráció és mentés | Productization | [data_model.md](../03_design/data_model.md), `scripts/backup-db.sh` | `FlywayMigrationIT`, `restore-ci.yml` (mentés → adatvesztés → visszaállítás → füstteszt) | Done |
+| CI/CD minőségkapuk és reprodukálható telepítés | Productization | `.github/workflows/`, [deploy_runbook.md](../05_security_ops/deploy_runbook.md) | `system-ci.yml` (compose + füstteszt + Trivy): [zöld futás](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48983287581) | Done |
+| Akadálymentesség (WCAG 2.1 AA alapok) | Productization | [ux/screens.md](../ux/screens.md) a11y oszlop | `e2e/app.spec.ts` (axe-core), ESLint template-a11y | Done (minden oldal és a kiszállítás ablak automatikusan; valódi képernyőolvasós próba nem volt) |
 
 ## Mérhető jellemzők képességenként
 
