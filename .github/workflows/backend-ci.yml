@@ -33,6 +33,15 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      - name: Maven és függőségek letöltése (átmeneti 429 esetén legfeljebb 3 kísérlet)
+        run: |
+          chmod +x mvnw
+          for i in 1 2 3; do
+            ./mvnw -B -q dependency:go-offline && exit 0
+            echo "::warning::A letöltés nem sikerült ($i. kísérlet), újrapróbálás 60 mp múlva"
+            sleep 60
+          done
+          exit 1
       - name: Checkstyle + unit + integrációs + contract tesztek + JaCoCo küszöb
         run: chmod +x mvnw && ./mvnw -B verify
       - name: Tesztjelentések
@@ -61,6 +70,15 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      - name: Maven és függőségek letöltése (átmeneti 429 esetén legfeljebb 3 kísérlet)
+        run: |
+          chmod +x mvnw
+          for i in 1 2 3; do
+            ./mvnw -B -q dependency:go-offline && exit 0
+            echo "::warning::A letöltés nem sikerült ($i. kísérlet), újrapróbálás 60 mp múlva"
+            sleep 60
+          done
+          exit 1
       - name: Checkstyle + tesztek + JaCoCo küszöb
         run: chmod +x mvnw && ./mvnw -B verify
       - name: Tesztjelentések
