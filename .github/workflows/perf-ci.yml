@@ -1,0 +1,81 @@
+name: Terheléses mérés (k6)
+
+# A teljes rendszert Docker Compose-zal elindítja (demó profil), majd lefuttatja a
+# scripts/load-test.js forgatókönyvét: 50 virtuális felhasználó, 3 perc, olvasási terhelés.
+# Kézzel indítható (Actions → Terheléses mérés → Run workflow), és lefut, ha a forgatókönyv
+# vagy ez a fájl változik. Eredmény: a futás összefoglalója, az annotációk és a k6-summary artifact.
+# A mért értékek a GitHub-futtatóra érvényesek, ahol a terhelő és a rendszer ugyanazon a gépen fut.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/load-test.js', '.github/workflows/perf-ci.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  load-test:
+    name: k6 – 50 virtuális felhasználó, 3 perc
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      K6_VERSION: '2.4.0'
+    steps:
+      - uses: actions/checkout@v4
+      - name: .env előállítása (egyszer használatos, véletlen titkokkal)
+        run: |
+          cp .env.example .env
+          sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
+          sed -i "s|^SECURITY_JWT_SECRET=.*|SECURITY_JWT_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s|^SPRING_PROFILES_ACTIVE=.*|SPRING_PROFILES_ACTIVE=demo|" .env
+      - name: Képek építése (legfeljebb 3 kísérlet)
+        run: |
+          for i in 1 2 3; do
+            docker compose build && exit 0
+            echo "::warning::A képek építése nem sikerült ($i. kísérlet), újrapróbálás 60 mp múlva"
+            sleep 60
+          done
+          exit 1
+      - name: Indítás
+        run: docker compose up -d --wait --wait-timeout 300
+      - name: k6 telepítése (a kiadás ellenőrzőösszegével)
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/grafana/k6/releases/download/v${K6_VERSION}"
+          curl -fsSLO "$base/k6-v${K6_VERSION}-linux-amd64.tar.gz"
+          curl -fsSLO "$base/k6-v${K6_VERSION}-checksums.txt"
+          sha256sum -c --ignore-missing "k6-v${K6_VERSION}-checksums.txt"
+          tar xzf "k6-v${K6_VERSION}-linux-amd64.tar.gz"
+          echo "$RUNNER_TEMP/k6-v${K6_VERSION}-linux-amd64" >> "$GITHUB_PATH"
+      - name: A futtató gép adatai
+        run: |
+          echo "::notice title=Futtató::$(nproc) vCPU, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs), $(free -g | awk '/Mem:/{print $2}') GB RAM, $(docker --version)"
+      - name: Mérés
+        run: k6 run -e BASE_URL=http://localhost:8080 scripts/load-test.js
+      - name: Eredmény közzététele
+        if: always()
+        run: |
+          if [ -f k6-summary.md ]; then cat k6-summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f k6-summary.txt ]; then
+            while IFS= read -r line; do echo "::notice title=k6::$line"; done < k6-summary.txt
+          fi
+      - name: Összesítő mentése
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-summary
+          path: |
+            k6-summary.md
+            k6-summary.json
+          retention-days: 90
+      - name: Naplók hiba esetén
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - name: Leállítás
+        if: always()
+        run: docker compose down -v
