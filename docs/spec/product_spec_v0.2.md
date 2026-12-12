@@ -1,5 +1,7 @@
 # ParcelAPI — Termék specifikáció v0.2
 
+> **Történeti dokumentum (v0.2).** A „Kapcsolódó dokumentumok” között szereplő `docs/architecture/adr/` és `tests/acceptance/` a 2026. novemberi átdolgozáskor megszűnt; a döntések ma a `docs/02_architecture/adr/` mappában, az elfogadási kritériumok és tesztek a [scope_contract.md](../01_product/scope_contract.md) fájlban vannak.
+
 | Mező | Érték |
 |---|---|
 | Verzió | 0.2 |

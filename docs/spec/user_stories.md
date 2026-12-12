@@ -1,5 +1,7 @@
 # ParcelAPI — User Story-k és Acceptance Criteria-k (v0.2)
 
+> **Történeti dokumentum (v0.2).** Az itt említett Gherkin-fájlok (`tests/acceptance/`) a 2026. novemberi átdolgozáskor megszűntek. A hatályos user story-k, elfogadási kritériumok és a hozzájuk kötött tesztek: [scope_contract.md](../01_product/scope_contract.md).
+
 A story-k INVEST elveket követik: **I**ndependent (egymástól függetlenül szállíthatók),
 **N**egotiable (a részletek megbeszélhetők), **V**aluable (felhasználói értéket adnak),
 **E**stimable (becsülhető a méretük), **S**mall (kicsik, egy sprintbe férnek), **T**estable
