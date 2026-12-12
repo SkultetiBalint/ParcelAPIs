@@ -17,6 +17,7 @@ playwright-report/
 
 # Naplók, mentések
 *.log
+k6-summary.*
 logs/
 backups/
 

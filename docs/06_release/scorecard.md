@@ -1,6 +1,6 @@
 # Önértékelés (100 pontos scorecard, v1.2 6.2–6.3. pont)
 
-> **Tervezet.** A státuszokat a repó 2026-12-08-i állapota alapján az MI-asszisztens javasolta
+> **Tervezet.** A státuszokat a repó 2026-12-12-i állapota alapján az MI-asszisztens javasolta
 > (lásd [prompt_log.md](../07_ai/prompt_log.md)); a végleges önértékelés a hallgatóé, a leadás előtt
 > át kell nézni. Státusz: 0 = nincs, 0,5 = részben kész (hiányzik a bizonyíték vagy nem stabil),
 > 1 = kész (bizonyíték linkelve). Pont = súly × státusz.
@@ -10,7 +10,7 @@
 | Kapu | Státusz | Bizonyíték | Megjegyzés |
 |---|---|---|---|
 | Futtathatóság: a quickstart alapján indul | Igen (helyben) | [README](../../README.md#gyorsindítás-kb-10-perc), `system-ci.yml` | a 15 perces próba szűz gépen még hátravan ([V-16](../07_ai/verification_log.md)) |
-| CI zöld a main ágon | Még nem | – | az első push után: link ide és a [test_report.md](../04_quality/test_report.md)-be |
+| CI zöld a main ágon | Igen | [Backend CI](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [Frontend CI](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601), [Rendszerteszt + Trivy](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625) | `main` @ `0cbcddd`, 2026-12-12 |
 | Nincs titok a repóban | Igen (kézi audit) | `.env.example`, `.gitignore`, Trivy secret-scan a `system-ci.yml`-ben | Trivy első futása (2026-12-12): titok 0 – [verification_log V-24](../07_ai/verification_log.md) |
 | Legalább 30 automata teszt | Igen | [test_report.md](../04_quality/test_report.md): 308 teszteset + 15 füstteszt-ellenőrzés | – |
 | AI átláthatóság | Igen | [07_ai](../07_ai/) | – |
@@ -57,44 +57,44 @@
 | 3 | Egységes hibakezelés + validáció | 1 | 3 | [error_handling.md](../03_design/error_handling.md), `GlobalExceptionHandlerTest` |
 | 2 | Konfiguráció és környezetek, validáció induláskor | 1 | 2 | `.env.example`, [deploy_runbook.md](../05_security_ops/deploy_runbook.md#konfiguráció-és-titkok) |
 | 3 | Teljesítmény-baseline + egy szűk keresztmetszet mérése | 0 | 0 | [performance.md](../04_quality/performance.md) – a mérés még hátravan (`scripts/load-test.js`) |
-| 2 | Statikus kapuk (lint) a CI-ban | 0,5 | 1 | Checkstyle, ESLint a workflow-kban; a zöld CI-futás linkje hiányzik |
+| 2 | Statikus kapuk (lint) a CI-ban | 1 | 2 | Checkstyle, ESLint a workflow-kban; zöld: [Backend CI](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [Frontend CI](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601) |
 | 2 | Reszponzivitás és a11y minimum | 1 | 2 | [ux/design_system.md](../ux/design_system.md), axe-core E2E |
-| | **Összesen** | | **11** | |
+| | **Összesen** | | **12** | |
 
 ## E) Tesztelés és minőségi kapuk – 15 pont
 
 | Súly | Követelmény | Státusz | Pont | Bizonyíték |
 |---|---|---|---|---|
-| 2 | Tesztstratégia és tesztjelentés | 0,5 | 1 | [test_strategy.md](../04_quality/test_strategy.md), [test_report.md](../04_quality/test_report.md) – a füstteszt, a Trivy és a CI sora még üres |
+| 2 | Tesztstratégia és tesztjelentés | 1 | 2 | [test_strategy.md](../04_quality/test_strategy.md), [test_report.md](../04_quality/test_report.md) |
 | 4 | 30+ teszt értelmes mixben, 5+ negatív | 1 | 4 | [test_report.md](../04_quality/test_report.md) |
-| 3 | CI gating, a main ág zöld | 0 | 0 | a CI még nem futott a GitHubon |
+| 3 | CI gating, a main ág zöld | 1 | 3 | PR-alapú merge, a `main` zöld: [Rendszerteszt + Trivy](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625); a piros futásokból tanultak: [V-23, V-24](../07_ai/verification_log.md) |
 | 2 | Integrációs tesztek valós függőséggel | 1 | 2 | Testcontainers + PostgreSQL 16 (`*IT.java`) |
 | 2 | E2E/contract a fő folyamatra | 1 | 2 | `e2e/app.spec.ts`, `ContractIT` |
 | 2 | Plusz minőségi teszt (security, a11y) | 1 | 2 | `SecurityIT`, `ParcelScopingIT`, axe-core |
-| | **Összesen** | | **11** | |
+| | **Összesen** | | **15** | |
 
 ## F) DevOps és üzemeltetés – 15 pont
 
 | Súly | Követelmény | Státusz | Pont | Bizonyíték |
 |---|---|---|---|---|
-| 3 | Teljes CI-pipeline (build, lint, teszt, artifact) | 0,5 | 1,5 | `.github/workflows/` – a zöld futás linkje hiányzik |
+| 3 | Teljes CI-pipeline (build, lint, teszt, artifact) | 1 | 3 | `.github/workflows/`; zöld futások: [Backend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [Frontend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601), [Rendszer](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625) |
 | 2 | Reprodukálható build (lockfile, konténer) | 1 | 2 | `package-lock.json`, Maven wrapper, többlépcsős Dockerfile-ok |
 | 3 | Deploy-leírás és környezetek | 1 | 3 | [deploy_runbook.md](../05_security_ops/deploy_runbook.md) |
 | 2 | Rollback-terv leírva és kipróbálva | 0,5 | 1 | leírva; a visszaállítási próba eredménye hiányzik |
 | 3 | Observability: strukturált napló, health, 3 metrika | 1 | 3 | [observability.md](../05_security_ops/observability.md), `ActuatorIT` |
 | 2 | Runbook: 2+ incidens | 1 | 2 | [deploy_runbook.md](../05_security_ops/deploy_runbook.md#incidensek) (4 incidens) |
-| | **Összesen** | | **12,5** | |
+| | **Összesen** | | **14** | |
 
 ## G) Security, privacy, licenc – 10 pont
 
 | Súly | Követelmény | Státusz | Pont | Bizonyíték |
 |---|---|---|---|---|
 | 3 | Fenyegetésmodell 6+ tétellel, beépített mitigációkkal | 1 | 3 | [threat_model.md](../05_security_ops/threat_model.md) (11 tétel) |
-| 2 | Titokkezelés + scan-bizonyíték | 0,5 | 1 | `.env.example`; a Trivy-futás linkje hiányzik |
+| 2 | Titokkezelés + scan-bizonyíték | 1 | 2 | `.env.example`; Trivy secret-scan: 0 találat ([futás](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625)) |
 | 2 | AuthN/AuthZ dokumentálva és tesztelve | 1 | 2 | [api.md](../03_design/api.md#jogosultsági-mátrix), `SecurityIT` (27 eset) |
-| 2 | Függőség-sérülékenység ellenőrzés + kezelési terv | 0,5 | 1 | Trivy, Dependabot beállítva; az első futás (2026-12-12) 6 HIGH függőség- és 1 Dockerfile-találatot adott, javítva (Spring Boot 3.5.16, pgjdbc 42.7.15, nem root web-konténer) – [V-24](../07_ai/verification_log.md); a zöld futás linkje hiányzik |
+| 2 | Függőség-sérülékenység ellenőrzés + kezelési terv | 1 | 2 | Trivy, Dependabot beállítva; az első futás (2026-12-12) 6 HIGH függőség- és 1 Dockerfile-találatot adott, javítva (Spring Boot 3.5.16, pgjdbc 42.7.15, nem root web-konténer) – [V-24](../07_ai/verification_log.md); zöld: [futás](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625) |
 | 1 | Privacy és licenc | 0,5 | 0,5 | [privacy_licensing.md](../05_security_ops/privacy_licensing.md) – a projekt saját licence még nincs kiválasztva |
-| | **Összesen** | | **7,5** | |
+| | **Összesen** | | **9,5** | |
 
 ## H) AI engineering érettség – 10 pont
 
@@ -115,8 +115,8 @@
 | 2 | Resilience-minta | 1 | 2 | gateway időkorlát/502/504, readiness, optimista zár |
 | 2 | Akadálymentesség extra | 1 | 2 | axe-core minden oldalon, billentyűzetes kezelés |
 | 2 | Rate limiting / visszaélés elleni védelem | 1 | 2 | `LoginRateLimiter`, méretkorlát |
-| 2 | Post-mortem egy valós hibáról | 0,5 | 1 | [verification_log.md](../07_ai/verification_log.md) V-17 (CORS 403) – a megerősítés még hátravan |
-| | **Összesen** | | **8** | |
+| 2 | Post-mortem egy valós hibáról | 1 | 2 | [verification_log.md](../07_ai/verification_log.md) V-17 (CORS 403; a javítást a CI füsttesztje igazolja), V-23 (piros CI az első feltöltés után) |
+| | **Összesen** | | **9** | |
 
 ## Összesítés
 
@@ -125,19 +125,19 @@
 | A) Product és scope | 12 | 12 |
 | B) Képesség-szélesség | 10 | 10 |
 | C) Architektúra és döntések | 13 | 13 |
-| D) Engineering minőség | 15 | 11 |
-| E) Tesztelés és minőségi kapuk | 15 | 11 |
-| F) DevOps és üzemeltetés | 15 | 12,5 |
-| G) Security, privacy, licenc | 10 | 7,5 |
+| D) Engineering minőség | 15 | 12 |
+| E) Tesztelés és minőségi kapuk | 15 | 15 |
+| F) DevOps és üzemeltetés | 15 | 14 |
+| G) Security, privacy, licenc | 10 | 9,5 |
 | H) AI engineering érettség | 10 | 10 |
-| **Összesen** | **100** | **87** (+ 8 bónusz) |
+| **Összesen** | **100** | **95,5** (+ 9 bónusz) |
 
-Ami a pontszámot még emeli: a zöld CI-futás a main ágon (E, F, D, G sorok: kb. +8,5), a terheléses mérés
-(D: +3), a visszaállítási próba (F: +1), a licenc kiválasztása (G: +0,5).
+Ami a pontszámot még emeli: a terheléses mérés (D: +3), a visszaállítási próba (F: +1), a licenc
+kiválasztása (G: +0,5).
 
 ## Ellenőrzőlista a leadás előtt
 
-- [ ] A CI utolsó futása a main ágon zöld – link: [IDE KELL ADAT]
+- [x] A CI utolsó futása a main ágon zöld – [Backend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [Frontend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601), [Rendszer + Trivy](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625) (2026-12-12)
 - [x] A `test_report.md` backend sorai kitöltve a `mvnw verify` kimenetéből (2026-11-14)
 - [ ] A `performance.md` mérése elvégezve
 - [ ] A `docs/ux/screenshots` a valódi backenddel futó rendszerről készült képekre cserélve (vagy a megjegyzés megtartva)

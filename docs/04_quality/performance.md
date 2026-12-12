@@ -18,7 +18,13 @@ k6 run -e BASE_URL=http://localhost:8080 scripts/load-test.js
 Forgatókönyv: 30 s felfutás 50 virtuális felhasználóig, 2 perc tartás, 30 s lefutás. Minden
 felhasználó egyszer bejelentkezik, majd ciklusban lekéri a csomaglistát, egy csomag részleteit és
 nyomkövetését, valamint az automaták listáját (olvasási terhelés, mint egy operátor műszakban).
-Küszöbök a szkriptben: `http_req_duration{name:parcels}` p95 < 300 ms, `http_req_failed` < 1%.
+Küszöbök a szkriptben: `http_req_duration{name:parcels}` p95 < 300 ms, `http_req_failed` < 1%; a többi
+végpontra tájékoztató küszöb (p95 < 1000 ms), hogy az összesítő végpontonként is mutassa az időket, és
+kiderüljön, melyik kérés a szűk keresztmetszet.
+
+A mérés a CI-ban is fut: a [`perf-ci.yml`](../../.github/workflows/perf-ci.yml) munkafolyamat elindítja a
+teljes rendszert, lefuttatja a forgatókönyvet, és az összesítőt a futás összefoglalójába, az annotációkba
+és a `k6-summary` artifactba teszi. Kézzel indítható (Actions → „Terheléses mérés (k6)” → Run workflow).
 
 ## Eredmények
 
