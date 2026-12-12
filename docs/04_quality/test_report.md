@@ -15,6 +15,7 @@ gépén vagy a CI-ban történik, az eredményt onnan kell átvenni (a jelölt h
 | Backend integráció + contract | `./mvnw verify` | 65 eset (39 metódus) | 2026-11-14 (a hallgató gépe: Windows, JDK 17.0.16, Docker Desktop, Engine 29.9.3) | ✅ 65/65 | JaCoCo (unit+IT): utasítás 90,9% · sor 92,7% · ág 74,1% (küszöb 70%, teljesül) |
 | Gateway | `cd ParcelAPIGateway && ./mvnw verify` | 14 | 2026-11-13 (a hallgató gépe: Windows, JDK 17.0.16) | ✅ 14/14, Checkstyle hibátlan | utasítás 93,0% · sor 94,7% · ág 77,3% (küszöb 80%, teljesül) |
 | Rendszer (füst) | `./scripts/smoke.sh http://localhost:8080` | 15 ellenőrzés | 2026-12-12 (CI, `system-ci`, `main` @ `0cbcddd`, négy konténer Docker Compose-zal) | ✅ 15/15 (a szkript csak hibátlan futásnál lép ki 0-val) | – |
+| Terheléses mérés | k6 2.4.0 (`perf-ci.yml`), 50 virtuális felhasználó, 3 perc | 29 573 kérés | 2026-12-12 (CI) | ✅ a küszöbök teljesültek: a csomaglista p95-e 11,9 ms (cél: < 300 ms), hibaarány 0% ([performance.md](performance.md)) | – |
 | Biztonsági vizsgálat | Trivy 0.70.0 (`system-ci.yml`) | függőségek, konfiguráció, titkok | 2026-12-12 (CI, `main` @ `0cbcddd`) | ✅ 0 magas/kritikus találat; az első futás 6 függőség- és 1 Dockerfile-találatát javítottuk ([V-24](../07_ai/verification_log.md)) | – |
 
 CI-futások a `main` ágon (`0cbcddd`, 2026-12-12), mind zöld: [Backend CI](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610),

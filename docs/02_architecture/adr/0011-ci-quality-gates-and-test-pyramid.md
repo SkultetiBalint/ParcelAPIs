@@ -33,9 +33,11 @@ a füstteszt fél rendszert indított, és a repóban kézzel írt (nem valós f
 
 - \+ Minden MVP elfogadási kritériumhoz automata teszt tartozik ([scope_contract.md](../../01_product/scope_contract.md)).
 - − A backend integrációs tesztjeihez Docker kell (helyben is); alternatíva: `TEST_DB_URL` meglévő adatbázisra.
-- − A teljes CI-futás ~10–15 perc [IDE KELL ADAT: mért időtartam].
+- − A CI-futás néhány perc: 2026-12-12-én a backend 2,0, a felület 1,7, a rendszerteszt és a Trivy 2,5 perc
+  volt (párhuzamosan futnak). A terheléses mérés 5,3 perc, ezért nem minden változtatásnál fut (`perf-ci.yml`).
 
 ## Ellenőrzés
 
-A workflow-k: `.github/workflows/backend-ci.yml`, `frontend-ci.yml`, `system-ci.yml`, `terraform.yml`.
-Utolsó zöld futás linkje: [IDE KELL ADAT]. Részletek: [test_report.md](../../04_quality/test_report.md).
+A workflow-k: `.github/workflows/backend-ci.yml`, `frontend-ci.yml`, `system-ci.yml`, `terraform.yml`,
+`perf-ci.yml`. Zöld futások a `main` ágon (2026-12-12): [backend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [felület](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601),
+[rendszer + Trivy](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625); terheléses mérés: [perf-ci](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48981045236). Részletek: [test_report.md](../../04_quality/test_report.md).
