@@ -56,10 +56,10 @@
 | 3 | Moduláris kódszerkezet, rétegek | 1 | 3 | [c4_component.md](../02_architecture/c4_component.md#rétegszabályok) |
 | 3 | Egységes hibakezelés + validáció | 1 | 3 | [error_handling.md](../03_design/error_handling.md), `GlobalExceptionHandlerTest` |
 | 2 | Konfiguráció és környezetek, validáció induláskor | 1 | 2 | `.env.example`, [deploy_runbook.md](../05_security_ops/deploy_runbook.md#konfiguráció-és-titkok) |
-| 3 | Teljesítmény-baseline + egy szűk keresztmetszet mérése | 0 | 0 | [performance.md](../04_quality/performance.md) – a mérés még hátravan (`scripts/load-test.js`) |
+| 3 | Teljesítmény-baseline + egy szűk keresztmetszet mérése | 1 | 3 | [performance.md](../04_quality/performance.md): k6 a CI-ban ([futás](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48981045236)), csomaglista p95 11,9 ms; szűk keresztmetszet: a lapozás nélküli csomaglista |
 | 2 | Statikus kapuk (lint) a CI-ban | 1 | 2 | Checkstyle, ESLint a workflow-kban; zöld: [Backend CI](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [Frontend CI](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601) |
 | 2 | Reszponzivitás és a11y minimum | 1 | 2 | [ux/design_system.md](../ux/design_system.md), axe-core E2E |
-| | **Összesen** | | **12** | |
+| | **Összesen** | | **15** | |
 
 ## E) Tesztelés és minőségi kapuk – 15 pont
 
@@ -125,21 +125,20 @@
 | A) Product és scope | 12 | 12 |
 | B) Képesség-szélesség | 10 | 10 |
 | C) Architektúra és döntések | 13 | 13 |
-| D) Engineering minőség | 15 | 12 |
+| D) Engineering minőség | 15 | 15 |
 | E) Tesztelés és minőségi kapuk | 15 | 15 |
 | F) DevOps és üzemeltetés | 15 | 14 |
 | G) Security, privacy, licenc | 10 | 9,5 |
 | H) AI engineering érettség | 10 | 10 |
-| **Összesen** | **100** | **95,5** (+ 9 bónusz) |
+| **Összesen** | **100** | **98,5** (+ 9 bónusz) |
 
-Ami a pontszámot még emeli: a terheléses mérés (D: +3), a visszaállítási próba (F: +1), a licenc
-kiválasztása (G: +0,5).
+Ami a pontszámot még emeli: a visszaállítási próba (F: +1), a licenc kiválasztása (G: +0,5).
 
 ## Ellenőrzőlista a leadás előtt
 
 - [x] A CI utolsó futása a main ágon zöld – [Backend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [Frontend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601), [Rendszer + Trivy](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625) (2026-12-12)
 - [x] A `test_report.md` backend sorai kitöltve a `mvnw verify` kimenetéből (2026-11-14)
-- [ ] A `performance.md` mérése elvégezve
+- [x] A `performance.md` mérése elvégezve (CI, 2026-12-12)
 - [ ] A `docs/ux/screenshots` a valódi backenddel futó rendszerről készült képekre cserélve (vagy a megjegyzés megtartva)
 - [ ] `git tag v1.0.0` és `CHANGELOG.md` frissítve; a tag commit-azonosítója a dolgozat elektronikus mellékletében
 - [ ] A fenti státuszok átnézve, a végleges pontszám rögzítve

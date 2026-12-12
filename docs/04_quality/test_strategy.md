@@ -52,6 +52,7 @@ tesztek közötti sorrendfüggés.
 | Rendszer | `docker compose up --build --wait` + `scripts/smoke.sh` | system-ci |
 | Biztonság | Trivy: függőségek, konfiguráció (Dockerfile, compose, Terraform), titkok | system-ci |
 | IaC | `terraform fmt -check`, `terraform validate` | terraform |
+| Teljesítmény | k6: 50 virtuális felhasználó, 3 perc; a csomaglista p95-e < 300 ms, hibaarány < 1% (kézzel indítva és a forgatókönyv változásakor) | perf-ci |
 
 ## Futtatás
 

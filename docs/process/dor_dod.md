@@ -82,7 +82,7 @@ tartozó commit-azonosító a dolgozat „Elektronikus melléklet” részébe k
 2. Kis, beszédes commitok, a [Conventional Commits](https://www.conventionalcommits.org/) előtagjaival
    (`feat`, `fix`, `docs`, `test`, `ci`, `chore`), magyar leírással.
 3. Pull request a `main` ágba; a leírás a lenti sablont követi. A beolvasztás feltétele a zöld CI
-   (`backend-ci`, `frontend-ci`, `system-ci`, `terraform` – amelyik az érintett útvonalak miatt lefut).
+   (`backend-ci`, `frontend-ci`, `system-ci`, `terraform`, `perf-ci` – amelyik az érintett útvonalak miatt lefut).
 4. Beolvasztás „merge commit” módon, hogy a PR commitjai megmaradjanak a történetben.
 5. Ha a GitHub-csomag engedi, a `main` ágra ágvédelmi szabály: kötelező PR és kötelező
    „docker compose + füstteszt” ellenőrzés (ez minden PR-on lefut; az útvonalszűrős munkafolyamatokat nem
