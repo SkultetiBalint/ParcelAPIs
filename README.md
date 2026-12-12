@@ -184,7 +184,7 @@ incidenskezelés: [docs/05_security_ops/deploy_runbook.md](docs/05_security_ops/
 | `required variable POSTGRES_PASSWORD is missing` vagy `SECURITY_JWT_SECRET` | nincs `.env`, vagy üres benne az érték → 1. lépés |
 | `Bind for 0.0.0.0:8080 failed: port is already allocated` | a 8080-as port foglalt → `.env`-ben `WEB_PORT=8090`, majd `http://localhost:8090` |
 | `parcel-api` nem lesz `healthy`, a naplóban `password authentication failed` | a `db-data` kötet egy korábbi jelszóval jött létre → `docker compose down -v`, majd újraindítás (az adatok törlődnek) |
-| `parcel-api` naplójában `A SECURITY_JWT_SECRET legalább 32 bájt hosszú kell legyen` | túl rövid kulcs → hosszabb (`openssl rand -base64 48`), majd `docker compose up -d` |
+| `parcel-api` naplójában `A SECURITY_JWT_SECRET hossza legalább 32 bájt legyen` | túl rövid kulcs → hosszabb (`openssl rand -base64 48`), majd `docker compose up -d` |
 | A felület betölt, de belépéskor „A szolgáltatás átmenetileg nem érhető el” | a backend még indul vagy leállt → `docker compose ps`, `docker compose logs --tail 100 parcel-api` |
 | Belépéskor (vagy bármely mentéskor) „Nincs jogosultságod ehhez a művelethez.” | a böngészőben megnyitott cím nincs a gateway engedélyezett originjei között (alapból `http://localhost:8080` és `http://127.0.0.1:8080`) → a `compose.yaml`-ban a `GATEWAY_ALLOWED_ORIGINS`-hoz add hozzá, majd `docker compose up -d` |
 | A demó fiókokkal nem lehet belépni | nem `demo` profilban fut → `.env`: `SPRING_PROFILES_ACTIVE=demo`, majd `docker compose down -v && docker compose up -d --build --wait` |

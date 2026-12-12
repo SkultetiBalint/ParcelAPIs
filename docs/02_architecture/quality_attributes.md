@@ -1,6 +1,6 @@
 # Minőségi jellemzők
 
-| # | Jellemző | Elvárás | Hogyan biztosítjuk | Bizonyíték |
+| # | Jellemző | Elvárás | Hogyan teljesül | Bizonyíték |
 |---|---|---|---|---|
 | Q1 | Biztonság | minden védett végpont szerepkörhöz kötött; idegen adat nem érhető el; hibában nincs belső részlet | JWT + DB-ből frissített szerepkör, URL + `@PreAuthorize`, adatszűkítés 404-gyel, egységes hibakezelő | `SecurityIT`, `ParcelScopingIT`, `GlobalExceptionHandlerTest` |
 | Q2 | Adatintegritás | automata nem lehet túlfoglalva; szabálytalan állapotváltás nincs | állapotgép, optimista zár, DB CHECK megszorítások | `CapacityIT`, `FlywayMigrationIT.databaseConstraints…`, `ParcelStatusEnumTest` |

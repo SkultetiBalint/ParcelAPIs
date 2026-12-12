@@ -58,7 +58,7 @@ export class LoginPageComponent implements OnInit {
       await this.router.navigateByUrl(this.safeReturnUrl() ?? this.auth.homeUrl());
     } catch (err) {
       this.errorMessage.set(extractApiErrorMessage(err, 'A bejelentkezés nem sikerült.'));
-      // A jelszót biztonsági okból töröljük; a kiürített mező ne jelezzen „kötelező” hibát,
+      // A jelszó biztonsági okból törlődik; a kiürített mező ne jelezzen „kötelező” hibát,
       // a fókusz pedig kerüljön rá, hogy azonnal újra lehessen próbálni.
       this.form.controls.password.reset();
       this.submitted.set(false);
@@ -68,7 +68,7 @@ export class LoginPageComponent implements OnInit {
     }
   }
 
-  /** Csak az alkalmazáson belüli címre irányítunk vissza (nyílt átirányítás ellen). */
+  /** Csak az alkalmazáson belüli címre irányít vissza (nyílt átirányítás ellen). */
   private safeReturnUrl(): string | null {
     const url = this.returnUrl();
     return url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/login') ? url : null;

@@ -18,7 +18,7 @@ services:
   gateway:
     environment:
       # Élesben a felület originje (HTTPS, 443) egyezik a gateway szerinti címmel; a biztonság kedvéért
-      # mégis kifejezetten engedélyezzük (lásd compose.yaml).
+      # mégis kifejezetten szerepel az engedélyezett originek között (lásd compose.yaml).
       GATEWAY_ALLOWED_ORIGINS: https://${DOMAIN_NAME}
 
   web:

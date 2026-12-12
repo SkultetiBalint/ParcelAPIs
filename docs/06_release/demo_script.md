@@ -2,7 +2,7 @@
 
 Előkészítés (a bemutató előtt, ~5 perc): `cp .env.example .env` (kitöltve, `SPRING_PROFILES_ACTIVE=demo`),
 `docker compose up -d --build --wait`, majd `./scripts/smoke.sh http://localhost:8080` – csak hibátlan
-füstteszt után kezdünk. Két böngészőablak: normál (munkatárs) és privát (ügyfél).
+füstteszt után kezdődik a bemutató. Két böngészőablak: normál (munkatárs) és privát (ügyfél).
 
 Demó fiókok (csak a `demo` profilban léteznek, élesben nincsenek):
 
@@ -13,7 +13,7 @@ Demó fiókok (csak a `demo` profilban léteznek, élesben nincsenek):
 | `anna` | `Client123!` | CLIENT (Nagy Anna) |
 | `bela` | `Client123!` | CLIENT (Kovács Béla) |
 
-| # | Idő | Lépés | Mit mutatunk | Elvárt eredmény |
+| # | Idő | Lépés | Mit mutatok | Elvárt eredmény |
 |---|---|---|---|---|
 | 1 | 0:00 | `http://localhost:8080`, belépés `operator`-ként **hibás jelszóval**, majd helyessel | érthető hibaüzenet, szerepkör szerinti kezdőoldal | „Hibás felhasználónév vagy jelszó”, majd Áttekintés |
 | 2 | 0:45 | Áttekintés | forgalom, állapotok, legjobban kihasznált automaták | számok és grafikon a demó adatokból |

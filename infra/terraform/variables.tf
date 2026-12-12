@@ -1,5 +1,5 @@
 ################################################################################
-#  Bemeneti változók — TF_VAR_<név> környezeti változókból olvassuk
+#  Bemeneti változók — TF_VAR_<név> környezeti változókból érkeznek
 ################################################################################
 
 variable "hcloud_token" {

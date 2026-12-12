@@ -93,7 +93,7 @@ a linkek alá vannak húzva.
 1. **Magyarul, tegezve, a felhasználó nyelvén.** „Válassz automatát.”, nem „apmId must not be null”.
 2. **Mi történt + mit tegyen.** „Az automata megtelt: APM-BP01. Válassz másik automatát.”
 3. **Technikai részlet nem jut ki:** nincs HTTP-kód, osztálynév, stack trace. Váratlan hibánál a
-   kérésazonosítóra hivatkozunk, amellyel a napló visszakereshető ([observability.md](../05_security_ops/observability.md)).
+   kérésazonosítóra hivatkozik az üzenet, amellyel a napló visszakereshető ([observability.md](../05_security_ops/observability.md)).
 4. **Biztonsági okból azonos üzenet** a hibás jelszóra és az ismeretlen felhasználóra.
 5. **A mező alatt a formátum** („Formátum: PCL- előtag, utána 3–30 nagybetű, szám vagy kötőjel.”),
    hibánál ugyanott a hiba – a szem nem ugrál.

@@ -1,7 +1,7 @@
 # Definition of Ready (DoR) és Definition of Done (DoD)
 
 Ez a dokumentum rögzíti, mikor mondható egy story **kezdhetőnek** (DoR) és mikor
-**késznek** (DoD). A két állapot biztosítja, hogy ne kerüljünk "félig kész"
+**késznek** (DoD). A két állapot biztosítja, hogy egy story ne kerüljön "félig kész"
 helyzetbe.
 
 ## Definition of Ready (DoR)

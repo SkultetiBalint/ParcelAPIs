@@ -50,7 +50,7 @@ anonimizálható ([tech_debt.md](../02_architecture/tech_debt.md)).
 
 ## AI-használat és adatok
 
-AI-eszköznek nem adtunk át valódi személyes adatot, jelszót vagy titkot; csak kódot, szintetikus
+AI-eszköznek nem adtam át valódi személyes adatot, jelszót vagy titkot; csak kódot, szintetikus
 adatot és a projekt dokumentumait ([ai_manifest.md](../07_ai/ai_manifest.md)).
 
 ## Harmadik fél komponensek és licencek

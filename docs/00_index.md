@@ -19,7 +19,7 @@ készült el, az az adott dokumentum „Ismert hiányosságok” (vagy maradó k
 | 03 Tervezés | [api.md](03_design/api.md) | REST API v1: hitelesítés, jogosultsági mátrix, végpontok, példák |
 | | [data_model.md](03_design/data_model.md) | entitások, kapcsolatok, invariánsok, migráció, adatélettartam |
 | | [error_handling.md](03_design/error_handling.md) | hibamodell, hibakódok, felhasználói üzenetek, retry |
-| 04 Minőség | [test_strategy.md](04_quality/test_strategy.md) | tesztpiramis, mit hol tesztelünk, quality gate-ek |
+| 04 Minőség | [test_strategy.md](04_quality/test_strategy.md) | tesztpiramis, melyik szint mit tesztel, quality gate-ek |
 | | [test_report.md](04_quality/test_report.md) | tesztkészletek, utolsó futások, lefedettség, hiányok |
 | | [performance.md](04_quality/performance.md) | terheléses mérés módszere és eredménye |
 | 05 Biztonság és üzemeltetés | [threat_model.md](05_security_ops/threat_model.md) | STRIDE fenyegetések, mitigációk a kódban, maradó kockázat |

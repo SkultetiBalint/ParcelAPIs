@@ -39,7 +39,7 @@ async function shot(page: Page, name: string, settle = true): Promise<void> {
   if (settle) {
     await page.waitForLoadState('networkidle');
   }
-  // Az animációk (modal, toast) végét kivárjuk, a kurzor villogása ne kerüljön a képre.
+  // Az animációk (modal, toast) végét a teszt kivárja, a kurzor villogása ne kerüljön a képre.
   await page.waitForTimeout(400);
   await page.screenshot({ path: join(OUT, `${name}.png`), caret: 'hide', animations: 'disabled' });
 }

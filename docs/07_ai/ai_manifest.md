@@ -19,7 +19,7 @@
 | Dokumentáció | vázlatok a valós kódból | tartalmi ellenőrzés, a saját adatok (mérések, CI-linkek, pilot) kitöltése |
 | Hibakeresés | hipotézisek a naplók alapján | reprodukálás, naplók megosztása |
 
-## Tiltások – mit nem adtunk ki az AI-nak
+## Tiltások – mit nem adtam ki az AI-nak
 
 - Valódi személyes adatot (az interjúk anonimizáltak, a demó adatok kitaláltak).
 - Jelszót, tokent, JWT titkot, Hetzner tokent, `.env` tartalmat (a példákban helykitöltők vannak).
@@ -30,7 +30,7 @@
 1. **Mindkét keretrendszer frissítése** (Spring Boot 3.5, Angular 22) a régi verziókon maradás helyett – a hallgató választása az AI által felkínált lehetőségek közül (2026-11-13).
 2. **A módosítások közvetlenül a projektmappába kerülnek**, nem külön ágra/archívumba (2026-11-13).
 3. **A dokumentáció a kóddal együtt készüljön**, és ahol csak a hallgató ismeri az adatot, ott jelölés álljon – kitalált számok helyett (2026-11-13).
-4. **A Java-kód fordítását és tesztjét a hallgató futtatja helyben**, mert az AI környezetéből a Maven Central nem volt elérhető; a kimenet alapján javítunk (2026-11-13).
+4. **A Java-kód fordítását és tesztjét a hallgató futtatja helyben**, mert az AI környezetéből a Maven Central nem volt elérhető; a kimenet alapján készül a javítás (2026-11-13).
 
 ## Kockázatok és kezelésük
 

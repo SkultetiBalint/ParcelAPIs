@@ -287,7 +287,7 @@
 
 @switch (modal()) {
   @case ('create') {
-    <app-modal title="Új csomag rögzítése" subtitle="A feladó és a címzett aktív ügyfél kell legyen." (closed)="closeModal()">
+    <app-modal title="Új csomag rögzítése" subtitle="A feladónak és a címzettnek is aktív ügyfélnek kell lennie." (closed)="closeModal()">
       <form class="p-6 space-y-4" [formGroup]="createForm" (ngSubmit)="createParcel()" novalidate>
         <div>
           <label for="parcelNumber" class="form-label">Csomagszám</label>
