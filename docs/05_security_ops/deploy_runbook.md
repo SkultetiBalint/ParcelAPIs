@@ -69,11 +69,14 @@ alkalmazás verziója a `/actuator/info` (`app.version`) végponton látszik (be
 
 ```bash
 cd /opt/parcelapi/repo
-docker compose -f compose.yaml -f compose.prod.yaml stop parcel-api gateway web
-gunzip -c /opt/parcelapi/backups/parcelapi-<időbélyeg>.sql.gz | \
-  docker compose -f compose.yaml -f compose.prod.yaml exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
-docker compose -f compose.yaml -f compose.prod.yaml up -d --wait
+scripts/restore-db.sh /opt/parcelapi/backups/parcelapi-<időbélyeg>.sql.gz
 ```
+
+A szkript leállítja a `parcel-api`, `gateway` és `web` konténert, a mentést `psql -v ON_ERROR_STOP=1`
+módban tölti vissza (az első hibánál megáll), majd újraindít, és megvárja az egészséges állapotot.
+A mentés `--clean --if-exists` módban készül, így a visszatöltés a mentés utáni adatokat felülírja.
+A folyamatot a [`restore-ci.yml`](../../.github/workflows/restore-ci.yml) munkafolyamat próbálja ki:
+mentés, az összes tábla kiürítése, visszaállítás, a táblánkénti sorszámok összevetése és füstteszt.
 
 Visszaállítási próba eredménye: [IDE KELL ADAT: dátum, mentés mérete, időtartam].
 

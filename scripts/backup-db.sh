@@ -3,14 +3,20 @@
 #  Adatbázis-mentés: pg_dump a futó "db" konténerből, tömörítve, dátummal.
 #  Használat: scripts/backup-db.sh [célmappa] [megőrzés napokban]
 #  Pl. cron:  30 2 * * * root /opt/parcelapi/repo/scripts/backup-db.sh /opt/parcelapi/backups
-#  Visszaállítás: docs/05_security_ops/deploy_runbook.md "Visszaállítás mentésből"
+#  Visszaállítás: scripts/restore-db.sh (docs/05_security_ops/deploy_runbook.md)
+#  Alapból az éles Compose-fájlokkal dolgozik; más környezetben (pl. CI) a COMPOSE_FILE
+#  változóval adható meg, melyik fájlokat használja.
 # =====================================================================
 set -euo pipefail
 
 TARGET_DIR="${1:-./backups}"
 RETENTION_DAYS="${2:-14}"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-COMPOSE=(docker compose -f "$REPO_DIR/compose.yaml" -f "$REPO_DIR/compose.prod.yaml")
+if [[ -n "${COMPOSE_FILE:-}" ]]; then
+  COMPOSE=(docker compose)
+else
+  COMPOSE=(docker compose -f "$REPO_DIR/compose.yaml" -f "$REPO_DIR/compose.prod.yaml")
+fi
 
 mkdir -p "$TARGET_DIR"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
