@@ -12,7 +12,7 @@ build:
   images:
     parcel-api: "ParcelAPI/Dockerfile (Maven → JRE 17, nem root felhasználó)"
     gateway: "ParcelAPIGateway/Dockerfile (Maven → JRE 17, nem root felhasználó)"
-    web: "ParcelFrontend/Dockerfile (Node 22 build → Caddy 2)"
+    web: "ParcelFrontend/Dockerfile (Node 22 build → Caddy 2, nem root felhasználó)"
 
 serve:
   local:
