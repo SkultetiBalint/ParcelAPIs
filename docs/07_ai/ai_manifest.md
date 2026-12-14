@@ -6,8 +6,10 @@
 |---|---|---|---|
 | Anthropic Claude (chat) | Claude Sonnet | 2026. április–május | tervezési segítség, hibadiagnózis, kisebb kódrészletek (nyers napló: [ai_log.jsonl](../ai/ai_log.jsonl)) |
 | GitHub Copilot | IDE-bővítmény | 2026. tavasz | kódkiegészítés ([usage_plan.yaml](../ai/usage_plan.yaml)) |
-| Anthropic Claude (Cowork) | Claude Opus 5.5 | 2026. november–december | a kód és a dokumentáció átvilágítása a leadási követelmények alapján, majd a backend, gateway, frontend, infrastruktúra, tesztek és dokumentáció átdolgozása ([prompt_log.md](prompt_log.md) P-11–P-14); a szakdolgozat szövegének átírása a kódhoz igazítva (`ParcelAPI_szakdolgozat_v2.docx`, MI-fejezet nélkül) és a scorecard-tervezet (P-16) |
+| Anthropic Claude (Cowork) | Claude Opus 5.5 | 2026. november–december | a kód és a dokumentáció átvilágítása a leadási követelmények alapján, majd a backend, a gateway, a felület, az infrastruktúra, a CI, a tesztek és a dokumentáció átdolgozása ([prompt_log.md](prompt_log.md) P-11–P-14, P-17–P-19); a szakdolgozat szövegének átírása az első változat és a kód alapján, majd rövidítése és nyelvi javítása (P-16, P-20); a GUI/UX csomag (P-20); a scorecard-tervezet (P-16) |
 | Docker Desktop – Gordon | a Docker Desktopba épített AI-asszisztens | 2026. november | a helyi Docker-kapcsolat helyreállítása, `.env` létrehozása, a Dockerfile-ok sorvég-javítása ([prompt_log.md](prompt_log.md) P-15) |
+
+Az MI-használat terve és annak változása: [usage_plan.yaml](../ai/usage_plan.yaml) (1.0: 2026. május, a tavaszi fejlesztésre; 2.0: 2026. december, az átdolgozásra).
 
 ## Felhasználási területek
 
@@ -16,7 +18,8 @@
 | Tervezés | alternatívák és tradeoffok (ADR-ek), követelmény–hiány elemzés | a szempontok és a végső döntések, a scope |
 | Kód | a 2026. novemberi átdolgozás kódjának nagy része AI-generált | átnézés, helyi fordítás és tesztfuttatás (`mvnw verify`), elfogadás vagy javítás |
 | Teszt | teszteseteket javasolt és írt az elfogadási kritériumokból | a tesztek futtatása, az eredmény rögzítése |
-| Dokumentáció | vázlatok a valós kódból | tartalmi ellenőrzés, a saját adatok (mérések, CI-linkek, pilot) kitöltése |
+| Felület (GUI/UX) | tavasszal komponensek és stílus; az átdolgozásban a felület javítása és a GUI/UX csomag (képernyőképek, oldalfolyam, felhasználói útvonalak) | az interjúk alapján a követelmények, az elfogadás |
+| Dokumentáció | a repó dokumentációja és a dolgozat 2. változatának szövege a valós kódból (a dolgozat az első változatom alapján) | a saját adatok megadása (interjúk, nevek, dátumok), tartalmi ellenőrzés; a dolgozatban a motiváció, a feladatkiírás és az MI-fejezet |
 | Hibakeresés | hipotézisek a naplók alapján | reprodukálás, naplók megosztása |
 
 ## Tiltások – mit nem adtam ki az AI-nak

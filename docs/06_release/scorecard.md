@@ -145,7 +145,7 @@ Ami a pontszámot még emeli: a licenc kiválasztása (G: +0,5).
 | E) Tesztelés és minőségi kapuk | 15 / 15 | 308 automata teszt (unit, integráció, contract, E2E, a11y), kötelező CI-kapuk, regressziós tesztek a talált hibákra. | Valódi backenddel futó E2E a fő folyamatra, és párhuzamossági teszt az optimista zárolásra. |
 | F) DevOps és üzemeltetés | 15 / 15 | Runbook négy incidenssel, rollback, mentés és visszaállítás szkripttel, a visszaállítás a CI-ban kipróbálva, health, metrikák, SLO. | Staging környezet és éles próbatelepítés; Prometheus és Grafana a compose-ban. |
 | G) Security, privacy, licenc | 9,5 / 10 | Fenyegetésmodell 11 tétellel és tesztekkel, adatkezelési leírás, Trivy és Dependabot; saját licenc még nincs. | Licenc kiválasztása, kétfaktoros belépés az adminisztrátornak, próbálkozási korlát az átvételre. |
-| H) AI engineering érettség | 10 / 10 | AI manifest, 20 prompt, 26 verifikáció kockázattal, teszttel és méréssel; az MI hibái is dokumentáltak. | Egy-egy kritikus prompt megismétlése másik modellel, az eredmények összevetésével. |
+| H) AI engineering érettség | 10 / 10 | AI manifest, 20 prompt, 27 verifikáció kockázattal, teszttel és méréssel; az MI hibái is dokumentáltak. | Egy-egy kritikus prompt megismétlése másik modellel, az eredmények összevetésével. |
 | Bónusz | 9 / 10 | Rate limiting, resilience-minta, akadálymentesség, post-mortem; a funkciókapcsoló csak profil szintű. | Valódi funkciókapcsoló (pl. az ügyfél önkiszolgáló átvétele ki- és bekapcsolható). |
 
 ## Ellenőrzőlista a leadás előtt
