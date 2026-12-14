@@ -26,7 +26,7 @@ Az MI-használat terve és annak változása: [usage_plan.yaml](../ai/usage_plan
 
 - Valódi személyes adatot (az interjúk anonimizáltak, a demó adatok kitaláltak).
 - Jelszót, tokent, JWT titkot, Hetzner tokent, `.env` tartalmat (a példákban helykitöltők vannak).
-- A konzulensi levelek és a dolgozat szövegét csak a követelmények kinyeréséhez, a saját munkakönyvtárban dolgozta fel az eszköz; harmadik félnek nem került továbbításra.
+- A követelmények kinyeréséhez az eszköz a kurzus nyilvános leadási követelményeit, egy általam összeállított teendőlistát és a dolgozat szövegét dolgozta fel, a saját munkakönyvtárában; harmadik félnek nem került továbbításra.
 
 ## Kritikus döntések (ember döntött)
 

@@ -54,7 +54,7 @@ phases:
     title: "Átdolgozás a leadási követelmények szerint (2026. november–december)"
     ai_role: >
       Az MI (Claude Opus 5.5, Cowork) átvilágította a repót a v1.2-es leadási
-      követelmények és a konzulensi visszajelzés alapján, majd átdolgozta a
+      követelmények és egy általam összeállított teendőlista alapján, majd átdolgozta a
       backendet, a gatewayt, a felületet, az infrastruktúrát és a CI-t,
       megírta a tesztek nagy részét és a repó dokumentációját, elkészítette a
       GUI/UX csomagot, végül a dolgozat első változatom és a kód alapján
@@ -126,11 +126,7 @@ forbidden_uses:
   - "A szakdolgozat-védés kérdéseinek MI által generált megválaszolása"
   - "Saját interjúszövegek pótlása MI-generált tartalommal (az öt interjú valódi beszélgetés)"
   - "Erkölcsileg vagy jogilag aggályos téma vizsgálata"
-  - >
-    Más személy személyes adatainak MI-be töltése. A konzulensi visszajelzés
-    teendőlistáját és a kurzus leadási követelményeit a követelmények
-    kinyeréséhez átadtam az MI-nek (lásd ai_manifest.md); ezek személyes
-    adatot nem tartalmaztak.
+  - "Más személy személyes adatainak MI-be töltése"
 
 risk_management:
   - risk: "Hallucináció: az MI rosszul emlékszik egy API-ra vagy verzióra"
