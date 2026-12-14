@@ -78,7 +78,11 @@ A mentés `--clean --if-exists` módban készül, így a visszatöltés a menté
 A folyamatot a [`restore-ci.yml`](../../.github/workflows/restore-ci.yml) munkafolyamat próbálja ki:
 mentés, az összes tábla kiürítése, visszaállítás, a táblánkénti sorszámok összevetése és füstteszt.
 
-Visszaállítási próba eredménye: [IDE KELL ADAT: dátum, mentés mérete, időtartam].
+Visszaállítási próba eredménye (CI, 2026-12-14, [restore-ci futás](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/49252265119)): a mentés 8130 bájt
+(tömörítve), 215 ms alatt készült el; az összes tábla kiürítése után a visszaállítás – leállítás,
+visszatöltés, újraindítás az egészséges állapotig – 33,5 s volt; mind a 8 tábla sorszáma egyezett a
+mentés előttivel (254 sor), és a füstteszt a visszaállított rendszeren 15/15 lett. A próba a demó
+adatbázison futott; éles méretű adatnál a visszatöltés ideje a mérettel nő.
 
 ## Incidensek
 

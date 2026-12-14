@@ -101,7 +101,17 @@ A 10 perces, teljes bemutató: [docs/06_release/demo_script.md](docs/06_release/
 
 A gyorsindítás lépéseit (`.env` a mintából, `docker compose up --build --wait`, füstteszt) a
 [`system-ci`](.github/workflows/system-ci.yml) minden változtatásnál egy tiszta gépen végigfuttatja;
-utolsó zöld futás a `main` ágon: [system-ci, 2026-12-12](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48983287581).
+utolsó zöld futás a `main` ágon: [system-ci, 2026-12-14](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/49253526342). A futás kimenete (állapot és health):
+
+```text
+$ docker compose ps --format '{{.Service}}: {{.Status}}'
+db: Up 38 seconds (healthy)
+gateway: Up 22 seconds (healthy)
+parcel-api: Up 32 seconds (healthy)
+web: Up 16 seconds (healthy)
+$ docker compose exec web wget -qO- http://gateway:8082/actuator/health/readiness
+{"status":"UP"}
+```
 
 ### Leállítás
 

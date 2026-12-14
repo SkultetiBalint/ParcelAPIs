@@ -10,19 +10,19 @@
 | Mit NEM naplóz a rendszer | jelszó, token, átvételi kód, név, e-mail, telefonszám, cím, kéréstörzs, lekérdezési paraméterek, IP-cím |
 | Hol | `docker compose logs <szolgáltatás>`; Docker naplóforgatás 10 MB × 3 / konténer |
 
-Naplóminta (a mezőnevek a Spring Boot logstash formátumát követik; a sorok a kódban lévő üzenetekből
-származnak – valós futásból vett mintát ide kell másolni: [IDE KELL ADAT]):
+Valós naplóminta a `main` ág rendszertesztjéből (CI, 2026-12-14, [system-ci futás](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/49253526342)). A füstteszt
+egy nem létező csomagot kér le; a backend és a gateway sora ugyanazt a `requestId`-t viseli (a mezőnevek
+a Spring Boot logstash formátumát követik):
 
 ```json
-{"@timestamp":"2026-03-02T10:16:02.115Z","level":"INFO","logger_name":"org.example.web.RequestIdFilter","message":"PATCH /gateway-api/v1/parcels/42/deliver-to-apm -> 400 (38 ms)","requestId":"7c1f0b7e-4f0a-4c51-9f0e-3b1c2d0e9a11"}
-{"@timestamp":"2026-03-02T10:16:02.101Z","level":"INFO","logger_name":"org.example.exception.GlobalExceptionHandler","message":"Elutasított kérés: APM_CAPACITY_FULL","requestId":"7c1f0b7e-4f0a-4c51-9f0e-3b1c2d0e9a11"}
-{"@timestamp":"2026-03-02T10:20:00.004Z","level":"INFO","logger_name":"org.example.service.ParcelExpiryService","message":"Csomag lejárt (parcelId=17, apmId=3)"}
+{"@timestamp":"2026-12-14T09:25:25.554171719Z","@version":"1","message":"Nem található: PARCEL_NOT_FOUND","logger_name":"org.example.exception.GlobalExceptionHandler","thread_name":"http-nio-8081-exec-10","level":"INFO","level_value":20000,"requestId":"493546dd-a0ae-4f9e-9d2e-baeaee6ca530"}
+{"@timestamp":"2026-12-14T09:25:25.56007152Z","@version":"1","message":"GET /gateway-api/v1/parcels/999999999 -> 404 (27 ms)","logger_name":"org.example.web.RequestIdFilter","thread_name":"http-nio-8082-exec-10","level":"INFO","level_value":20000,"requestId":"493546dd-a0ae-4f9e-9d2e-baeaee6ca530"}
 ```
 
 Hibakeresés a `requestId` alapján (a felhasználó a hibaüzenetben kapja):
 
 ```bash
-docker compose logs gateway parcel-api | grep 7c1f0b7e-4f0a-4c51-9f0e-3b1c2d0e9a11
+docker compose logs gateway parcel-api | grep 493546dd-a0ae-4f9e-9d2e-baeaee6ca530
 ```
 
 ## Health-ellenőrzés
@@ -44,7 +44,17 @@ docker compose exec web wget -qO- http://gateway:8082/actuator/health/readiness
 docker compose exec web wget -qO- http://parcel-api:8081/actuator/info
 ```
 
-Képernyőkép / kimenet futó rendszerről: [IDE KELL ADAT].
+Kimenet futó rendszerről (ugyanabból a CI-futásból: `docker compose ps`, valamint a fenti két parancs):
+
+```text
+db: Up 38 seconds (healthy)
+gateway: Up 22 seconds (healthy)
+parcel-api: Up 32 seconds (healthy)
+web: Up 16 seconds (healthy)
+
+gateway readiness: {"status":"UP"}
+parcel-api info:   {"app":{"name":"ParcelAPI","version":"1.0.0"}}
+```
 
 ## Metrikák
 
