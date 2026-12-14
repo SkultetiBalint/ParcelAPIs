@@ -57,7 +57,7 @@ jobs:
         run: |
           terraform plan -no-color -out=plan.out
           terraform show -no-color plan.out > plan.out.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: terraform-plan-${{ github.sha }}
           path: infra/terraform/plan.out.txt
