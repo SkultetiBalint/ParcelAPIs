@@ -1,178 +1,146 @@
 # =====================================================================
-#  AI használati terv — ParcelAPI szakdolgozati projekt (2.0)
-#  Az 1.0 változat (2026-05-03) a projekt tavaszi, eredeti fejlesztésére
-#  készült; szövege a git-történetben változatlanul megtalálható. A 2.0
-#  azt rögzíti, hogyan változott az MI szerepe a 2026. novemberi–decemberi
-#  átdolgozás során. Ahol a kettő eltér, a 2.0 érvényes.
-#  Kapcsolódó dokumentumok: docs/07_ai/ai_manifest.md, prompt_log.md,
-#  verification_log.md
+#  AI használati terv — ParcelAPI szakdolgozati projekt
+#  Az MI-t (Anthropic Claude) szakmai eszközként, copilotként használom.
+#  Ez a dokumentum rögzíti a stratégiát, a határokat, az etikai szabályokat
+#  és a kockázatkezelést.
+#
+#  MEGJEGYZÉS: ez a 2026. május 3-i TERV (a becslések is ekkoriak). A
+#  tényleges MI-használat a 2026. novemberi–decemberi átdolgozás során
+#  eltért ettől a tervtől; azt a docs/07_ai/ai_manifest.md, a
+#  prompt_log.md és a verification_log.md rögzíti.
 # =====================================================================
 
 meta:
-  version: "2.0"
-  last_updated: "2026-12-14"
+  version: "1.0"
+  last_updated: "2026-05-03"
   author: "Skultéti Bálint"
-  tools:
-    - name: "Anthropic Claude (Sonnet, chat)"
-      period: "2026. április–május"
-      use: "tervezési segítség, hibadiagnózis, kisebb kódrészletek, felületi komponensek"
-    - name: "GitHub Copilot"
-      period: "2026. tavasz"
-      use: "kódkiegészítés az IDE-ben"
-    - name: "Anthropic Claude Opus 5.5 (Cowork)"
-      period: "2026. november–december"
-      use: "a leadási követelmények szerinti átdolgozás: kód, tesztek, CI, dokumentáció, a dolgozat szövege"
-    - name: "Docker Desktop – Gordon"
-      period: "2026. november"
-      use: "a helyi Docker-környezet helyreállítása"
-
-revision_history:
-  - version: "1.0"
-    date: "2026-05-03"
-    summary: >
-      Az eredeti terv: az MI boilerplate kódra, a felületre, hibakeresésre és
-      dokumentációs vázlatokra kell, a dolgozat szövegét magam írom.
-  - version: "2.0"
-    date: "2026-12-14"
-    summary: >
-      A 2026. novemberi–decemberi átdolgozásban az MI szerepe jelentősen
-      bővült (lásd phases.phase_2). Az 1.0 ezzel ellentétes pontjai (az MI
-      szerepének korlátozása boilerplate, refaktor és UI feladatokra, a
-      dolgozat szövegének MI általi megírását tiltó pont, a dolgozatírásra
-      vonatkozó 0%-os becslés és a heti átnézés) a 2.0-tól nem érvényesek. A
-      csak emberi munkák listájából kikerült, ami már nincs a projektben.
-
-phases:
-  phase_1:
-    title: "Eredeti fejlesztés (2026 tavasz)"
-    ai_role: >
-      Az MI segédfeladatokra kellett: boilerplate kód, a felület komponensei
-      és stílusa, hibakeresés, dokumentációs vázlatok. A backend váza, az
-      üzleti modell és a JPA-séma saját munkám.
-    log: "docs/ai/ai_log.jsonl (a prompt logban P-01–P-10)"
-  phase_2:
-    title: "Átdolgozás a leadási követelmények szerint (2026. november–december)"
-    ai_role: >
-      Az MI (Claude Opus 5.5, Cowork) átvilágította a repót a v1.2-es leadási
-      követelmények és egy általam összeállított teendőlista alapján, majd átdolgozta a
-      backendet, a gatewayt, a felületet, az infrastruktúrát és a CI-t,
-      megírta a tesztek nagy részét és a repó dokumentációját, elkészítette a
-      GUI/UX csomagot, végül a dolgozat első változatom és a kód alapján
-      átírta, majd lerövidítette a dolgozat szövegét. Az átdolgozás kódjának
-      és dokumentációjának nagy része MI-generált.
-    my_role: >
-      A célok, a scope és a fontos döntések (például a keretrendszerek
-      frissítése); a javaslatok átnézése, elfogadása vagy elvetése; a backend
-      helyi fordítása és tesztelése, a hibák reprodukálása és visszajelzése; a
-      saját adatok (interjúk, mérési és leadási adatok) megadása; a feltöltés, a PR-ek és a beolvasztás.
-    log: "docs/07_ai/prompt_log.md (P-11–P-20), docs/07_ai/verification_log.md"
+  ai_tool_primary: "Anthropic Claude (Sonnet)"
+  ai_tool_secondary: "GitHub Copilot (kódkiegészítés IDE-ben)"
 
 principles:
   - id: "P1"
     text: >
-      Nem illesztek be személyazonosításra alkalmas adatot (PII) külső
-      MI-eszközökbe. A demó adatok (Nagy Anna, Kovács Béla stb.) kitalált
-      személyekhez tartoznak.
+      Nem illesztek be személyazonosításra alkalmas adatot (PII —
+      Personally Identifiable Information) külső MI-eszközökbe. A demo
+      adatok (Nagy Anna, Kovács Béla, stb.) szintetikusak, fiktív személyekhez
+      kötöttek.
   - id: "P2"
     text: >
-      Az MI-kimenetet hipotézisként kezelem, a végső döntés az enyém. Az
-      átdolgozás során az MI közvetlenül a projektmappában dolgozott; a
-      változtatások a git-történetben követhetők, a main ágra csak PR-en és
-      zöld CI-n keresztül kerülnek, az építészeti döntések ADR-be kerülnek.
+      Minden MI-kimenetet kritikusan felülvizsgálok, és a végső döntés az
+      enyém. Semmilyen kódrészletet nem helyezek be felülvizsgálat nélkül,
+      és minden architektúra-szintű javaslatot ADR-ben dokumentálok.
   - id: "P3"
     text: >
-      Az interjúk anonimizáltak: a dokumentumokban csak álnevek (Bence, Anna,
-      Gábor, Zsófia, Tamás) szerepelnek, valódi nevek és cégadatok nem.
+      Az interjúk anonimizáltak — a dokumentumokban csak álnevek (Bence,
+      Anna, Gábor, Zsófia, Tamás) szerepelnek, nem valódi nevek vagy
+      cégadatok.
   - id: "P4"
     text: >
-      Titkot, jelszót, tokent és JWT-kulcsot nem adok át az MI-nek; a
-      példákban helykitöltő értékek szerepelnek.
+      Titkokat, jelszavakat, JWT secret-et NEM küldöm el az MI-nek. A
+      példák placeholder értékeket használnak (`parcel-api-super-secret-...`).
   - id: "P5"
     text: >
-      Az MI állításait ellenőrizni kell: a biztonsági, teljesítménybeli és jogi
-      állításokhoz teszt, mérés vagy forrás tartozik, az eredmény a
-      verification logba kerül, az MI hibáival együtt.
+      A licenc-szempontból kritikus kódot (pl. egyedi algoritmus, kompetenciát
+      bizonyító rész) magam írom; az MI-vel csak boilerplate / refaktor /
+      vizuális UI segédfeladatokat végeztetek.
 
 use_cases:
   - id: "UC1"
-    phase: 1
-    title: "Boilerplate kód"
-    examples: ["DTO-k mezői", "MapStruct-mapperek alapváza", "Lucide ikonimportok"]
-  - id: "UC2"
-    phase: 1
-    title: "Felületi komponensek (Tailwind)"
-    examples: ["számlálókártya", "visszajelzés (toast) animációja", "a bejelentkezési oldal elrendezése"]
-  - id: "UC3"
-    phase: 1
-    title: "Hibakeresés"
-    examples: ["stack trace értelmezése", "a gateway PATCH-hibája"]
-  - id: "UC4"
-    phase: 1
-    title: "Dokumentációs vázlatok"
-    examples: ["README-szerkezet", "ADR-javaslatok", "OpenAPI-annotációk"]
-  - id: "UC5"
-    phase: 2
-    title: "Átdolgozás a leadási követelmények szerint"
+    title: "Boilerplate kód generálás"
     examples:
-      - "a backend, a gateway, a felület és az infrastruktúra átdolgozása"
-      - "unit-, integrációs, szerződés- és E2E-tesztek, CI-munkafolyamatok"
-      - "a repó dokumentációja és a GUI/UX csomag"
-      - "a dolgozat szövegének átírása és rövidítése az első változatom alapján"
-    review: >
-      helyi fordítás és tesztfuttatás, CI-kapuk (lint, tesztek, lefedettség,
-      Trivy), PR-alapú beolvasztás; az ellenőrzések a verification logban
+      - "Spring Boot DTO-k mezőinek ki/lefedése"
+      - "MapStruct mapperek alapváz"
+      - "Lucide ikon importok"
+    risk: "alacsony"
+    review_required: "Igen, minden generált fájlt manuálisan átolvasok."
+  - id: "UC2"
+    title: "UI komponens design (Tailwind)"
+    examples:
+      - "Stat card komponens layout-ja"
+      - "Toast notification animáció"
+      - "Login oldal split layout"
+    risk: "alacsony"
+    review_required: "Igen, böngészőben is ellenőrzöm."
+  - id: "UC3"
+    title: "Hibakeresés és diagnosztika"
+    examples:
+      - "Stack trace értelmezése"
+      - "Java exception kategorizálás"
+      - "Feign + Java HttpURLConnection PATCH probléma"
+    risk: "közepes — az MI-nek hozzáférést adok a stack trace-hez, de nem PII-hez."
+    review_required: "Igen, minden javasolt fix-et lokálisan tesztelek."
+  - id: "UC4"
+    title: "Dokumentáció írás"
+    examples:
+      - "README struktúra"
+      - "ADR fájl javaslatok"
+      - "OpenAPI annotációk"
+    risk: "alacsony"
+    review_required: "Igen, a tartalmat saját szavakkal felülbírálom."
+  - id: "UC5"
+    title: "Code review és átstrukturálás"
+    examples:
+      - "Controller imports duplikáció kiszúrása"
+      - "Sub-agent használata sanity check-re"
+    risk: "alacsony"
+    review_required: "Igen, az MI véleménye nem kötelező — saját ítéletem dönt."
 
 forbidden_uses:
-  - "A szakdolgozat-védés kérdéseinek MI által generált megválaszolása"
-  - "Saját interjúszövegek pótlása MI-generált tartalommal (az öt interjú valódi beszélgetés)"
-  - "Erkölcsileg vagy jogilag aggályos téma vizsgálata"
-  - "Más személy személyes adatainak MI-be töltése"
+  - "Szakdolgozat szöveges fejezeteinek MI általi megírása"
+  - "Vizsga / szakdolgozat-védés kérdéseinek MI által generált válaszadása"
+  - "Saját interjú-szövegek pótlása MI-generált tartalommal"
+  - "Erkölcsileg / jogilag aggályos téma vizsgálata"
+  - "Más személy (pl. interjúalany, oktató) anyagainak engedély nélküli MI-be töltése"
 
 risk_management:
-  - risk: "Hallucináció: az MI rosszul emlékszik egy API-ra vagy verzióra"
-    mitigation: "a backend fordítása és tesztelése helyben és a CI-ban; a külső hivatkozások ellenőrzése a hivatalos dokumentációban"
-  - risk: "Az átdolgozásban magas az MI aránya"
-    mitigation: "308 automata teszt, kötelező CI-kapuk, verification log; a változtatások a git-történetben követhetők"
-  - risk: "A dokumentáció olyat állít, ami nincs megvalósítva"
-    mitigation: "minden állítás mellett bizonyíték (teszt, fájl, CI-futás); ami nem készült el, az „Ismert hiányosságok” alatt szerepel"
-  - risk: "Adatvédelem: érzékeny adat kerül a promptba"
-    mitigation: "kitalált demó adatok és helykitöltő titkok"
+  - risk: "Hallucinációk — az MI rosszul emlékezik egy API-ra"
+    mitigation: "Minden külső API-hivatkozást a hivatalos dokumentációval ellenőrzök."
+  - risk: "Túl-másolás — az MI kódját változtatás nélkül átveszem"
+    mitigation: "Minden generált fájlt átolvasok, és a kommenteket magyarítom, ha kell."
+  - risk: "Kontextus-elveszés — az MI nem tudja a teljes projektet"
+    mitigation: "Pontos fájlpathokat adok, és a változtatások előtt megmutatom az aktuális fájlt."
+  - risk: "Adatvédelem — érzékeny adat kerül a promptba"
+    mitigation: "Mindig generikus, fiktív adatokkal demonstrálok."
 
 usage_log_settings:
-  until_2026_05: "docs/ai/ai_log.jsonl (JSON Lines)"
-  from_2026_11: "docs/07_ai/prompt_log.md és docs/07_ai/verification_log.md (a leadási követelmények formátumában)"
+  log_file: "docs/ai/ai_log.jsonl"
+  required_entries_per_sprint: 3
+  log_format: "JSON Lines"
+  retention: "Project lezárásig megőrzendő"
+
+review_cadence:
+  weekly: "A héten generált kódrészeket átolvasom és kommentezem"
+  per_release: "Release előtt a kritikus modulok (auth, security) emberi review-ja"
 
 estimated_ai_share:
-  phase_1:
-    description: "Az 1.0-ban rögzített becslés a tavaszi, eredeti fejlesztésre."
-    original_backend_code: "0% AI"
-    frontend_initial_scaffolding: "0% AI"
-    frontend_redesign_sprint: "kb. 50% AI-sablon, 50% saját javítás és tesztelés"
-    bug_diagnostics: "kb. 30% AI-hipotézis, 70% saját naplóelemzés és reprodukálás"
-    new_endpoints_in_sprint: "kb. 40% AI-vázlat, 60% saját döntés és integráció"
-    documentation_structure: "kb. 40% AI-sablon, 60% saját tartalom-ellenőrzés"
-    thesis_first_version: "0% AI"
-  phase_2:
-    description: >
-      A novemberi–decemberi átdolgozás kódjának, tesztjeinek és
-      dokumentációjának, valamint a dolgozat 2. változatának szövege nagyrészt
-      MI-generált; a saját szerepemet a phases.phase_2.my_role sorolja fel.
+  description: >
+    A projekt eredeti backend váza (JPA entitások, MapStruct mapperek, alap
+    CRUD service-ek és controller-ek, JWT konfiguráció, schema.sql) saját
+    munkám eredménye, az AI csak a későbbi sprint-fázisokban (frontend
+    újratervezés, hibakeresés, néhány új feature) kapcsolódott be. Az alábbi
+    arányok a teljes projektre vetítve becslések, NEM csak a sprint AI-val
+    érintett részére.
+  original_backend_code: "0% AI (teljes mértékben saját kódbázis)"
+  frontend_initial_scaffolding: "0% AI (saját Angular setup)"
+  frontend_redesign_sprint: "kb. 50% AI sablon + 50% saját javítás/tesztelés"
+  bug_diagnostics: "kb. 30% AI hipotézis, 70% saját log-elemzés/reprodukció"
+  new_endpoints_in_sprint: "kb. 40% AI vázlat, 60% saját döntés/integráció"
+  documentation_structure: "kb. 40% AI sablon, 60% saját tartalom-validálás"
+  thesis_writing: "0% (kifejezetten tilos)"
 
 human_only_contributions:
-  description: "Olyan munkák, amelyekben az MI nem vett részt:"
+  description: "Olyan területek, ahol az AI eszköz NEM segített:"
   examples:
-    - "A projekt ötlete és a témaválasztás"
-    - "Az öt felhasználói interjú elkészítése és feldolgozása"
-    - "A felhasználói követelmények gyűjtése és priorizálása"
-    - "Az eredeti backend (2026 tavasz): az üzleti modell, a JPA-séma, a MapStruct-mapperek és a Parcel entitás első változata, amelyekre az átdolgozás épült"
-    - "Az építészeti alapdöntések (gateway-minta, JWT a munkamenet helyett) és az átdolgozás fő döntései (keretrendszer-frissítés, scope)"
-    - "A backend helyi fordítása és tesztelése (mvnw verify), a hibák reprodukálása"
-    - "Kézi kipróbálás a teljes, konténerekben futó rendszeren"
-    - "A dolgozat első változata; a dolgozatban a motiváció, a feladatkiírás és az MI-fejezet"
-    - "A feltöltés, a PR-ek és a beolvasztás"
+    - "A teljes eredeti üzleti modell és JPA séma kialakítása"
+    - "MapStruct mapperek és a Parcel entitás életciklusa"
+    - "Tényleges hibakeresés (mvn clean compile futtatás, backend log olvasás)"
+    - "Architektúra-szintű döntések (gateway pattern, JWT vs session)"
+    - "Felhasználói követelmények gyűjtése és priorizálás"
+    - "Tesztelés böngészőben, manuális end-to-end ellenőrzés"
 
 acknowledgement: >
-  Az MI-használatot átláthatóan dokumentálom, a végső szellemi felelősség az
-  enyém. Az 1.0-t 2026. május 3-án, a 2.0-t 2026. december 14-én rögzítettem.
+  Aláírásommal megerősítem, hogy a fenti elvek és szabályok szerint járok el a
+  szakdolgozat alatt. Az MI eszközhasználatot átláthatóan dokumentálom, és a
+  végső szellemi felelősség az enyém marad.
 
-  — Skultéti Bálint
+  — Skultéti Bálint, 2026-05-03

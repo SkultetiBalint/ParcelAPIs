@@ -9,7 +9,7 @@
 | Anthropic Claude (Cowork) | Claude Opus 5.5 | 2026. november–december | a kód és a dokumentáció átvilágítása a leadási követelmények alapján, majd a backend, a gateway, a felület, az infrastruktúra, a CI, a tesztek és a dokumentáció átdolgozása ([prompt_log.md](prompt_log.md) P-11–P-14, P-17–P-19); a szakdolgozat szövegének átírása az első változat és a kód alapján, majd rövidítése és nyelvi javítása (P-16, P-20); a GUI/UX csomag (P-20); a scorecard-tervezet (P-16) |
 | Docker Desktop – Gordon | a Docker Desktopba épített AI-asszisztens | 2026. november | a helyi Docker-kapcsolat helyreállítása, `.env` létrehozása, a Dockerfile-ok sorvég-javítása ([prompt_log.md](prompt_log.md) P-15) |
 
-Az MI-használat terve és annak változása: [usage_plan.yaml](../ai/usage_plan.yaml) (1.0: 2026. május, a tavaszi fejlesztésre; 2.0: 2026. december, az átdolgozásra).
+Az MI-használat eredeti terve: [usage_plan.yaml](../ai/usage_plan.yaml) (2026. május 3.). A tényleges használat a novemberi–decemberi átdolgozás során eltért a tervtől; ezt ez a manifest, a [prompt_log.md](prompt_log.md) és a [verification_log.md](verification_log.md) rögzíti.
 
 ## Felhasználási területek
 
