@@ -8,7 +8,7 @@
 meta:
   version: "1.0"
   last_updated: "2026-05-03"
-  author: "Skulteti Bálint"
+  author: "Skultéti Bálint"
   ai_tool_primary: "Anthropic Claude (Sonnet)"
   ai_tool_secondary: "GitHub Copilot (kódkiegészítés IDE-ben)"
 
@@ -127,9 +127,7 @@ human_only_contributions:
   description: "Olyan területek, ahol az AI eszköz NEM segített:"
   examples:
     - "A teljes eredeti üzleti modell és JPA séma kialakítása"
-    - "Spring Security + JwtFilter + JwtUtil eredeti implementáció"
     - "MapStruct mapperek és a Parcel entitás életciklusa"
-    - "Postgres / Docker compose setup és üzemeltetés"
     - "Tényleges hibakeresés (mvn clean compile futtatás, backend log olvasás)"
     - "Architektúra-szintű döntések (gateway pattern, JWT vs session)"
     - "Felhasználói követelmények gyűjtése és priorizálás"
@@ -140,4 +138,4 @@ acknowledgement: >
   szakdolgozat alatt. Az MI eszközhasználatot átláthatóan dokumentálom, és a
   végső szellemi felelősség az enyém marad.
 
-  — Skulteti Bálint, 2026-05-03
+  — Skultéti Bálint, 2026-05-03
