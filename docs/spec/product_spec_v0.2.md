@@ -6,7 +6,7 @@
 |---|---|
 | Verzió | 0.2 |
 | Dátum | 2026-05-03 |
-| Szerző | Skulteti Bálint |
+| Szerző | Skultéti Bálint |
 | Státusz | Aktív (sprint v0.2 zárása) |
 | Előző verzió | v0.1 (kezdeti POC) |
 
