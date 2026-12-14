@@ -35,4 +35,4 @@ csak a 80/443 port publikus, a Caddy automatikus HTTPS-t kér, nincs demó adat.
 ## Ellenőrzés
 
 `system-ci.yml`: `docker compose up --build --wait` + `scripts/smoke.sh` (15 ellenőrzés) minden pushnál.
-Éles füstteszt: [deploy_runbook.md](../../05_security_ops/deploy_runbook.md) – eredmény: [IDE KELL ADAT].
+Éles telepítés nem történt; az éles indítás és füstteszt lépései: [deploy_runbook.md](../../05_security_ops/deploy_runbook.md).

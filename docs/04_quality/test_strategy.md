@@ -13,11 +13,11 @@
 Összesen több mint 300 automata teszteset; a követelmény (30, ebből 18 unit, 6 integrációs, 6
 E2E/contract) mindegyik kategóriában többszörösen teljesül. A futási eredmény: [test_report.md](test_report.md).
 
-## Mit hol tesztelünk – és miért
+## Melyik szint mit tesztel – és miért
 
 - **Unit:** minden, ami döntést hoz adatbázis nélkül. Az idő injektált (`Clock`), így a határidők
-  determinisztikusak. A mapper valódi (MapStruct generált kód), hogy a válaszobjektum tartalmát (pl.
-  az átvételi kód hiányát) is ellenőrizzük.
+  determinisztikusak. A mapper valódi (MapStruct generált kód), hogy a tesztek a válaszobjektum tartalmát (pl.
+  az átvételi kód hiányát) is ellenőrizzék.
 - **Integráció:** amit csak a valódi környezet bizonyít: Spring Security szabályok sorrendje (403 a
   validáció előtt), `@PreAuthorize`, tranzakciók (`REQUIRES_NEW` lejárat), Flyway séma + CHECK
   megszorítások, JPQL lekérdezések, JSON-szerializáció.
@@ -29,7 +29,7 @@ E2E/contract) mindegyik kategóriában többszörösen teljesül. A futási ered
 
 ## Mock / stub stratégia
 
-| Hol | Mit helyettesítünk | Miért |
+| Hol | Mi a helyettesített rész | Miért |
 |---|---|---|
 | Backend unit | repository-k és társ-service-ek Mockitóval | gyors, a szabály izolált |
 | Backend integráció | **semmit** (valódi PostgreSQL konténer); `TEST_DB_URL`-lel meglévő adatbázis is használható | a DB-függő hibák csak így derülnek ki |
@@ -53,6 +53,7 @@ tesztek közötti sorrendfüggés.
 | Biztonság | Trivy: függőségek, konfiguráció (Dockerfile, compose, Terraform), titkok | system-ci |
 | IaC | `terraform fmt -check`, `terraform validate` | terraform |
 | Teljesítmény | k6: 50 virtuális felhasználó, 3 perc; a csomaglista p95-e < 300 ms, hibaarány < 1% (kézzel indítva és a forgatókönyv változásakor) | perf-ci |
+| Mentés és visszaállítás | `scripts/backup-db.sh` → minden tábla kiürítése → `scripts/restore-db.sh` → táblánkénti sorszám-összevetés → füstteszt (kézzel indítva és a szkriptek változásakor) | restore-ci |
 
 ## Futtatás
 

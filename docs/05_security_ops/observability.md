@@ -7,7 +7,7 @@
 | Formátum | konténerben JSON (Spring Boot `logstash` formátum, `LOG_FORMAT=logstash`); fejlesztéskor olvasható szöveg |
 | Kérés-azonosító | `X-Request-Id`: a gateway generálja vagy átveszi (biztonságos formátum esetén), továbbadja; mindkét szolgáltatás minden sorában `requestId` mező; a válaszfejlécben és minden hibaválaszban is |
 | Szintek | `INFO`: hozzáférési napló (gateway), üzleti események (csomag lejárt, sikeres/sikertelen bejelentkezés), 4xx hibák kóddal; `WARN`: adatintegritási hiba, backend időtúllépés; `ERROR`: váratlan kivétel teljes stack trace-szel, backend nem elérhető |
-| Mit NEM naplózunk | jelszó, token, átvételi kód, név, e-mail, telefonszám, cím, kéréstörzs, lekérdezési paraméterek, IP-cím |
+| Mit NEM naplóz a rendszer | jelszó, token, átvételi kód, név, e-mail, telefonszám, cím, kéréstörzs, lekérdezési paraméterek, IP-cím |
 | Hol | `docker compose logs <szolgáltatás>`; Docker naplóforgatás 10 MB × 3 / konténer |
 
 Naplóminta (a mezőnevek a Spring Boot logstash formátumát követik; a sorok a kódban lévő üzenetekből

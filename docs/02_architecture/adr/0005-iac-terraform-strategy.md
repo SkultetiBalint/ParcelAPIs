@@ -36,4 +36,5 @@ Az éles VM-et reprodukálhatóan kell létrehozni. Az első változatban az SSH
 ## Ellenőrzés
 
 `terraform.yml` (fmt, validate); a változók validációi (`admin_ip_cidr`, `jwt_secret`, admin jelszó
-hossza). Valódi `terraform plan` kimenet: [plan.out.txt](../../../infra/terraform/plan.out.txt) – [IDE KELL ADAT].
+hossza). Valódi `terraform plan` kimenet nem készült, mert éles Hetzner-fiók nem volt; a terv a
+`terraform.yml` kézi indításával (a GitHub Secrets beállítása után) artifactként állítható elő.

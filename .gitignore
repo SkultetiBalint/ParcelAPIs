@@ -24,11 +24,13 @@ backups/
 # IDE / OS
 .idea/
 *.iml
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/
 .DS_Store
 Thumbs.db
 
 # Office ideiglenes zárolófájlok (pl. nyitott Word-dokumentum mellett)
 ~$*
 *.tmp
+
+# A UX-felvétel köztes fájlja (a journey1.mp4 ebből készül)
+docs/ux/journey1.webm

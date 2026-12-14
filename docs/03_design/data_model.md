@@ -37,7 +37,7 @@ További üzleti invariánsok (alkalmazás szinten, tesztekkel):
 
 ## Kapcsolatok és integritás
 
-- Minden kapcsolat idegen kulccsal védett; **nincs kaszkád törlés**: üzleti rekordot nem törlünk
+- Minden kapcsolat idegen kulccsal védett; **nincs kaszkád törlés**: üzleti rekordot a rendszer nem töröl
   fizikailag (ügyfél: `INACTIVE`, csomag: `deleted = true`, fiók: `enabled = false`), így a
   nyomkövetés és az audit teljes marad.
 - A csomag az ügyfél e-mail címére hivatkozik (egyedi, nem módosítható); az azonosító alapú

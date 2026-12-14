@@ -16,7 +16,7 @@ provisionálja. A háttér-döntéseket az [ADR-0004](../../docs/02_architecture
 ```bash
 cd infra/terraform
 
-# Környezeti változók (nem commit-olunk!)
+# Környezeti változók (nem kerülnek commitba!)
 export TF_VAR_hcloud_token="$(cat ~/.secrets/hcloud-token)"
 export TF_VAR_ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)"
 export TF_VAR_admin_ip_cidr="$(curl -s ifconfig.me)/32"

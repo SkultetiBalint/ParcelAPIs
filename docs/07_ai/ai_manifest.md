@@ -19,7 +19,7 @@
 | Dokumentáció | vázlatok a valós kódból | tartalmi ellenőrzés, a saját adatok (mérések, CI-linkek, pilot) kitöltése |
 | Hibakeresés | hipotézisek a naplók alapján | reprodukálás, naplók megosztása |
 
-## Tiltások – mit nem adtunk ki az AI-nak
+## Tiltások – mit nem adtam ki az AI-nak
 
 - Valódi személyes adatot (az interjúk anonimizáltak, a demó adatok kitaláltak).
 - Jelszót, tokent, JWT titkot, Hetzner tokent, `.env` tartalmat (a példákban helykitöltők vannak).
@@ -29,9 +29,8 @@
 
 1. **Mindkét keretrendszer frissítése** (Spring Boot 3.5, Angular 22) a régi verziókon maradás helyett – a hallgató választása az AI által felkínált lehetőségek közül (2026-11-13).
 2. **A módosítások közvetlenül a projektmappába kerülnek**, nem külön ágra/archívumba (2026-11-13).
-3. **A dokumentáció a kóddal együtt készüljön**, és ahol csak a hallgató ismeri az adatot, ott jelölés álljon ([IDE KELL ADAT]) – kitalált számok helyett (2026-11-13).
-4. **A Java-kód fordítását és tesztjét a hallgató futtatja helyben**, mert az AI környezetéből a Maven Central nem volt elérhető; a kimenet alapján javítunk (2026-11-13).
-5. [IDE KELL ADAT: további saját döntések – pl. a demó adatok tartalma, az ADR-ek elfogadása vagy elvetése az átnézés után]
+3. **A dokumentáció a kóddal együtt készüljön**, és ahol csak a hallgató ismeri az adatot, ott jelölés álljon – kitalált számok helyett (2026-11-13).
+4. **A Java-kód fordítását és tesztjét a hallgató futtatja helyben**, mert az AI környezetéből a Maven Central nem volt elérhető; a kimenet alapján készül a javítás (2026-11-13).
 
 ## Kockázatok és kezelésük
 
@@ -39,6 +38,6 @@
 |---|---|
 | Hallucinált API / nem létező könyvtárverzió | a frontend minden függősége telepítve és lefordítva; a backend fordítása a hallgató gépén (`mvnw verify`), a hibák visszacsatolva ([verification_log.md](verification_log.md)) |
 | Hibás biztonsági tanács | minden biztonsági állításhoz automata teszt (JWT, jogosultság, IDOR, hibaszivárgás) – [threat_model.md](../05_security_ops/threat_model.md) |
-| A dokumentáció olyat állít, ami nincs implementálva | minden állítás mellett bizonyíték (teszt, fájl); ahol nincs, [IDE KELL ADAT] jelölés |
+| A dokumentáció olyat állít, ami nincs implementálva | minden állítás mellett bizonyíték (teszt, fájl, CI-futás); ami nem készült el, az „Ismert hiányosságok” alatt szerepel |
 | Licenc | csak engedékeny licencű függőségek, lista: [privacy_licensing.md](../05_security_ops/privacy_licensing.md) |
 | Túlzott függés az AI-tól | a hallgató átnézi és a védésen el tudja magyarázni az átdolgozott kódot; a módosítások a git történetben követhetők |

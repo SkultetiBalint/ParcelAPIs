@@ -117,7 +117,7 @@ export class AuthService {
         return;
       }
     } catch {
-      // sérült tárolt adat: tiszta lappal indulunk
+      // sérült tárolt adat: tiszta lappal indul a munkamenet
     }
     sessionStorage.removeItem(SESSION_KEY);
   }

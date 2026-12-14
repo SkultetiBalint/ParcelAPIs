@@ -2,11 +2,19 @@
 
 [![backend-ci](https://github.com/SkultetiBalint/ParcelAPIs/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/SkultetiBalint/ParcelAPIs/actions/workflows/backend-ci.yml) [![frontend-ci](https://github.com/SkultetiBalint/ParcelAPIs/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/SkultetiBalint/ParcelAPIs/actions/workflows/frontend-ci.yml) [![system-ci](https://github.com/SkultetiBalint/ParcelAPIs/actions/workflows/system-ci.yml/badge.svg)](https://github.com/SkultetiBalint/ParcelAPIs/actions/workflows/system-ci.yml)
 
-Webes rendszer csomagautomaták (APM) és a rajtuk átfutó csomagok kezelésére: rögzítés, szállítási
-állapot, kiszállítás automatába kapacitás-ellenőrzéssel, átvétel átvételi kóddal, automatikus
-lejárat, értesítések, auditnapló. Három szerepkör: **adminisztrátor**, **operátor**, **ügyfél**.
+Webes rendszer csomagautomata-hálózatot üzemeltető cégeknek: az operátorok egy helyen követik a
+csomagok útját és az automaták telítettségét, a címzett ügyfelek pedig a saját csomagjukat és az
+átvételi kódjukat látják. Három szerepkör: **adminisztrátor**, **operátor**, **ügyfél**.
 
-![Csomagkezelés](docs/ux/screenshots/S04_csomagok.png)
+Fő képességek:
+
+- csomag rögzítése és szállítási állapotának követése, nyomkövetéssel és auditnaplóval;
+- kiszállítás automatába kapacitás-ellenőrzéssel (a megtelt automata nem választható);
+- átvétel átvételi kóddal, amelyet csak a címzett ügyfél láthat;
+- automatikus lejárat a határidő után, a rekesz felszabadításával és visszaküldéssel;
+- értesítések az életciklus eseményeiről, áttekintő számlálók, ügyfél-, automata- és fiókkezelés.
+
+![Csomagkezelés](docs/ux/screenshots/S04_csomagok_desktop.png)
 
 | Rész | Technológia | Feladat |
 |---|---|---|
@@ -18,7 +26,8 @@ lejárat, értesítések, auditnapló. Három szerepkör: **adminisztrátor**, *
 Architektúra: [C4 Context és Container](docs/02_architecture/c4_context_container.md) ·
 teljes dokumentáció: [docs/00_index.md](docs/00_index.md)
 
-**Beadott változat (szakdolgozat):** `main` ág, `v1.0.0` tag – commit: [IDE KELL ADAT: `git rev-list -n 1 v1.0.0`].
+**Beadott változat (szakdolgozat):** a `main` ág `v1.0.0` címkéje (tag); a hozzá tartozó commit-azonosító:
+`git rev-list -n 1 v1.0.0`.
 Az ágkezelés és a kiadás szabályai: [dor_dod.md](docs/process/dor_dod.md#ágkezelés-és-kiadás).
 
 ---
@@ -90,8 +99,9 @@ Ezek a fiókok **csak a `demo` profilban** léteznek (`SPRING_PROFILES_ACTIVE=de
 
 A 10 perces, teljes bemutató: [docs/06_release/demo_script.md](docs/06_release/demo_script.md).
 
-[IDE KELL ADAT: képernyőkép a gyorsindítás után futó rendszerről (pl. `docker compose ps` kimenete
-és a bejelentkezett felület) – mentsd a `docs/ux/screenshots/` mappába, és linkeld ide.]
+A gyorsindítás lépéseit (`.env` a mintából, `docker compose up --build --wait`, füstteszt) a
+[`system-ci`](.github/workflows/system-ci.yml) minden változtatásnál egy tiszta gépen végigfuttatja;
+utolsó zöld futás a `main` ágon: [system-ci, 2026-12-12](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48983287581).
 
 ### Leállítás
 
@@ -115,6 +125,8 @@ integrációs tesztjeihez **futó Docker** (a Testcontainers ideiglenes PostgreS
 | Frontend lint | `npm run lint` | `frontend-ci.yml` |
 | Frontend E2E + akadálymentesség | `npm run e2e:install` (egyszer), `npm run e2e` | `frontend-ci.yml` |
 | Teljes rendszer (füstteszt) | `./scripts/smoke.sh http://localhost:8080` | `system-ci.yml` |
+| Terheléses mérés (k6, 50 felhasználó, 3 perc) | `k6 run -e BASE_URL=http://localhost:8080 scripts/load-test.js` | `perf-ci.yml` (kézzel indítható) |
+| Mentés és visszaállítás próbája | `scripts/backup-db.sh`, majd `scripts/restore-db.sh <mentés>` | `restore-ci.yml` (kézzel indítható) |
 
 Windowson `./mvnw` helyett `mvnw.cmd`. A tesztstratégia és az utolsó eredmények:
 [test_strategy.md](docs/04_quality/test_strategy.md), [test_report.md](docs/04_quality/test_report.md).
@@ -172,7 +184,7 @@ incidenskezelés: [docs/05_security_ops/deploy_runbook.md](docs/05_security_ops/
 | `required variable POSTGRES_PASSWORD is missing` vagy `SECURITY_JWT_SECRET` | nincs `.env`, vagy üres benne az érték → 1. lépés |
 | `Bind for 0.0.0.0:8080 failed: port is already allocated` | a 8080-as port foglalt → `.env`-ben `WEB_PORT=8090`, majd `http://localhost:8090` |
 | `parcel-api` nem lesz `healthy`, a naplóban `password authentication failed` | a `db-data` kötet egy korábbi jelszóval jött létre → `docker compose down -v`, majd újraindítás (az adatok törlődnek) |
-| `parcel-api` naplójában `A SECURITY_JWT_SECRET legalább 32 bájt hosszú kell legyen` | túl rövid kulcs → hosszabb (`openssl rand -base64 48`), majd `docker compose up -d` |
+| `parcel-api` naplójában `A SECURITY_JWT_SECRET hossza legalább 32 bájt legyen` | túl rövid kulcs → hosszabb (`openssl rand -base64 48`), majd `docker compose up -d` |
 | A felület betölt, de belépéskor „A szolgáltatás átmenetileg nem érhető el” | a backend még indul vagy leállt → `docker compose ps`, `docker compose logs --tail 100 parcel-api` |
 | Belépéskor (vagy bármely mentéskor) „Nincs jogosultságod ehhez a művelethez.” | a böngészőben megnyitott cím nincs a gateway engedélyezett originjei között (alapból `http://localhost:8080` és `http://127.0.0.1:8080`) → a `compose.yaml`-ban a `GATEWAY_ALLOWED_ORIGINS`-hoz add hozzá, majd `docker compose up -d` |
 | A demó fiókokkal nem lehet belépni | nem `demo` profilban fut → `.env`: `SPRING_PROFILES_ACTIVE=demo`, majd `docker compose down -v && docker compose up -d --build --wait` |
@@ -195,7 +207,7 @@ ParcelAPIGateway/     gateway
 ParcelFrontend/       felület (Angular), E2E tesztek, Caddyfile
 compose.yaml          teljes rendszer helyben; compose.prod.yaml: éles kiegészítés
 infra/terraform/      éles infrastruktúra
-scripts/              füstteszt, mentés, terheléses teszt
+scripts/              füstteszt, mentés és visszaállítás, terheléses teszt
 docs/                 dokumentáció (index: docs/00_index.md)
 wireframes/           a fejlesztés elején készült vázlatok
 .github/              CI/CD munkafolyamatok, Dependabot
@@ -203,5 +215,5 @@ wireframes/           a fejlesztés elején készült vázlatok
 
 ## Licenc
 
-[IDE KELL ADAT: válassz licencet (pl. MIT), és tedd a gyökérbe `LICENSE` néven.] A felhasznált
-külső komponensek licencei: [privacy_licensing.md](docs/05_security_ops/privacy_licensing.md).
+A projekthez még nem tartozik nyílt forráskódú licenc (`LICENSE` fájl), így minden jog a szerzőé.
+A felhasznált külső komponensek licencei: [privacy_licensing.md](docs/05_security_ops/privacy_licensing.md).

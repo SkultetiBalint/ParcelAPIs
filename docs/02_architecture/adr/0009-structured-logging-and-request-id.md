@@ -17,7 +17,7 @@ nem lehetett a felhasználó jelzéséből visszakeresni.
   továbbadja a backendnek, mindkettő a napló minden sorába (MDC) és a válaszfejlécbe teszi; minden
   hibaválasz `requestId` mezőt tartalmaz.
 - Konténerben JSON (logstash) formátumú napló stdout-ra (`LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash`),
-  fejlesztéskor olvasható szöveg. Fájlba nem naplózunk; a Docker naplóforgatás (10 MB × 3) korlátoz.
+  fejlesztéskor olvasható szöveg. Fájlba nem naplóz a rendszer; a Docker naplóforgatás (10 MB × 3) korlátoz.
 - Személyes adat (név, e-mail, jelszó, token, átvételi kód) nem kerül a naplóba – csak azonosítók.
 - Actuator: `health` (liveness/readiness), `info`, `prometheus`; részletek nélkül, csak a belső hálózaton.
 

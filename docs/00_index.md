@@ -1,9 +1,8 @@
 # ParcelAPI – dokumentáció
 
 A dokumentáció a kóddal együtt, verziókezelve él (Docs-as-Code). Minden állítás mellett
-ott a bizonyíték helye (teszt, CI-futás, képernyőkép, mérés). Ahol a bizonyítékot csak a
-saját környezetben lehet előállítani, ott a szövegben **[IDE KELL ADAT]** jelölés áll –
-ezeket a leadás előtt ki kell tölteni.
+ott a bizonyíték helye (teszt, CI-futás, képernyőkép, mérés). Ami még hiányzik vagy nem
+készült el, az az adott dokumentum „Ismert hiányosságok” (vagy maradó kockázat) részében szerepel.
 
 | Szakasz | Dokumentum | Tartalom |
 |---|---|---|
@@ -20,7 +19,7 @@ ezeket a leadás előtt ki kell tölteni.
 | 03 Tervezés | [api.md](03_design/api.md) | REST API v1: hitelesítés, jogosultsági mátrix, végpontok, példák |
 | | [data_model.md](03_design/data_model.md) | entitások, kapcsolatok, invariánsok, migráció, adatélettartam |
 | | [error_handling.md](03_design/error_handling.md) | hibamodell, hibakódok, felhasználói üzenetek, retry |
-| 04 Minőség | [test_strategy.md](04_quality/test_strategy.md) | tesztpiramis, mit hol tesztelünk, quality gate-ek |
+| 04 Minőség | [test_strategy.md](04_quality/test_strategy.md) | tesztpiramis, melyik szint mit tesztel, quality gate-ek |
 | | [test_report.md](04_quality/test_report.md) | tesztkészletek, utolsó futások, lefedettség, hiányok |
 | | [performance.md](04_quality/performance.md) | terheléses mérés módszere és eredménye |
 | 05 Biztonság és üzemeltetés | [threat_model.md](05_security_ops/threat_model.md) | STRIDE fenyegetések, mitigációk a kódban, maradó kockázat |
@@ -33,7 +32,7 @@ ezeket a leadás előtt ki kell tölteni.
 | 07 AI | [ai_manifest.md](07_ai/ai_manifest.md) | eszközök, felhasználási területek, tiltások, döntések |
 | | [prompt_log.md](07_ai/prompt_log.md) | a meghatározó promptok és eredményük |
 | | [verification_log.md](07_ai/verification_log.md) | az AI-javaslatok ellenőrzése és eredménye |
-| UX | [ux/README.md](ux/README.md) | pageflow, képernyőképek, képernyőleírás, user journey-k, design rendszer |
+| UX | [ux/README.md](ux/README.md) | pageflow, képernyőleltár (`screens.csv`), képernyőképek, user journey-k, design rendszer, önértékelés |
 
 ## Háttéranyagok (kutatás)
 

@@ -22,7 +22,7 @@ a demó adat minden környezetbe, élesbe is bekerült; és az adatbázis-szint�
 - Integritás az adatbázisban is: CHECK megszorítások (állapotok, súly 0–50 kg, `0 ≤ current_load ≤ capacity`,
   feladó ≠ címzett, CLIENT fiókhoz ügyfél kötelező), idegen kulcsok, egyedi indexek.
 - Párhuzamos módosítás ellen `@Version` optimista zár az `apms` és `parcels` táblán.
-- Séma-változás mindig új, előre haladó migrációval (V2, V3 …); a lefutott migrációt nem módosítjuk.
+- Séma-változás mindig új, előre haladó migrációval (V2, V3 …); a lefutott migráció nem módosítható.
 
 ## Alternatívák
 

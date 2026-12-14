@@ -33,7 +33,7 @@ public class JwtService {
         byte[] secretBytes = properties.secret().getBytes(StandardCharsets.UTF_8);
         if (secretBytes.length < MIN_SECRET_BYTES) {
             throw new IllegalStateException(
-                    "A SECURITY_JWT_SECRET legalább " + MIN_SECRET_BYTES + " bájt hosszú kell legyen");
+                    "A SECURITY_JWT_SECRET hossza legalább " + MIN_SECRET_BYTES + " bájt legyen");
         }
         this.secretKey = Keys.hmacShaKeyFor(secretBytes);
         this.expiration = properties.expiration();

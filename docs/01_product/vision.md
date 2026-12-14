@@ -54,5 +54,5 @@ Részletesen: [metrics.md](metrics.md).
 | Két operátor egyszerre foglalja az utolsó rekeszt | túlfoglalt automata | optimista zárolás (`@Version`) + DB CHECK (`current_load <= capacity`), lásd [ADR-0006](../02_architecture/adr/0006-postgresql-flyway-migrations.md) |
 | Átvételi kód kitalálása | illetéktelen átvétel | 8 karakteres, 32 elemű ábécéből SecureRandom-mal generált kód (~10¹² lehetőség), csak a címzett látja |
 | Egyedüli fejlesztő, korlátozott idő | hiányos funkciók | szigorú MVP ([scope_contract.md](scope_contract.md)), non-goals, CI minőségkapuk |
-| A valós felhasználók igényei eltérnek az interjúktól | rossz prioritás | 5 interjú, demó-visszajelzés a védés előtt [IDE KELL ADAT: pilot visszajelzés] |
+| A valós felhasználók igényei eltérnek az interjúktól | rossz prioritás | 5 interjú; valós felhasználói pilot nem volt, ezért ez a kockázat nyitott marad |
 | Kis VM-en kevés memória (2 GB) | lassulás, OOM | JVM `MaxRAMPercentage=75`, healthcheck + restart policy, terheléses mérés ([performance.md](../04_quality/performance.md)) |

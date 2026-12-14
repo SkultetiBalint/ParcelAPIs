@@ -39,5 +39,5 @@ a füstteszt fél rendszert indított, és a repóban kézzel írt (nem valós f
 ## Ellenőrzés
 
 A workflow-k: `.github/workflows/backend-ci.yml`, `frontend-ci.yml`, `system-ci.yml`, `terraform.yml`,
-`perf-ci.yml`. Zöld futások a `main` ágon (2026-12-12): [backend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [felület](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601),
+`perf-ci.yml`, `restore-ci.yml`. Zöld futások a `main` ágon (2026-12-12): [backend](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795610), [felület](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795601),
 [rendszer + Trivy](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48970795625); terheléses mérés: [perf-ci](https://github.com/SkultetiBalint/ParcelAPIs/actions/runs/48981045236). Részletek: [test_report.md](../../04_quality/test_report.md).

@@ -25,7 +25,7 @@ public class ParcelUpdateDTO {
     @Positive(message = "Érvénytelen automata azonosító")
     private Long targetApmId;
 
-    @DecimalMin(value = "0.01", message = "A súly nagyobb kell legyen, mint 0")
+    @DecimalMin(value = "0.01", message = "A súlynak 0-nál nagyobbnak kell lennie")
     @DecimalMax(value = "50.00", message = "A súly nem haladhatja meg az 50 kg-ot")
     @Digits(integer = 2, fraction = 2, message = "A súly legfeljebb két tizedesjegy pontosságú lehet")
     private BigDecimal weight;

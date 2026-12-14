@@ -1,69 +1,72 @@
-# Fő felhasználói útvonalak (user flow-k)
+# Fő felhasználói útvonalak (user journey-k)
 
-A flow-k a [personákból és MVP story-kból](../01_product/scope_contract.md) indulnak. Minden lépés a
-valódi felületet írja le; a képernyő-azonosítók a [screens.md](screens.md) szerintiek, az oldalfolyam:
-[diagrams/pageflow.png](diagrams/pageflow.png).
+A három legfontosabb felhasználói feladat lépésről lépésre. A journey-k a [personákból és az MVP
+story-kból](../01_product/scope_contract.md) indulnak, a valódi felületet írják le; a képernyő-azonosítók
+a [screens.md](screens.md) és a [pageflow](pageflow.png) szerintiek. Az F1 útvonalról videó is készült:
+[journey1.mp4](journey1.mp4) (32 mp, a felület a végponttól végpontig tesztek álszerverével fut).
+
+A „Mért időtartam” sorban a kattintások és a kitöltött mezők száma a felületből számolt pontos érték;
+az idő becslés egy, a felületet először használó, de a feladatot ismerő felhasználóra.
 
 ## F1 – Operátor: csomag rögzítése és kiszállítása automatába
 
 | | |
 |---|---|
-| **Cél** | A beérkezett csomag bekerüljön a rendszerbe, és a megfelelő automatába kerülve átvehető legyen. |
-| **Persona, story** | logisztikai operátor ([INT-001](../interviews/001-bence-logisztikai-operator.json)); US-2, US-3 |
+| **Persona** | Bence, logisztikai operátor ([INT-001](../interviews/001-bence-logisztikai-operator.json)), aki a beérkezett csomagot gyorsan és hibátlanul akarja az automatába juttatni. |
+| **Story** | US-2, US-3 |
+| **Belépési pont** | böngészőben a rendszer címe (`/`) → bejelentkezés (S01) |
 | **Előfeltételek** | operátori vagy adminisztrátori fiók; a feladó és a címzett aktív ügyfél; van aktív automata szabad hellyel |
-| **Siker kritérium** | a csomag „Átvehető” állapotú, az automata foglaltsága eggyel nőtt, a címzett értesítést kapott (benne az átvételi kód és a határidő), a nyomkövetésben és az auditnaplóban megjelent minden lépés |
+| **Sikerkritérium** | a csomag „Átvehető”, az automata foglaltsága eggyel nőtt, a címzett értesítést kapott (benne az átvételi kód és a határidő), a nyomkövetésben és az auditnaplóban minden lépés megjelent |
+| **Mért időtartam (kb.)** | 13 kattintás és 4 kitöltött szövegmező; kb. 60 másodperc |
 | **Automata teszt** | `e2e/app.spec.ts` – „operátor: csomag rögzítése, szállítás, kiszállítás automatába és átvétel”; backend: `ParcelLifecycleIT.happyPath…` |
 
-1. **Belépés (S01).** Felhasználónév és jelszó; siker után az Áttekintésre (S03) kerül.
-2. **Csomagok oldal (S04).** Bal oldalt a lista kereséssel és állapotszűrővel, jobbra a kiválasztott csomag.
-3. **Új csomag.** Az „Új csomag” gomb ablakot nyit: csomagszám, feladó, címzett (aktív ügyfelek
-   listájából), cél automata, súly, méret. Hibás mezőnél beküldéskor minden hibás mező piros, a
-   mező alatt magyar magyarázat áll ([képernyőkép](screenshots/S04_uj_csomag__error.png)).
-4. **Rögzítés.** Siker után a csomag kiválasztva, állapota „Rögzítve”; zöld visszajelzés.
-5. **Szállítás.** A „Műveletek” részben csak az állapotgép szerint megengedett lépések látszanak:
-   „Úton van”, majd „Telephelyre érkezett”.
-6. **Kiszállítás automatába (S05).** Az ablak listájában minden automatánál látszik a foglaltság;
-   a teli automata nem választható („tele”) ([képernyőkép](screenshots/S05_kiszallitas_modal.png)).
-7. **Visszaigazolás.** Az állapot „Átvehető”, megjelenik a határidő (+3 nap), a nyomkövetés új
-   eseménnyel bővül ([képernyőkép](screenshots/S04_csomagok.png)).
+| # | Képernyő | A felhasználó | Rendszerválasz | Hibaág |
+|---|---|---|---|---|
+| 1 | S01 | beírja a felhasználónevét és a jelszavát, „Belépés” | az Áttekintés (S03) nyílik meg, a menüben a munkatársi oldalak | hibás adat: „Hibás felhasználónév vagy jelszó”, a jelszó törlődik ([képernyőkép](screenshots/S01_bejelentkezes__error.png)); sok próbálkozás után 429 |
+| 2 | S03 → S04 | a menüben a „Csomagok” pontra kattint | a csomaglista és a kiválasztott csomag részletei ([képernyőkép](screenshots/S04_csomagok_desktop.png)) | a backend nem érhető el: hibadoboz „Újrapróbálás” gombbal |
+| 3 | S04 | „Új csomag”, majd kitölti: csomagszám, feladó, címzett (aktív ügyfelek listájából), cél automata, súly, méret; „Rögzítés” | a csomag „Rögzítve” állapotban kiválasztva, zöld visszajelzés ([képernyőkép](screenshots/S04_csomagok__success.png)) | hibás mezőnél minden hibás mező piros, alatta magyar magyarázat ([képernyőkép](screenshots/S04_uj_csomag__error.png)); foglalt csomagszám: 409, az űrlap nyitva marad |
+| 4 | S04 | „Úton van”, majd „Telephelyre érkezett” | csak az állapotgép szerint megengedett gombok látszanak; a nyomkövetés új eseményekkel bővül | párhuzamos módosítás: 409/2006, „Frissítsd az oldalt” |
+| 5 | S04 → S05 | „Kiszállítás automatába”, kiválasztja az automatát | a listában minden automata foglaltsága látszik, a teli automata nem választható ([képernyőkép](screenshots/S05_kiszallitas_modal_desktop.png)) | – |
+| 6 | S05 → S04 | „Kiszállítás” | az állapot „Átvehető”, a határidő +3 nap, az ablak bezárul | ha az automata közben megtelt: 400/2003, az ablak nyitva marad, másik automata választható ([képernyőkép](screenshots/S05_kiszallitas_modal__error.png)) |
 
 ## F2 – Címzett ügyfél: értesítéstől az átvételig
 
 | | |
 |---|---|
-| **Cél** | A címzett megtudja, hogy a csomagja átvehető, és a kóddal átveszi. |
-| **Persona, story** | magánügyfél ([INT-002](../interviews/002-anna-magan-ugyfel.json)): „a pickup kód egyetlen helyen, vizuálisan kiemelten”; US-4 |
-| **Előfeltételek** | ügyfélfiók, amely a csomag címzettjéhez tartozik; a csomag „Átvehető” állapotú |
-| **Siker kritérium** | az ügyfél a kódot egy helyen, kiemelve, az automata címével és a határidővel együtt látja; a helyes kóddal az átvétel sikerül, a feladó értesítést kap |
+| **Persona** | Anna, magánügyfél ([INT-002](../interviews/002-anna-magan-ugyfel.json)), aki „a pickup kódot egyetlen helyen, vizuálisan kiemelten” szeretné látni. |
+| **Story** | US-4 |
+| **Belépési pont** | böngészőben a rendszer címe (`/`) → bejelentkezés (S01); a kezdőoldala a „Csomagjaim” (S06) |
+| **Előfeltételek** | ügyfélfiók, amely a csomag címzettjéhez tartozik; a csomag „Átvehető” |
+| **Sikerkritérium** | az ügyfél a kódot egy helyen, kiemelve, az automata címével és a határidővel együtt látja; a helyes kóddal az átvétel sikerül, a feladó értesítést kap |
+| **Mért időtartam (kb.)** | 7 kattintás és 3 kitöltött szövegmező; kb. 40 másodperc |
 | **Automata teszt** | `e2e/app.spec.ts` – „ügyfél: csak saját csomagok, átvételi kód lekérése…”; backend: `ParcelScopingIT`, `ParcelLifecycleIT` |
 
-1. **Belépés (S01).** Az ügyfél a saját kezdőoldalára, a „Csomagjaim” nézetbe (S06) kerül; munkatársi oldalt nem lát.
-2. **Értesítések (S09).** Olvasatlanul, kiemelve: „A csomagod átvehető” – automata, cím, kód, határidő
-   ([képernyőkép](screenshots/S09_ertesitesek.png)). A „Csomag megnyitása” link a csomaghoz visz.
-3. **Átvételi kód (S06).** Az „Átvételi kód megjelenítése” gomb után nagy, jól olvasható kód,
-   másolás gomb, automata és határidő ([képernyőkép](screenshots/S06_ugyfel_atveteli_kod.png)).
-   A kódot csak a címzett kérheti le; a feladó és a csomaglista sosem kapja meg.
-4. **Átvétel.** Az automatánál (vagy az „Átvétel az automatánál” gombbal) a kód megadása; kis- és
-   nagybetű mindegy.
-5. **Visszaigazolás.** Az állapot „Átvéve”, a csomag életciklusa lezárul, a feladó értesítést kap.
+| # | Képernyő | A felhasználó | Rendszerválasz | Hibaág |
+|---|---|---|---|---|
+| 1 | S01 → S06 | belép | a „Csomagjaim” nézet csak a saját csomagokkal; munkatársi menüpont nincs | munkatársi oldal mélylinkje: átirányítás a saját kezdőoldalra |
+| 2 | S09 | a menüben az „Értesítések” pontra kattint | olvasatlanul, kiemelve: „A csomagod átvehető” – automata, cím, kód, határidő ([képernyőkép](screenshots/S09_ertesitesek_desktop.png)) | nincs értesítés: „Nincs értesítés” ([képernyőkép](screenshots/S09_ertesitesek__empty.png)) |
+| 3 | S09 → S06 | „Csomag megnyitása” | a csomag részletei a saját nézetben | – |
+| 4 | S06 | „Átvételi kód megjelenítése”, majd igény szerint másolás | nagy, jól olvasható kód, másolás gomb, automata és határidő ([képernyőkép](screenshots/S06_ugyfel_atveteli_kod_desktop.png)); a kódot csak a címzett kérheti le | a feladó nem kap kódot; idegen csomag: 404 |
+| 5 | S06 | az automatánál vagy az „Átvétel az automatánál” gombbal megadja a kódot (kis- és nagybetű mindegy), „Átvétel megerősítése” | az állapot „Átvéve”, az életciklus lezárul, a feladó értesítést kap | hibás kód: „Hibás átvételi kód.”, az ablak nyitva marad ([képernyőkép](screenshots/S04_atvetel__error.png)); lejárt határidő: 400/2007 |
 
 ## F3 – Adminisztrátor: új ügyfél és bejelentkezési fiók (onboarding)
 
 | | |
 |---|---|
-| **Cél** | Egy új ügyfél felkerül a rendszerbe, és saját fiókkal be tud lépni. |
-| **Persona, story** | IT-vezető / adminisztrátor ([INT-003](../interviews/003-gabor-it-vezeto.json)); US-6 |
+| **Persona** | Gábor, IT-vezető és a rendszer adminisztrátora ([INT-003](../interviews/003-gabor-it-vezeto.json)), aki egy új ügyfélnek saját belépést akar adni. |
+| **Story** | US-6 |
+| **Belépési pont** | böngészőben a rendszer címe (`/`) → bejelentkezés (S01) adminisztrátorként |
 | **Előfeltételek** | adminisztrátori fiók |
-| **Siker kritérium** | az ügyfél megjelenik a listában, a hozzá kötött CLIENT fiókkal belépve csak a saját csomagjait látja |
+| **Sikerkritérium** | az ügyfél megjelenik a listában, és a hozzá kötött CLIENT fiókkal belépve csak a saját csomagjait látja |
+| **Mért időtartam (kb.)** | 9 kattintás és 8 kitöltött mező; kb. 2 perc |
 | **Automata teszt** | `other-pages.spec.ts` (ügyfelek, felhasználók), `ClientServiceTest`, `UserServiceTest`; jogosultság: `SecurityIT` |
 
-1. **Ügyfelek (S08).** „Új ügyfél”: név, cím, irányítószám, város, telefon, e-mail. Az e-mail egyedi
-   (foglalt e-mailnél: „Ezzel az e-mail címmel már van ügyfél.”), később nem módosítható.
-2. **Felhasználói fiókok (S10).** „Új fiók”: felhasználónév, jelszó, szerepkör; CLIENT szerepkörnél
-   az ügyfél kiválasztása kötelező, és egy ügyfélhez egy fiók tartozhat.
-3. **Átadás.** A belépési adatokat az adminisztrátor a szervezet saját csatornáján adja át
-   (a rendszer nem küld jelszót e-mailben).
-4. **Visszaigazolás.** Zöld visszajelzés; az új ügyfél belépve az F2 1. lépésénél tart.
+| # | Képernyő | A felhasználó | Rendszerválasz | Hibaág |
+|---|---|---|---|---|
+| 1 | S01 → S03 | belép adminisztrátorként | az Áttekintés, a menüben a „Felhasználók” ponttal | – |
+| 2 | S08 | „Ügyfelek” → „Új ügyfél”: név, cím, irányítószám, város, telefon, e-mail; „Létrehozás” | az ügyfél megjelenik a listában, zöld visszajelzés ([képernyőkép](screenshots/S08_ugyfelek_desktop.png)) | foglalt e-mail: „Ezzel az e-mail címmel már van ügyfél.”; hibás mező: mezőszintű hiba |
+| 3 | S10 | „Felhasználók” → „Új fiók”: felhasználónév, jelszó, szerepkör (CLIENT), ügyfél; „Létrehozás” | a fiók megjelenik a táblázatban ([képernyőkép](screenshots/S10_felhasznalok_desktop.png)) | CLIENT szerepkörnél ügyfél nélkül: „Ügyfél fiókhoz ügyfelet kell választani.”; egy ügyfélhez egy fiók |
+| 4 | – | a belépési adatokat a szervezet saját csatornáján átadja | a rendszer nem küld jelszót e-mailben | – |
 
 Kilépés az ügyfélkapcsolatból: az ügyfél inaktiválása megerősítő ablak után a fiókját is letiltja,
 a már kiadott tokenje azonnal érvénytelen (`AuthIT.disabledUserCannotLogIn…`).
@@ -120,7 +123,7 @@ Betöltés közben üres állapot helyett helykitöltő (skeleton) látszik, a l
   a hibák `role="alert"`, a visszajelzések `aria-live` régióban jelennek meg; az ikonok `aria-hidden`.
 - Mozgás: `prefers-reduced-motion` esetén nincs animáció.
 - Ellenőrzés: axe-core minden oldalon és a kiszállítás ablakon (`e2e/app.spec.ts`), ESLint
-  template-a11y szabályok (`ng lint`). Valódi képernyőolvasós próba: [IDE KELL ADAT: NVDA vagy VoiceOver próba eredménye].
+  template-a11y szabályok (`ng lint`). Valódi képernyőolvasós (NVDA, VoiceOver) próba nem volt; ez ismert hiányosság.
 
 ## UX-mérőszámok
 

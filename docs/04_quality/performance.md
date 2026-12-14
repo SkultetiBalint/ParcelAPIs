@@ -33,7 +33,7 @@ teljes rendszert, lefuttatja a forgatókönyvet, és az összesítőt a futás �
 | GitHub Actions futtató (`perf-ci.yml`; 4 vCPU AMD EPYC 9V74, 15 GB RAM; a terhelő és a rendszer ugyanazon a gépen) | 2026-12-12 | 3,9 ms | 9,3 ms | 0,00% | 163,8 |
 | Hetzner CPX11 (éles) | – | – | – | – | – |
 
-Az éles környezetben nem mértünk, mert éles telepítés nem történt (a követelmény nem írja elő). A
+Az éles környezetben nem készült mérés, mert éles telepítés nem történt (a követelmény nem írja elő). A
 célérték a CPX11-re szól, ezért a CI-ban mért érték iránymutató: a futtató erősebb, viszont ott a
 terhelést előállító k6 is ugyanazon a gépen fut.
 
