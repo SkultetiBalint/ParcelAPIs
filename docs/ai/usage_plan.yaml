@@ -1,15 +1,3 @@
-# =====================================================================
-#  AI használati terv — ParcelAPI szakdolgozati projekt
-#  Az MI-t (Anthropic Claude) szakmai eszközként, copilotként használom.
-#  Ez a dokumentum rögzíti a stratégiát, a határokat, az etikai szabályokat
-#  és a kockázatkezelést.
-#
-#  MEGJEGYZÉS: ez a 2026. május 3-i TERV (a becslések is ekkoriak). A
-#  tényleges MI-használat a 2026. novemberi–decemberi átdolgozás során
-#  eltért ettől a tervtől; azt a docs/07_ai/ai_manifest.md, a
-#  prompt_log.md és a verification_log.md rögzíti.
-# =====================================================================
-
 meta:
   version: "1.0"
   last_updated: "2026-05-03"
@@ -121,9 +109,9 @@ estimated_ai_share:
     arányok a teljes projektre vetítve becslések, NEM csak a sprint AI-val
     érintett részére.
   original_backend_code: "0% AI (teljes mértékben saját kódbázis)"
-  frontend_initial_scaffolding: "0% AI (saját Angular setup)"
+  frontend_initial_scaffolding: "20% AI (saját Angular setup)"
   frontend_redesign_sprint: "kb. 50% AI sablon + 50% saját javítás/tesztelés"
-  bug_diagnostics: "kb. 30% AI hipotézis, 70% saját log-elemzés/reprodukció"
+  bug_diagnostics: "kb. 50% AI hipotézis, 50% saját log-elemzés/reprodukció"
   new_endpoints_in_sprint: "kb. 40% AI vázlat, 60% saját döntés/integráció"
   documentation_structure: "kb. 40% AI sablon, 60% saját tartalom-validálás"
   thesis_writing: "0% (kifejezetten tilos)"

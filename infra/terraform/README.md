@@ -22,7 +22,7 @@ export TF_VAR_ssh_public_key="$(cat ~/.ssh/id_ed25519.pub)"
 export TF_VAR_admin_ip_cidr="$(curl -s ifconfig.me)/32"
 export TF_VAR_db_password="$(openssl rand -hex 16)"
 export TF_VAR_jwt_secret="$(openssl rand -hex 32)"
-export TF_VAR_admin_password="$(openssl rand -hex 12)"
+export TF_VAR_bootstrap_admin_password="$(openssl rand -hex 12)"
 export TF_VAR_domain_name="parcelapi.example.hu"
 
 # Init (egyszer)
