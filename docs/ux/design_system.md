@@ -55,7 +55,7 @@ A szöveg és a háttér kontrasztaránya (WCAG 2.1 képlet szerint számolva; A
 | `brand-700` `brand-50`-en (aktív menüpont) | 5,30 : 1 |
 
 A korábbi `brand-600` gombszín fehér szöveggel csak 4,29 : 1 volt; az axe-core teszt jelezte, ezért
-lett a gomb `brand-700` ([verification_log.md](../07_ai/verification_log.md) V-05).
+lett a gomb `brand-700` ([E2E akadálymentességi teszt](../../ParcelFrontend/e2e/app.spec.ts)).
 
 Az állapotot soha nem csak a szín jelzi: a jelvényen mindig ott a szöveg („Átvehető”, „Lejárt”),
 a linkek alá vannak húzva.

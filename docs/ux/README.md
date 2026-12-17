@@ -1,7 +1,7 @@
 # GUI / UX dokumentáció
 
 A ParcelAPI felhasználói felületének (Angular, magyar nyelvű, reszponzív webalkalmazás) GUI/UX-csomagja
-a konzulensi bekérés szerkezetében. A képernyő-azonosítók (S01–S10) a pageflow-ban, a képernyő-leírásban,
+a kurzus GUI/UX-bekérésének szerkezetében. A képernyő-azonosítók (S01–S10) a pageflow-ban, a képernyő-leírásban,
 a képernyőképeken és a journey-kben ugyanazok.
 
 | # | Elem | Fájl |

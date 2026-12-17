@@ -4,7 +4,7 @@
 |---|---|
 | Dátum | 2026-03-18 (módosítva: 2026-11-13) |
 | Státusz | Elfogadva |
-| Döntéshozó | Skulteti Bálint |
+| Döntéshozó | Skultéti Bálint |
 
 ## Kontextus
 

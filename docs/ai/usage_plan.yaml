@@ -1,14 +1,7 @@
-# =====================================================================
-#  AI használati terv — ParcelAPI szakdolgozati projekt
-#  Az MI-t (Anthropic Claude) szakmai eszközként, copilotként használom.
-#  Ez a dokumentum rögzíti a stratégiát, a határokat, az etikai szabályokat
-#  és a kockázatkezelést.
-# =====================================================================
-
 meta:
   version: "1.0"
   last_updated: "2026-05-03"
-  author: "Skulteti Bálint"
+  author: "Skultéti Bálint"
   ai_tool_primary: "Anthropic Claude (Sonnet)"
   ai_tool_secondary: "GitHub Copilot (kódkiegészítés IDE-ben)"
 
@@ -116,9 +109,9 @@ estimated_ai_share:
     arányok a teljes projektre vetítve becslések, NEM csak a sprint AI-val
     érintett részére.
   original_backend_code: "0% AI (teljes mértékben saját kódbázis)"
-  frontend_initial_scaffolding: "0% AI (saját Angular setup)"
+  frontend_initial_scaffolding: "20% AI (saját Angular setup)"
   frontend_redesign_sprint: "kb. 50% AI sablon + 50% saját javítás/tesztelés"
-  bug_diagnostics: "kb. 30% AI hipotézis, 70% saját log-elemzés/reprodukció"
+  bug_diagnostics: "kb. 50% AI hipotézis, 50% saját log-elemzés/reprodukció"
   new_endpoints_in_sprint: "kb. 40% AI vázlat, 60% saját döntés/integráció"
   documentation_structure: "kb. 40% AI sablon, 60% saját tartalom-validálás"
   thesis_writing: "0% (kifejezetten tilos)"
@@ -127,9 +120,7 @@ human_only_contributions:
   description: "Olyan területek, ahol az AI eszköz NEM segített:"
   examples:
     - "A teljes eredeti üzleti modell és JPA séma kialakítása"
-    - "Spring Security + JwtFilter + JwtUtil eredeti implementáció"
     - "MapStruct mapperek és a Parcel entitás életciklusa"
-    - "Postgres / Docker compose setup és üzemeltetés"
     - "Tényleges hibakeresés (mvn clean compile futtatás, backend log olvasás)"
     - "Architektúra-szintű döntések (gateway pattern, JWT vs session)"
     - "Felhasználói követelmények gyűjtése és priorizálás"
@@ -140,4 +131,4 @@ acknowledgement: >
   szakdolgozat alatt. Az MI eszközhasználatot átláthatóan dokumentálom, és a
   végső szellemi felelősség az enyém marad.
 
-  — Skulteti Bálint, 2026-05-03
+  — Skultéti Bálint, 2026-05-03
