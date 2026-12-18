@@ -1,5 +1,5 @@
 # =====================================================================
-#  ParcelAPI füstteszt – deklaratív leírás (ugyanazok a lépések, mint a smoke.sh-ban).
+#  ParcelAPI füstteszt – deklaratív leírás (ugyanaz a 15 ellenőrzés, mint a smoke.sh-ban).
 #  A futtatható változat: scripts/smoke.sh (CI: .github/workflows/system-ci.yml)
 # =====================================================================
 
@@ -13,38 +13,89 @@ steps:
     url: "{{ base_url }}/"
     expect_status: 200
 
+  - name: "SPA útvonal közvetlen megnyitása"
+    method: GET
+    url: "{{ base_url }}/parcels"
+    expect_status: 200
+
   - name: "Publikus statisztika"
     method: GET
     url: "{{ api }}/public/stats/active-apm-count"
     expect_status: 200
     expect_body_contains: "count"
 
-  - name: "Védett végpont token nélkül"
+  - name: "Token nélkül védett végpont"
     method: GET
     url: "{{ api }}/parcels"
     expect_status: 401
 
-  - name: "Admin bejelentkezés (demó profil)"
+  - name: "Hibás bejelentkezés"
     method: POST
     url: "{{ api }}/auth/login"
-    headers: { Content-Type: application/json }
+    headers: { Content-Type: application/json, Origin: "{{ base_url }}" }
+    body: '{"username":"admin","password":"rossz-jelszo"}'
+    expect_status: 401
+
+  - name: "Hiányos bejelentkezési adat"
+    method: POST
+    url: "{{ api }}/auth/login"
+    headers: { Content-Type: application/json, Origin: "{{ base_url }}" }
+    body: '{"username":""}'
+    expect_status: 400
+
+  - name: "Admin bejelentkezés (token, demó profil)"
+    method: POST
+    url: "{{ api }}/auth/login"
+    headers: { Content-Type: application/json, Origin: "{{ base_url }}" }
     body: '{"username":"admin","password":"Admin123!"}'
     expect_status: 200
-    capture: { token: "$.token" }
+    capture: { admin_token: "$.token" }
 
-  - name: "Dashboard"
+  - name: "Dashboard (admin)"
     method: GET
     url: "{{ api }}/dashboard/summary"
-    headers: { Authorization: "Bearer {{ token }}" }
+    headers: { Authorization: "Bearer {{ admin_token }}" }
     expect_status: 200
 
-  - name: "Validációs hiba"
+  - name: "Csomaglista (admin)"
+    method: GET
+    url: "{{ api }}/parcels"
+    headers: { Authorization: "Bearer {{ admin_token }}" }
+    expect_status: 200
+
+  - name: "Nem létező csomag"
+    method: GET
+    url: "{{ api }}/parcels/999999999"
+    headers: { Authorization: "Bearer {{ admin_token }}" }
+    expect_status: 404
+
+  - name: "Validációs hiba (érvénytelen csomag)"
     method: POST
     url: "{{ api }}/parcels"
-    headers: { Authorization: "Bearer {{ token }}", Content-Type: application/json }
+    headers: { Authorization: "Bearer {{ admin_token }}", Content-Type: application/json }
     body: '{"parcelNumber":"x"}'
     expect_status: 400
     expect_body_contains: "fieldErrors"
+
+  - name: "Ügyfél bejelentkezés (token, demó profil)"
+    method: POST
+    url: "{{ api }}/auth/login"
+    headers: { Content-Type: application/json, Origin: "{{ base_url }}" }
+    body: '{"username":"anna","password":"Client123!"}'
+    expect_status: 200
+    capture: { client_token: "$.token" }
+
+  - name: "Ügyfél: saját csomagok"
+    method: GET
+    url: "{{ api }}/parcels"
+    headers: { Authorization: "Bearer {{ client_token }}" }
+    expect_status: 200
+
+  - name: "Ügyfél: ügyféllista tiltott"
+    method: GET
+    url: "{{ api }}/clients"
+    headers: { Authorization: "Bearer {{ client_token }}" }
+    expect_status: 403
 
   - name: "Belső végpont kívülről nem érhető el"
     method: GET

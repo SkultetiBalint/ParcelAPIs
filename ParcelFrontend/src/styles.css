@@ -68,9 +68,6 @@
   .card {
     @apply bg-white rounded-2xl border border-ink-100 shadow-soft;
   }
-  .card-padded {
-    @apply card p-6;
-  }
   .card-header {
     @apply px-6 py-4 border-b border-ink-100 flex items-center justify-between;
   }
@@ -102,17 +99,13 @@
   .btn-sm {
     @apply px-3 py-1.5 text-xs;
   }
-  .btn-lg {
-    @apply px-5 py-3 text-base;
-  }
 
   /* Form */
   .form-label {
     @apply text-sm font-medium text-ink-700 mb-1.5 block;
   }
   .form-input,
-  .form-select,
-  .form-textarea {
+  .form-select {
     @apply w-full px-3.5 py-2.5 rounded-xl border border-ink-200 bg-white
            text-sm text-ink-900 placeholder-ink-500
            shadow-sm transition-all duration-150
@@ -120,8 +113,7 @@
            disabled:bg-ink-50 disabled:text-ink-500;
   }
   .form-input.error,
-  .form-select.error,
-  .form-textarea.error {
+  .form-select.error {
     @apply border-danger-500 focus:ring-danger-200 focus:border-danger-500;
   }
   .form-error {
@@ -138,9 +130,6 @@
   .badge-neutral { @apply badge bg-ink-100 text-ink-700; }
   .badge-info    { @apply badge bg-brand-50 text-brand-700; }
   .badge-success { @apply badge bg-success-50 text-success-700; }
-  .badge-warning { @apply badge bg-warning-50 text-warning-700; }
-  .badge-danger  { @apply badge bg-danger-50 text-danger-700; }
-  .badge-accent  { @apply badge bg-accent-50 text-accent-700; }
 
   /* Dot státusz */
   .dot {
@@ -165,12 +154,6 @@
   }
   .stat-card-icon {
     @apply w-10 h-10 rounded-xl flex items-center justify-center;
-  }
-
-  /* Tooltip */
-  .tooltip {
-    @apply absolute z-50 px-2 py-1 rounded-md bg-ink-900 text-white text-xs whitespace-nowrap
-           pointer-events-none opacity-0 transition-opacity duration-150;
   }
 
   /* Skeleton */

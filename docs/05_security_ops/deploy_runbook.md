@@ -16,6 +16,10 @@ Staging környezet nincs; a CI rendszertesztje ugyanazt a compose-t futtatja, mi
 - Helyben: `cp .env.example .env`, majd kitöltés (`openssl rand -hex 32` a JWT titokhoz).
 - Élesben a `.env`-et a cloud-init írja (0600) a Terraform `TF_VAR_*` változóiból; GitHub Actionsben a titkok GitHub Secrets-ben vannak (`HCLOUD_TOKEN`, `DB_PASSWORD`, `JWT_SECRET`, `BOOTSTRAP_ADMIN_PASSWORD`, `SSH_PUBLIC_KEY`, `ADMIN_IP_CIDR`).
 - Rétegek: `application.properties` (alapértékek, titok nélkül) → profil (`application-demo/dev/test.properties`) → környezeti változók.
+- A git-előzmény korai (2026. január–május) commitjaiban fejlesztői alapértékek szerepeltek (adatbázis-jelszó és
+  JWT-kulcs minta az `application.properties`-ben és a régi compose-fájlban). Éles telepítés nem történt, így éles
+  rendszerben nem voltak használatban; 2026 decemberében kikerültek, azóta a titkoknak nincs alapértéke, a
+  `compose.yaml` nélkülük el sem indul. Éles telepítéskor minden titkot újonnan kell generálni (lásd fent).
 
 ## Első telepítés (éles)
 

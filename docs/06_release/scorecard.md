@@ -1,9 +1,5 @@
 # Önértékelés (100 pontos scorecard, v1.2 6.2–6.3. pont)
 
-> **Tervezet.** A státuszokat a repó 2026-12-14-i állapota alapján az MI-asszisztens javasolta
-> (lásd [ai_manifest.md](../07_ai/ai_manifest.md)); a végleges önértékelés a hallgatóé, a leadás előtt
-> át kell nézni. Státusz: 0 = nincs, 0,5 = részben kész (hiányzik a bizonyíték vagy nem stabil),
-> 1 = kész (bizonyíték linkelve). Pont = súly × státusz.
 
 ## Kapufeltételek (6.2)
 

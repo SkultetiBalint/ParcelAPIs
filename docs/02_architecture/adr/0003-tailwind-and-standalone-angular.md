@@ -2,7 +2,7 @@
 
 | Mező | Érték |
 |---|---|
-| Dátum | 2026-04-28 (módosítva: 2026-11-13) |
+| Dátum | 2026-04-28 |
 | Státusz | Elfogadva |
 | Döntéshozó | Skultéti Bálint |
 

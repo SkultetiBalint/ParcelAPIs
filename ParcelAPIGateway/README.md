@@ -28,7 +28,7 @@ A teljes rendszer leírása és indítása: a repó gyökerében lévő `README.
 | `GATEWAY_CONNECT_TIMEOUT` | `PT2S` | kapcsolódási időkorlát |
 | `GATEWAY_READ_TIMEOUT` | `PT15S` | válasz-időkorlát (túllépésnél 504) |
 | `GATEWAY_MAX_BODY_SIZE` | `1MB` | legnagyobb kéréstörzs |
-| `GATEWAY_ALLOWED_ORIGINS` | `http://localhost:4200` | CORS originek vesszővel elválasztva; élesben üres |
+| `GATEWAY_ALLOWED_ORIGINS` | `http://localhost:4200` | CORS originek vesszővel elválasztva; a `compose.yaml` a felület címét (`http://localhost:8080`), a `compose.prod.yaml` a `https://${DOMAIN_NAME}` címet adja meg |
 
 ## Fejlesztés
 
