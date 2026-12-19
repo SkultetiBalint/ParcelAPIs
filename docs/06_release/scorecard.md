@@ -150,6 +150,5 @@ Ami a pontszámot még emeli: a licenc kiválasztása (G: +0,5).
 - [x] A `test_report.md` backend sorai kitöltve a `mvnw verify` kimenetéből (2026-11-14)
 - [x] A `performance.md` mérése elvégezve (CI, 2026-12-12)
 - [x] A `docs/ux/screenshots` forrása (álszerver, rögzített óra) a [docs/ux/README.md](../ux/README.md#a-képernyőképekről)-ben leírva
-- [ ] `git tag v1.0.0` és `CHANGELOG.md` frissítve; a tag commit-azonosítója a dolgozat elektronikus mellékletében
+- [x] `git tag v1.0.0` és `CHANGELOG.md` frissítve; a tag commit-azonosítója a dolgozat elektronikus mellékletében
 - [ ] A fenti státuszok átnézve, a végleges pontszám rögzítve
-- [x] Nincs `[IDE KELL ADAT]` jelölés a repó dokumentumaiban (a szakdolgozatban még a hallgató saját adatai hiányoznak: feladatkiírás, motiváció, MI-fejezet, dátumok, commit-azonosító)

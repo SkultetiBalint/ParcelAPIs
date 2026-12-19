@@ -1,12 +1,6 @@
 # Változásnapló
 
-A formátum a [Keep a Changelog](https://keepachangelog.com/hu/1.1.0/) ajánlását, a verziózás a
-[szemantikus verziózást](https://semver.org/lang/hu/) követi.
-
-## [Unreleased] – a v1.0.0 kiadás tartalma
-
-A kiadáskor ez a fejléc `## [1.0.0] – ÉÉÉÉ-HH-NN` lesz, és a commit `v1.0.0` címkét kap
-([dor_dod.md](docs/process/dor_dod.md#ágkezelés-és-kiadás)).
+## 1.0.0 – 2026-12-19
 
 ### Hozzáadva
 - Bejelentkezési fiókok adatbázisban (BCrypt), első admin környezeti változókból; felhasználókezelés az admin felületen.
