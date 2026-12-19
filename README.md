@@ -32,7 +32,7 @@ Az ágkezelés és a kiadás szabályai: [dor_dod.md](docs/process/dor_dod.md#á
 
 ---
 
-## Gyorsindítás (kb. 10 perc)
+## Gyorsindítás
 
 ### Előfeltételek
 
@@ -209,7 +209,7 @@ Naplók és állapot: `docker compose logs -f parcel-api gateway`; egészség:
 Minden hibaválaszban van `requestId`, amellyel a napló visszakereshető
 ([observability.md](docs/05_security_ops/observability.md)).
 
-## A repó szerkezete
+## A repository szerkezete
 
 ```
 ParcelAPI/            backend (forrás, tesztek, Flyway migrációk, Dockerfile)
