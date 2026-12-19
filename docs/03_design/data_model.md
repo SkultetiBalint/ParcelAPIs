@@ -51,6 +51,7 @@ További üzleti invariánsok (alkalmazás szinten, tesztekkel):
 | `ix_parcels_ready_deadline` (részleges: `READY_FOR_PICKUP`, nem törölt) | az ütemezett lejárat lekérdezése |
 | `ix_parcels_status` (részleges: nem törölt) | dashboard-számlálók |
 | `ix_parcels_sender`, `ix_parcels_receiver` | ügyfél saját csomagjai |
+| `ix_parcels_target_apm` | egy automata csomagjai (kapacitás, inaktiválás) |
 | `ix_parcels_created_at` | 14 napos forgalom, legutóbbi csomagok |
 | `ix_trackings_parcel (parcel_id, event_date)` | nyomkövetés időrendben |
 | `ix_notifications_client (client_id, created_at DESC)` | értesítéslista |

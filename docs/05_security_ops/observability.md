@@ -19,7 +19,7 @@ a Spring Boot logstash formátumát követik):
 {"@timestamp":"2026-12-14T09:25:25.56007152Z","@version":"1","message":"GET /gateway-api/v1/parcels/999999999 -> 404 (27 ms)","logger_name":"org.example.web.RequestIdFilter","thread_name":"http-nio-8082-exec-10","level":"INFO","level_value":20000,"requestId":"493546dd-a0ae-4f9e-9d2e-baeaee6ca530"}
 ```
 
-Hibakeresés a `requestId` alapján (a felhasználó a hibaüzenetben kapja):
+Hibakeresés a `requestId` alapján (5xx hibánál a felhasználó a hibaüzenetben megkapja az első 8 karakterét, az is elég a kereséshez):
 
 ```bash
 docker compose logs gateway parcel-api | grep 493546dd-a0ae-4f9e-9d2e-baeaee6ca530

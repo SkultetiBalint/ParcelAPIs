@@ -10,7 +10,7 @@ futásokat a dátummal és a környezettel, a CI-futásokat a futás hivatkozás
 | Frontend unit + komponens | `npm run test:coverage` | 101 | 2026-11-13 (fejlesztői környezet, Node 22, Vitest 5.1) | ✅ 101/101 | sor 85,1% · utasítás 82,4% · ág 74,4% · függvény 75,2% (küszöb: 70%) |
 | Frontend E2E | `npm run e2e` | 14 (4 flow + 10 axe-vizsgálat: minden oldal és a kiszállítás ablak) | 2026-11-13 (Chromium, Playwright 1.63) | ✅ 14/14 | – |
 | Frontend lint | `npm run lint` | – | 2026-11-13 | ✅ „All files pass linting” | – |
-| Frontend éles build | `npm run build` | – | 2026-12-08 | ✅ kezdő csomag 360,05 kB (költségvetés: 450 kB felett figyelmeztetés, 500 kB felett hiba) | – |
+| Frontend éles build | `npm run build` | – | 2026-12-17 | ✅ kezdő csomag 358,24 kB (költségvetés: 450 kB felett figyelmeztetés, 500 kB felett hiba) | – |
 | Backend unit | `cd ParcelAPI && ./mvnw test` | 114 eset (97 metódus) | 2026-11-13 (a hallgató gépe: Windows, JDK 17.0.16, Maven 3.9.9) | ✅ 114/114, Checkstyle hibátlan | a JaCoCo-összesítés az integrációs tesztekkel együtt készül |
 | Backend integráció + contract | `./mvnw verify` | 65 eset (39 metódus) | 2026-11-14 (a hallgató gépe: Windows, JDK 17.0.16, Docker Desktop, Engine 29.9.3) | ✅ 65/65 | JaCoCo (unit+IT): utasítás 90,9% · sor 92,7% · ág 74,1% (küszöb 70%, teljesül) |
 | Gateway | `cd ParcelAPIGateway && ./mvnw verify` | 14 | 2026-11-13 (a hallgató gépe: Windows, JDK 17.0.16) | ✅ 14/14, Checkstyle hibátlan | utasítás 93,0% · sor 94,7% · ág 77,3% (küszöb 80%, teljesül) |

@@ -79,7 +79,8 @@ A szerver nem próbálkozik automatikusan újra a nem idempotens műveleteknél,
 - 4xx: `INFO` szinten a saját kóddal (pl. `Ütközés: CONFLICT`), személyes adat nélkül.
 - Adatintegritási hiba: `WARN` a teljes kivétellel (a kliens csak az általános üzenetet kapja).
 - 5xx: `ERROR` a teljes stack trace-szel és a kérés útvonalával.
-- Minden sorban a `requestId`; a felhasználó a hibaüzenetben látja, így bejelentés alapján visszakereshető
+- Minden sorban a `requestId`; szerveroldali (5xx) hibánál a felhasználó a hibaüzenetben is látja az elejét
+  („Hibaazonosító: 7c1f0b7e”), így bejelentés alapján visszakereshető
   ([observability.md](../05_security_ops/observability.md)).
 
 ## Bizonyíték

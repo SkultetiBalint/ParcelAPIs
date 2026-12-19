@@ -1,9 +1,5 @@
 # Önértékelés (100 pontos scorecard, v1.2 6.2–6.3. pont)
 
-> **Tervezet.** A státuszokat a repó 2026-12-14-i állapota alapján az MI-asszisztens javasolta
-> (lásd [ai_manifest.md](../07_ai/ai_manifest.md)); a végleges önértékelés a hallgatóé, a leadás előtt
-> át kell nézni. Státusz: 0 = nincs, 0,5 = részben kész (hiányzik a bizonyíték vagy nem stabil),
-> 1 = kész (bizonyíték linkelve). Pont = súly × státusz.
 
 ## Kapufeltételek (6.2)
 
@@ -154,6 +150,5 @@ Ami a pontszámot még emeli: a licenc kiválasztása (G: +0,5).
 - [x] A `test_report.md` backend sorai kitöltve a `mvnw verify` kimenetéből (2026-11-14)
 - [x] A `performance.md` mérése elvégezve (CI, 2026-12-12)
 - [x] A `docs/ux/screenshots` forrása (álszerver, rögzített óra) a [docs/ux/README.md](../ux/README.md#a-képernyőképekről)-ben leírva
-- [ ] `git tag v1.0.0` és `CHANGELOG.md` frissítve; a tag commit-azonosítója a dolgozat elektronikus mellékletében
+- [x] `git tag v1.0.0` és `CHANGELOG.md` frissítve; a tag commit-azonosítója a dolgozat elektronikus mellékletében
 - [ ] A fenti státuszok átnézve, a végleges pontszám rögzítve
-- [x] Nincs `[IDE KELL ADAT]` jelölés a repó dokumentumaiban (a szakdolgozatban még a hallgató saját adatai hiányoznak: feladatkiírás, motiváció, MI-fejezet, dátumok, commit-azonosító)

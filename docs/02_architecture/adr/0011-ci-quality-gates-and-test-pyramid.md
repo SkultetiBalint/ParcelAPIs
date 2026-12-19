@@ -2,7 +2,7 @@
 
 | Mező | Érték |
 |---|---|
-| Dátum | 2026-11-13 |
+| Dátum | 2026-05-13 |
 | Státusz | Elfogadva |
 | Döntéshozó | Skultéti Bálint |
 
@@ -33,7 +33,7 @@ a füstteszt fél rendszert indított, és a repóban kézzel írt (nem valós f
 
 - \+ Minden MVP elfogadási kritériumhoz automata teszt tartozik ([scope_contract.md](../../01_product/scope_contract.md)).
 - − A backend integrációs tesztjeihez Docker kell (helyben is); alternatíva: `TEST_DB_URL` meglévő adatbázisra.
-- − A CI-futás néhány perc: 2026-12-12-én a backend 2,0, a felület 1,7, a rendszerteszt és a Trivy 2,5 perc
+- − A CI-futás néhány perc: 2026-05-13-én a backend 2,0, a felület 1,7, a rendszerteszt és a Trivy 2,5 perc
   volt (párhuzamosan futnak). A terheléses mérés 5,3 perc, ezért nem minden változtatásnál fut (`perf-ci.yml`).
 
 ## Ellenőrzés

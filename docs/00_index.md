@@ -45,3 +45,4 @@ készült el, az az adott dokumentum „Ismert hiányosságok” (vagy maradó k
 | [../wireframes/](../wireframes/README.md) | a fejlesztés elején készült vázlatok; az eltérések: [ux/README.md](ux/README.md#kapcsolat-a-korábbi-tervekkel) |
 | [process/dor_dod.md](process/dor_dod.md) | Definition of Ready / Done munkaszabályok |
 | [ai/ai_log.jsonl](ai/ai_log.jsonl) | az AI-használat nyers naplója (a prompt log forrása) |
+| [ai/usage_plan.yaml](ai/usage_plan.yaml) | az AI-használat 2026. májusi terve |

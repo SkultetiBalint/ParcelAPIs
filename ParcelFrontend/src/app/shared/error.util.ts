@@ -41,11 +41,15 @@ function errorBody(err: unknown): ApiErrorResponse | null {
 /**
  * Felhasználónak szóló üzenet egy API-hibából. Az egységes hibaszerkezet
  * (ParcelAPI, gateway) üzenetét adja vissza, egyébként a státusz szerinti szöveget.
+ * Szerveroldali (5xx) hibánál a kérésazonosító első 8 karakterét is hozzáfűzi, hogy a
+ * felhasználó bejelentése alapján a hiba a naplóban visszakereshető legyen.
  */
 export function extractApiErrorMessage(err: unknown, fallback = 'Váratlan hiba történt.'): string {
   const body = errorBody(err);
   if (body) {
-    return body.message;
+    const requestId = extractRequestId(err);
+    const serverError = err instanceof HttpErrorResponse && err.status >= 500;
+    return serverError && requestId ? `${body.message} Hibaazonosító: ${requestId.slice(0, 8)}` : body.message;
   }
   if (err instanceof HttpErrorResponse) {
     return statusFallback(err.status);
